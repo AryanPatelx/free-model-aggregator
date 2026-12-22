@@ -45,20 +45,36 @@ export function createRouter({request=fetch, key=process.env.OPENROUTER_API_KEY,
         res=await request(bases[source]+'/chat/completions',{method:'POST',redirect:'error',headers,
           body:JSON.stringify(body),signal:AbortSignal.timeout(timeout)});
       } catch { attempts.push(source+' network failure'); continue; }
+      // One rule for a refused call, whether the code is the HTTP status or sits inside a 200 answer.
+      const refused=(kind,status)=>{
+        const reason=source+kind+(status||'without a valid code');
+        if (status===429) {
+          const raw=res.headers.get('retry-after')?.trim();
+          const ms=raw && /^\d+$/.test(raw) ? Number(raw)*1000 : Date.parse(raw)-now();
+          const until=now()+(Number.isFinite(ms)?Math.max(ms,1000):60000);
+          // Calls can overlap: a shorter wait that arrives late must not end a longer one.
+          blocked.set(source,Math.max(until,blocked.get(source)??0));
+        } else if (status<500 && status!==408) throw Error(reason);
+        attempts.push(reason);
+      };
       if (!res.ok) {
         // Best effort: a cleanup that fails or stalls must not hide the status or hold up the fallback.
         void res.body?.cancel().catch(()=>{});
-        if (res.status===429) {
-          const raw=res.headers.get('retry-after')?.trim();
-          const ms=raw && /^\d+$/.test(raw) ? Number(raw)*1000 : Date.parse(raw)-now();
-          blocked.set(source,now()+(Number.isFinite(ms)?Math.max(ms,1000):60000));
-        } else if (res.status<500 && res.status!==408) throw Error(source+' HTTP '+res.status);
-        attempts.push(source+' HTTP '+res.status);
+        refused(' HTTP ',res.status);
         continue;
       }
-      const data=await res.json();
-      const choice=data.choices?.[0];
+      let data;
+      try { data=await res.json(); } catch { attempts.push(source+' unreadable answer'); continue; }
+      const choice=data?.choices?.[0];
       if (choice?.message?.refusal || choice?.finish_reason==='content_filter') throw Error('Provider declined the request.');
+      // OpenRouter reports a provider that fails after accepting the call as a 200 with an error object.
+      const error=data?.error || choice?.error || (choice?.finish_reason==='error' && {});
+      if (error) {
+        // Codes inside an answer are provider data: only a plain three-digit status can allow a fallback.
+        const {code}=error;
+        refused(' error ',typeof code!=='object' && /^[1-5]\d\d$/.test(code) ? Number(code) : 0);
+        continue;
+      }
       if (typeof choice?.message?.content!=='string') throw Error('Expected a text answer.');
       return {source,model,text:choice.message.content,attempts};
     }

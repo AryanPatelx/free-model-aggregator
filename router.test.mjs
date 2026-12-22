@@ -80,3 +80,94 @@ test('network failure allows explicit fallback',async()=>{
   }});
   assert.equal((await chat([local,cloud],'test')).source,'openrouter');
 });
+test('an answer that breaks off or is not JSON allows explicit fallback',async()=>{
+  const broken=error=>()=>new Response(new ReadableStream({start(c){
+    c.enqueue(new TextEncoder().encode('{"choices":['));
+    c.error(error);
+  }}));
+  for(const first of [broken(new TypeError('terminated')),broken(new DOMException('timed out','TimeoutError')),
+    ()=>new Response('{"choices":[{"mess'),()=>new Response('<html>bad gateway</html>')]){
+    const chat=createRouter({key:'dummy',request:async url=>url.includes('127.0.0.1')?first():ok()});
+    const answer=await chat([local,cloud],'test');
+    assert.deepEqual([answer.source,answer.attempts],['openrouter',['ollama unreadable answer']]);
+  }
+});
+test('a provider error inside a 200 answer follows the HTTP status rules',async()=>{
+  const shapes=[error=>({error}),error=>({choices:[{finish_reason:'error',error,message:{content:'half an ans'}}]})];
+  for(const shape of shapes){
+    const run=async code=>{
+      const calls=[];
+      const chat=createRouter({key:'dummy',now:()=>0,request:async url=>{
+        const source=url.includes('127.0.0.1')?'ollama':'openrouter';
+        calls.push(source);
+        return source==='openrouter'?Response.json(shape({code,message:'synthetic'})):ok();
+      }});
+      return {calls,ask:()=>chat([cloud,local],'test')};
+    };
+    for(const code of [408,500,502,'408','502']){
+      const down=await run(code);
+      assert.deepEqual((await down.ask()).attempts,['openrouter error '+code]);
+    }
+    for(const code of [429,'429']){
+      const limited=await run(code);
+      assert.deepEqual((await limited.ask()).attempts,['openrouter error 429']);
+      assert.deepEqual((await limited.ask()).attempts,['openrouter cooling down']);
+      assert.deepEqual(limited.calls,['openrouter','ollama','ollama']);
+    }
+    for(const code of [401,499,600,502.5,'Infinity','\u001b[2Joops',[502],{toString:1},undefined]){
+      const stopped=await run(code);
+      await assert.rejects(stopped.ask(),{message:'openrouter error '+([401,499].includes(code)?code:'without a valid code')});
+      assert.deepEqual(stopped.calls,['openrouter']);
+    }
+  }
+});
+test('a refusal or failed authentication inside a 200 answer stops before the next model',async()=>{
+  const retryable={code:502,message:'synthetic'};
+  for(const [body,reason] of [
+    [{error:{code:401}},/openrouter error 401/],
+    [{error:{code:403}},/openrouter error 403/],
+    [{error:retryable,choices:[{message:{refusal:'no'}}]},/declined/],
+    [{choices:[{error:retryable,finish_reason:'content_filter'}]},/declined/]]){
+    let count=0;
+    const chat=createRouter({key:'dummy',request:async()=>{count++; return Response.json(body);}});
+    await assert.rejects(chat([cloud,local],'test'),reason);
+    assert.equal(count,1);
+  }
+});
+test('unusable answers try each selected model once and no other',async()=>{
+  const calls=[];
+  const chat=createRouter({key:'dummy',request:async(url,init)=>{
+    calls.push(JSON.parse(init.body).model);
+    return calls.length===1?new Response('{"choices":[{"mess'):Response.json({error:{code:502}});
+  }});
+  await assert.rejects(chat([local,cloud],'test'),/unreadable answer.*openrouter error 502/);
+  assert.deepEqual(calls,['example','example/a:free']);
+});
+test('an answer that finished with an error is never returned as text',async()=>{
+  let count=0;
+  const chat=createRouter({key:'dummy',request:async()=>{
+    count++;
+    return Response.json({choices:[{finish_reason:'error',message:{content:'half an ans'}}]});
+  }});
+  await assert.rejects(chat([cloud,local],'test'),/openrouter error without a valid code/);
+  assert.equal(count,1);
+});
+test('overlapping rate limits keep the longer cooldown',async()=>{
+  for(const limited of [wait=>new Response('',{status:429,headers:{'retry-after':wait}}),
+    wait=>Response.json({error:{code:429}},{headers:{'retry-after':wait}})]){
+    let time=0;
+    const waiting=[];
+    const chat=createRouter({now:()=>time,request:()=>waiting.length===2?ok():new Promise(done=>waiting.push(done))});
+    const calls=[chat([local],'one'),chat([local],'two')].map(call=>assert.rejects(call,/429/));
+    waiting[0](limited('30'));
+    await calls[0];
+    waiting[1](limited('1'));
+    await calls[1];
+    time=29999;
+    await assert.rejects(chat([local],'three'),/cooling/);
+  }
+});
+test('a null error field is not a provider error',async()=>{
+  const chat=createRouter({request:async()=>Response.json({error:null,choices:[{error:null,message:{content:'ok'}}]})});
+  assert.equal((await chat([local],'test')).text,'ok');
+});

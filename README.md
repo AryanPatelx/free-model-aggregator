@@ -38,7 +38,7 @@ For this example, run Ollama with llama3.2 installed. Use local models only if y
 echo 'Suggest a project name.' | fma chat ollama/llama3.2 openrouter/OWNER/MODEL:free
 ```
 
-Replace the placeholder with a listed ID. **Every selected fallback may receive the same prompt**, including after a timeout. Only add a remote fallback if you consent to sending that text off your machine. The first text response wins. A connection failure, timeout, HTTP 408, 429 or 5xx advances to the next eligible model. A 429 pauses that provider for Retry-After or 60 seconds by default. The cooldown lasts within a router instance. Authentication errors and content refusals stop the request. Chat supports plain text only.
+Replace the placeholder with a listed ID. **Every selected fallback may receive the same prompt**, including after a timeout. Only add a remote fallback if you consent to sending that text off your machine. The first text answer without a provider error wins. A connection failure, timeout, HTTP 408, 429 or 5xx advances to the next eligible model. So does a successful response that breaks off or is not valid JSON, or that carries one of those codes as a provider error. Any other provider error stops the request. A 429 pauses that provider for Retry-After or 60 seconds by default. The cooldown lasts within a router instance. Authentication errors and content refusals stop the request. Chat supports plain text only.
 
 ### JavaScript
 
