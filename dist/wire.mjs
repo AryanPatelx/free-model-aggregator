@@ -526,9 +526,10 @@ export async function* anthropicSSEToOpenAI(upstream, model) {
         if (finish === null || doneSent) return '';
         doneSent = true;
         const parts = [];
+        const total_tokens = usage.prompt_tokens + usage.completion_tokens;
         parts.push(sseEvent(null, openAIChunk(model, {}, finish, {
-            prompt_tokens: numberOrZero(usage.prompt_tokens),
-            completion_tokens: numberOrZero(usage.completion_tokens)
+            ...usage,
+            total_tokens
         })));
         parts.push('data: [DONE]\n\n');
         return parts.join('');
