@@ -429,7 +429,7 @@ export async function* anthropicSSEToOpenAI(upstream: ReadableStream<Uint8Array>
   const toolIndexes = new Map<number | undefined, number>();
   let nextToolIndex = 0;
   let started = false;
-  const usage: Json = { prompt_tokens: 0, completion_tokens: 0 };
+  const usage = { prompt_tokens: 0, completion_tokens: 0 };
   let finish: string | null = null;
   let doneSent = false;
 
@@ -442,7 +442,8 @@ export async function* anthropicSSEToOpenAI(upstream: ReadableStream<Uint8Array>
     if (finish === null || doneSent) return '';
     doneSent = true;
     const parts: string[] = [];
-    parts.push(sseEvent(null, openAIChunk(model, {}, finish, { prompt_tokens: numberOrZero(usage.prompt_tokens), completion_tokens: numberOrZero(usage.completion_tokens) })));
+    const total_tokens = usage.prompt_tokens + usage.completion_tokens;
+    parts.push(sseEvent(null, openAIChunk(model, {}, finish, { ...usage, total_tokens })));
     parts.push('data: [DONE]\n\n');
     return parts.join('');
   };
