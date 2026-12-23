@@ -7,6 +7,10 @@ test('catalog excludes unknown or billable pricing',async()=>{
   const data=[{id:'a:free',pricing:{prompt:'0',completion:0}},{id:'b:free',pricing:{prompt:0}},{id:'paid',pricing:{prompt:1,completion:1}}];
   assert.deepEqual((await catalog('openrouter',async()=>Response.json({data}))).map(m=>m.model),['openrouter/a:free']);
 });
+test('ollama catalog excludes cloud models but keeps local tags',async()=>{
+  const data=[{id:'a:cloud'},{id:'b-cloud'},{id:'local:latest'}];
+  assert.deepEqual((await catalog('ollama',async()=>Response.json({data}))).map(m=>m.model),['ollama/local:latest']);
+});
 test('fallback follows opt-in order without leaking credentials',async()=>{
   const calls=[];
   const chat=createRouter({key:'dummy',request:async(url,init)=>{

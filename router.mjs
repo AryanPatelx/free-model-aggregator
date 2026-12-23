@@ -5,13 +5,15 @@ const bases = {
 function check(source) {
   if (!Object.hasOwn(bases, source)) throw Error('Expected ollama or openrouter.');
 }
+// Shared by catalog discovery and chat routing so cloud models never slip through either path.
+const isCloudOllama = model => /(:cloud|-cloud)$/.test(model);
 export async function catalog(source, request = fetch) {
   check(source);
   const res = await request(bases[source]+'/models', {redirect:'error', signal:AbortSignal.timeout(12000)});
   if (!res.ok) throw Error(source+' catalog HTTP '+res.status);
   const {data} = await res.json();
   if (!Array.isArray(data)) throw Error('Malformed model list');
-  return data.filter(m => typeof m?.id === 'string' && (source === 'ollama' ||
+  return data.filter(m => typeof m?.id === 'string' && (source === 'ollama' ? !isCloudOllama(m.id) :
     (m.id.endsWith(':free') && ['prompt','completion'].every(k=>['0',0].includes(m.pricing?.[k])))))
     .map(m=>({model:source+'/'+m.id, context:m.context_length??null,
       tools:m.supported_parameters?.includes('tools')??null,
@@ -29,7 +31,7 @@ export function createRouter({request=fetch, key=process.env.OPENROUTER_API_KEY,
       const model=rest.join('/');
       if (!model.trim() || /\s/.test(model)) throw Error('Invalid model ID');
       if (source==='openrouter' && (!model.endsWith(':free') || !key)) throw Error('Use an explicit :free model and set OPENROUTER_API_KEY.');
-      if (source==='ollama' && /(:cloud|-cloud)$/.test(model)) throw Error('Choose a local Ollama model.');
+      if (source==='ollama' && isCloudOllama(model)) throw Error('Choose a local Ollama model.');
       return {source,model};
     });
     const attempts=[];
