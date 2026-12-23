@@ -343,6 +343,27 @@ test('SSE readers deliver each event across split line endings and UTF-8', async
 });
 
 
+test('Anthropic stream reports the same token total as JSON just before [DONE]', async () => {
+  const { anthropicSSEToOpenAI, anthropicToOpenAIResponse } = await import('./lib/wire.ts');
+  for (const [input_tokens, output_tokens, total_tokens] of [[12, 5, 17], [12, 0, 12], [undefined, 5, 5]]) {
+    const events = [
+      { type: 'message_start', message: { usage: { input_tokens } } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'hi' } },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens } },
+    ];
+    const body = events.map(e => 'data: ' + JSON.stringify(e) + '\n\n').join('');
+    let output = '';
+    for await (const chunk of anthropicSSEToOpenAI(new Blob([body]).stream(), 'demo')) output += chunk;
+    const frames = output.split('\n\n').filter(Boolean);
+    assert.equal(frames.pop(), 'data: [DONE]');
+    const chunks = frames.map(frame => JSON.parse(frame.slice(6)));
+    const expected = anthropicToOpenAIResponse({ usage: { input_tokens, output_tokens } }, 'demo').usage;
+    assert.equal(expected.total_tokens, total_tokens);
+    assert.deepEqual(chunks.at(-1).usage, expected);
+    assert.ok(chunks.slice(0, -1).every(chunk => !chunk.usage));
+  }
+});
+
 test('Anthropic stream keeps argument fragments with their tool, not the text block', async () => {
   const { anthropicSSEToOpenAI } = await import('./lib/wire.ts');
   const start = (index, id) => ({
