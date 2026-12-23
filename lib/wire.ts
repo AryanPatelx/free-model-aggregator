@@ -616,6 +616,17 @@ function geminiFinishReasonOf(reason: unknown, hasCalls: boolean): string {
   return 'stop';
 }
 
+function geminiUsage(metadata: Json): Json {
+  const prompt_tokens = numberOrZero(metadata.promptTokenCount);
+  const completion_tokens = numberOrZero(metadata.candidatesTokenCount);
+  const total = metadata.totalTokenCount;
+  // Cached tokens are already in the prompt. Tool prompts and thoughts are separate.
+  const total_tokens = typeof total === 'number' && Number.isFinite(total)
+    ? total
+    : prompt_tokens + completion_tokens + numberOrZero(metadata.toolUsePromptTokenCount) + numberOrZero(metadata.thoughtsTokenCount);
+  return { prompt_tokens, completion_tokens, total_tokens };
+}
+
 /** A Gemini generateContent answer as a canonical Chat Completions answer. */
 export function geminiToOpenAIResponse(body: Json, model: string): Json {
   const candidates = Array.isArray(body.candidates) ? body.candidates : [];
@@ -661,11 +672,7 @@ export function geminiToOpenAIResponse(body: Json, model: string): Json {
     created: 1767225600,
     model,
     choices: [{ index: 0, message, finish_reason: finish }],
-    usage: {
-      prompt_tokens: numberOrZero(usage.promptTokenCount),
-      completion_tokens: numberOrZero(usage.candidatesTokenCount),
-      total_tokens: numberOrZero(usage.totalTokenCount),
-    },
+    usage: geminiUsage(usage),
   };
 }
 
@@ -685,8 +692,7 @@ export async function* geminiSSEToOpenAI(upstream: ReadableStream<Uint8Array>, m
   let finishReason: unknown;
   let finishIndex = 0;
   const callers = new Set<number>();
-  let sawUsage = false;
-  const usage: Json = { prompt_tokens: 0, completion_tokens: 0 };
+  let usage: Json | null = null;
   const first = (): string => {
     if (started) return '';
     started = true;
@@ -694,7 +700,7 @@ export async function* geminiSSEToOpenAI(upstream: ReadableStream<Uint8Array>, m
   };
   const finishText = (): string => {
     const finish = blocked ? 'content_filter' : geminiFinishReasonOf(finishReason, callers.has(finishIndex));
-    return sseEvent(null, openAIChunk(model, {}, finish, sawUsage ? usage : null)) + 'data: [DONE]\n\n';
+    return sseEvent(null, openAIChunk(model, {}, finish, usage && geminiUsage(usage))) + 'data: [DONE]\n\n';
   };
   try {
     for (;;) {
@@ -757,9 +763,16 @@ export async function* geminiSSEToOpenAI(upstream: ReadableStream<Uint8Array>, m
           }
         }
         if (isRecord(body.usageMetadata)) {
-          usage.prompt_tokens = numberOrZero(body.usageMetadata.promptTokenCount);
-          usage.completion_tokens = numberOrZero(body.usageMetadata.candidatesTokenCount);
-          sawUsage = true;
+          // Counts are cumulative snapshots. A changed component supersedes an older total.
+          usage ??= {};
+          for (const key of ['promptTokenCount', 'candidatesTokenCount', 'thoughtsTokenCount', 'toolUsePromptTokenCount']) {
+            const count = body.usageMetadata[key];
+            if (typeof count !== 'number' || !Number.isFinite(count) || count === numberOrZero(usage[key])) continue;
+            usage[key] = count;
+            delete usage.totalTokenCount;
+          }
+          const total = body.usageMetadata.totalTokenCount;
+          if (typeof total === 'number' && Number.isFinite(total)) usage.totalTokenCount = total;
         }
         if (out !== '') yield out;
         at = buffer.indexOf('\n\n');
@@ -768,7 +781,7 @@ export async function* geminiSSEToOpenAI(upstream: ReadableStream<Uint8Array>, m
   } finally {
     reader.releaseLock();
   }
-  // OpenAI's order: the finish_reason chunk first, then the usage chunk, then [DONE].
+  // Keep usage on the final chunk, before [DONE].
   yield finishText();
 }
 
