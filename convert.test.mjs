@@ -76,6 +76,37 @@ test('Gemini empty answers and feedback without a block still finish normally', 
     assert.equal(geminiToOpenAIResponse(body, 'demo').choices[0].finish_reason, 'stop');
   }
 });
+test('Gemini usage matches JSON on the final SSE chunk, including an explicit zero', async () => {
+  const counts = {promptTokenCount: 4, candidatesTokenCount: 3, thoughtsTokenCount: 2};
+  for (const [usageMetadata, total_tokens] of [
+    [{...counts, totalTokenCount: 9}, 9],
+    [{...counts, totalTokenCount: 12}, 12],
+    [{...counts, totalTokenCount: 0}, 0],
+    [{...counts, cachedContentTokenCount: 2, toolUsePromptTokenCount: 1}, 10],
+  ]) {
+    const expected = {prompt_tokens: 4, completion_tokens: 3, total_tokens};
+    const frame = {usageMetadata};
+    assert.deepEqual(geminiToOpenAIResponse(frame, 'demo').usage, expected);
+    const wire = 'data: ' + JSON.stringify(frame) + '\n\n';
+    const output = await Array.fromAsync(geminiSSEToOpenAI(new Response(wire).body, 'demo'));
+    const events = output.join('').trim().split('\n\n');
+    assert.equal(events.pop(), 'data: [DONE]');
+    assert.deepEqual(JSON.parse(events.at(-1).slice('data: '.length)).usage, expected);
+  }
+});
+test('Gemini snapshots replace counts without summing or dropping earlier fields', async () => {
+  const snapshots = [
+    {promptTokenCount: 4, candidatesTokenCount: 1, totalTokenCount: 5},
+    {candidatesTokenCount: 3, thoughtsTokenCount: 2},
+    {candidatesTokenCount: 3, thoughtsTokenCount: 2},
+  ];
+  const wire = snapshots.map(usageMetadata => 'data: ' + JSON.stringify({usageMetadata}) + '\n\n').join('');
+  const output = await Array.fromAsync(geminiSSEToOpenAI(new Response(wire).body, 'demo'));
+  const events = output.join('').trim().split('\n\n');
+  assert.equal(events.pop(), 'data: [DONE]');
+  const usage = events.map(e => JSON.parse(e.slice('data: '.length)).usage).filter(Boolean);
+  assert.deepEqual(usage, [{prompt_tokens: 4, completion_tokens: 3, total_tokens: 9}]);
+});
 test('a streamed Gemini prompt block survives a trailing usage frame', async () => {
   const frames = [
     {candidates: [], promptFeedback: {blockReason: 'OTHER'}},
