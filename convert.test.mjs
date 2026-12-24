@@ -160,6 +160,18 @@ test('a Gemini stream error after partial text surfaces the error instead of fin
   assert.equal(errors[0].error.message, 'Overloaded');
   assert.match(chunks.join(''), /The answer is/);
 });
+test('a Gemini stream error on the first event emits no role chunk or normal ending', async () => {
+  const body = 'data: ' + JSON.stringify({error: {code: 401, message: 'Invalid API key', status: 'UNAUTHENTICATED'}}) + '\n\n';
+  const chunks = [];
+  await assert.rejects(async () => {
+    for await (const chunk of geminiSSEToOpenAI(new Response(body).body, 'demo')) chunks.push(chunk);
+  }, /Invalid API key/);
+  const events = chunks.join('').trim().split('\n\n');
+  assert.equal(events.length, 1);
+  assert.deepEqual(JSON.parse(events[0].slice('data: '.length)).error, {
+    message: 'Invalid API key', type: 'api_error', code: '401',
+  });
+});
 test('a Gemini stream with a null or non-object error field still finishes normally', async () => {
   const frames = [
     {error: null, candidates: [{content: {parts: [{text: 'fine'}]}}]},
