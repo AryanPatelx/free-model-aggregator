@@ -11,6 +11,35 @@ test('ollama catalog excludes cloud models but keeps local tags',async()=>{
   const data=[{id:'a:cloud'},{id:'b-cloud'},{id:'local:latest'}];
   assert.deepEqual((await catalog('ollama',async()=>Response.json({data}))).map(m=>m.model),['ollama/local:latest']);
 });
+test('catalog normalizes invalid context lengths to null',async()=>{
+  const invalid=[0,-100,-1,'bad','8192','',null,undefined,NaN,Infinity,-Infinity,true,false,{},[]];
+  const data=invalid.map((context_length,i)=>({id:'model'+i,context_length}));
+  data.push({id:'missing'});
+  const models=await catalog('ollama',async()=>({ok:true,json:async()=>({data})}));
+  assert.deepEqual(models.map(m=>m.context),data.map(()=>null));
+});
+test('catalog sorts positive context lengths first in descending order',async()=>{
+  const data=[
+    {id:'small',context_length:4096},
+    {id:'bad',context_length:'bad'},
+    {id:'remote:cloud',context_length:256000},
+    {id:'large',context_length:128000},
+    {id:'zero',context_length:0},
+    {id:'one',context_length:1},
+    {id:'medium',context_length:8192},
+    {id:'fraction',context_length:1.5},
+  ];
+  const models=await catalog('ollama',async()=>Response.json({data}));
+  assert.deepEqual(models.map(({model,context})=>[model,context]),[
+    ['ollama/large',128000],
+    ['ollama/medium',8192],
+    ['ollama/small',4096],
+    ['ollama/fraction',1.5],
+    ['ollama/one',1],
+    ['ollama/bad',null],
+    ['ollama/zero',null],
+  ]);
+});
 test('catalog preserves models and treats malformed capability fields as unknown',async()=>{
   const data=[
     {id:'valid',supported_parameters:['tools'],architecture:{input_modalities:['image']}},

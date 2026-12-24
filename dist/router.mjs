@@ -18,7 +18,8 @@ export async function catalog(source, request = fetch) {
   if (!Array.isArray(data)) throw Error('Malformed model list');
   return data.filter(m => typeof m?.id === 'string' && (source === 'ollama' ? !isCloudOllama(m.id) :
     (m.id.endsWith(':free') && ['prompt','completion'].every(k=>isZeroPrice(m.pricing?.[k])))))
-    .map(m=>({model:source+'/'+m.id, context:m.context_length??null,
+    .map(m=>({model:source+'/'+m.id,
+      context:Number.isFinite(m.context_length) && m.context_length > 0 ? m.context_length : null,
       tools:hasCapability(m.supported_parameters,'tools'),
       vision:hasCapability(m.architecture?.input_modalities,'image')}))
     .sort((a,b)=>(b.context??0)-(a.context??0));
