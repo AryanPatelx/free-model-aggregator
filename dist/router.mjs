@@ -9,6 +9,7 @@ function check(source) {
 const isCloudOllama = model => /(:cloud|-cloud)$/.test(model);
 const isZeroPrice = v =>
   (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number(v) === 0;
+const hasCapability = (values, capability) => Array.isArray(values) ? values.includes(capability) : null;
 export async function catalog(source, request = fetch) {
   check(source);
   const res = await request(bases[source]+'/models', {redirect:'error', signal:AbortSignal.timeout(12000)});
@@ -18,8 +19,8 @@ export async function catalog(source, request = fetch) {
   return data.filter(m => typeof m?.id === 'string' && (source === 'ollama' ? !isCloudOllama(m.id) :
     (m.id.endsWith(':free') && ['prompt','completion'].every(k=>isZeroPrice(m.pricing?.[k])))))
     .map(m=>({model:source+'/'+m.id, context:m.context_length??null,
-      tools:m.supported_parameters?.includes('tools')??null,
-      vision:m.architecture?.input_modalities?.includes('image')??null}))
+      tools:hasCapability(m.supported_parameters,'tools'),
+      vision:hasCapability(m.architecture?.input_modalities,'image')}))
     .sort((a,b)=>(b.context??0)-(a.context??0));
 }
 

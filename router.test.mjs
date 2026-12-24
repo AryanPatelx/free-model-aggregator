@@ -11,6 +11,25 @@ test('ollama catalog excludes cloud models but keeps local tags',async()=>{
   const data=[{id:'a:cloud'},{id:'b-cloud'},{id:'local:latest'}];
   assert.deepEqual((await catalog('ollama',async()=>Response.json({data}))).map(m=>m.model),['ollama/local:latest']);
 });
+test('catalog preserves models and treats malformed capability fields as unknown',async()=>{
+  const data=[
+    {id:'valid',supported_parameters:['tools'],architecture:{input_modalities:['image']}},
+    {id:'object',supported_parameters:{},architecture:{input_modalities:{}}},
+    {id:'string',supported_parameters:'tools',architecture:{input_modalities:'image'}},
+    {id:'empty',supported_parameters:[],architecture:{input_modalities:[]}},
+    {id:'missing'},
+    {id:'mixed',supported_parameters:['tools'],architecture:{input_modalities:42}},
+  ];
+  const models=await catalog('ollama',async()=>Response.json({data}));
+  assert.deepEqual(models.map(({model,tools,vision})=>[model,tools,vision]),[
+    ['ollama/valid',true,true],
+    ['ollama/object',null,null],
+    ['ollama/string',null,null],
+    ['ollama/empty',false,false],
+    ['ollama/missing',null,null],
+    ['ollama/mixed',true,null],
+  ]);
+});
 test('fallback follows opt-in order without leaking credentials',async()=>{
   const calls=[];
   const chat=createRouter({key:'dummy',request:async(url,init)=>{
