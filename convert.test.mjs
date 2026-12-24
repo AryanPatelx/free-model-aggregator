@@ -56,6 +56,28 @@ for (const route of ['openai-to-anthropic', 'openai-to-gemini']) {
   });
 }
 
+for (const route of ['openai-to-anthropic', 'openai-to-gemini']) {
+  test(route + ' recognizes uppercase DATA: and ;BASE64, prefixes', () => {
+    const image = {type:'image_url', image_url:{url:'DATA:image/png;BASE64,iVBORw0KGgo='}};
+    const accepted = run(route, {messages:[system, {role:'user', content:[image]}]});
+    assert.equal(accepted.status, 0, accepted.stderr);
+    const body = JSON.parse(accepted.stdout);
+    const parts = body.messages ?? body.contents;
+    assert.equal(parts.length, 1, 'should have one message/content');
+    if (route === 'openai-to-anthropic') {
+      const block = parts[0].content?.[0];
+      assert.equal(block?.type, 'image');
+      assert.equal(block?.source?.type, 'base64');
+      assert.equal(block?.source?.media_type, 'image/png');
+      assert.equal(block?.source?.data, 'iVBORw0KGgo=');
+    } else {
+      const part = parts[0].parts?.[0];
+      assert.equal(part?.inlineData?.mimeType, 'image/png');
+      assert.equal(part?.inlineData?.data, 'iVBORw0KGgo=');
+    }
+  });
+}
+
 test('Gemini receives user text', () => {
   const result = run('openai-to-gemini',chat);
   assert.equal(result.status,0,result.stderr);

@@ -323,7 +323,7 @@ export function openAIToAnthropicRequest(body, model) {
                 }
                 if (part.type === 'image_url' && isRecord(part.image_url)) {
                     const url = typeof part.image_url.url === 'string' ? part.image_url.url : '';
-                    const data = url.match(/^data:([^;]+);base64,(.+)$/);
+                    const data = url.match(/^data:([^;]+);base64,(.+)$/i);
                     if (data !== null) {
                         blocks.push({
                             type: 'image',
@@ -686,7 +686,7 @@ export function openAIToGeminiRequest(body, model) {
                 });
                 if (part.type === 'image_url' && isRecord(part.image_url)) {
                     const url = typeof part.image_url.url === 'string' ? part.image_url.url : '';
-                    const data = url.match(/^data:([^;]+);base64,(.+)$/);
+                    const data = url.match(/^data:([^;]+);base64,(.+)$/i);
                     if (data !== null) parts.push({
                         inlineData: {
                             mimeType: data[1],

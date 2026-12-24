@@ -300,7 +300,7 @@ export function openAIToAnthropicRequest(body: Json, model: string): Json {
         }
         if (part.type === 'image_url' && isRecord(part.image_url)) {
           const url = typeof part.image_url.url === 'string' ? part.image_url.url : '';
-          const data = url.match(/^data:([^;]+);base64,(.+)$/);
+          const data = url.match(/^data:([^;]+);base64,(.+)$/i);
           if (data !== null) {
             blocks.push({ type: 'image', source: { type: 'base64', media_type: data[1], data: data[2] } });
           } else if (url !== '') {
@@ -562,7 +562,7 @@ export function openAIToGeminiRequest(body: Json, model: string): Json {
         if (part.type === 'text' && typeof part.text === 'string') parts.push({ text: part.text });
         if (part.type === 'image_url' && isRecord(part.image_url)) {
           const url = typeof part.image_url.url === 'string' ? part.image_url.url : '';
-          const data = url.match(/^data:([^;]+);base64,(.+)$/);
+          const data = url.match(/^data:([^;]+);base64,(.+)$/i);
           if (data !== null) parts.push({ inlineData: { mimeType: data[1], data: data[2] } });
         }
       }
