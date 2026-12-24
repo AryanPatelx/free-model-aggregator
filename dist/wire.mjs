@@ -881,6 +881,12 @@ export async function* geminiSSEToOpenAI(upstream, model) {
                     at = buffer.indexOf('\n\n');
                     continue;
                 }
+                if (isRecord(body.error)) {
+                    const message = typeof body.error.message === 'string' && body.error.message !== '' ? body.error.message : 'Gemini stream failed';
+                    const code = typeof body.error.code === 'number' ? String(body.error.code) : typeof body.error.status === 'string' && body.error.status !== '' ? body.error.status : 'stream_error';
+                    yield sseEvent(null, openAIError(message, 'api_error', code));
+                    throw new Error(`Gemini stream error ${code}: ${message}`);
+                }
                 let out = '';
                 const candidates = Array.isArray(body.candidates) ? body.candidates : [];
                 const candidate = isRecord(candidates[0]) ? candidates[0] : {};

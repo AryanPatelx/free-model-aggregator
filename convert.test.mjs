@@ -142,6 +142,35 @@ test('a streamed Gemini prompt block survives a trailing usage frame', async () 
   assert.equal(chunk.choices[0].finish_reason, 'content_filter');
   assert.equal(chunk.usage.prompt_tokens, 4);
 });
+test('a Gemini stream error after partial text surfaces the error instead of finishing normally', async () => {
+  const frames = [
+    {candidates: [{content: {parts: [{text: 'The answer is'}]}}]},
+    {error: {code: 503, message: 'Overloaded', status: 'UNAVAILABLE'}},
+  ];
+  const stream = new Response(frames.map(body => `data: ${JSON.stringify(body)}\n\n`).join('')).body;
+  const chunks = [];
+  await assert.rejects(async () => {
+    for await (const chunk of geminiSSEToOpenAI(stream, 'demo')) chunks.push(chunk);
+  }, /Overloaded/);
+  const events = chunks.join('').trim().split('\n\n');
+  assert.ok(!events.includes('data: [DONE]'));
+  assert.ok(events.every(e => !/"finish_reason":(?!null)/.test(e)));
+  const errors = events.map(e => JSON.parse(e.slice('data: '.length))).filter(c => c.error !== undefined);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0].error.message, 'Overloaded');
+  assert.match(chunks.join(''), /The answer is/);
+});
+test('a Gemini stream with a null or non-object error field still finishes normally', async () => {
+  const frames = [
+    {error: null, candidates: [{content: {parts: [{text: 'fine'}]}}]},
+    {error: 'transient', candidates: [{finishReason: 'STOP'}]},
+  ];
+  const stream = new Response(frames.map(body => `data: ${JSON.stringify(body)}\n\n`).join('')).body;
+  const output = (await Array.fromAsync(geminiSSEToOpenAI(stream, 'demo'))).join('').trim().split('\n\n');
+  assert.equal(output.pop(), 'data: [DONE]');
+  assert.equal(JSON.parse(output.at(-1).slice('data: '.length)).choices[0].finish_reason, 'stop');
+  assert.match(output.join(''), /fine/);
+});
 // [finishReason, parts, expected finish_reason]
 const geminiText = { text: 'Hi' };
 const geminiCall = { functionCall: { name: 'lookup', args: {} } };
