@@ -570,6 +570,13 @@ export async function* anthropicSSEToOpenAI(upstream: ReadableStream<Uint8Array>
 // canonical <-> gemini upstream (a provider on the gemini wire)
 // ---------------------------------------------------------------------------
 
+/** The JSON Schema of a Chat Completions `response_format`, or undefined when it carries none. */
+export function responseSchemaOf(body: Json): unknown {
+  const format = body.response_format;
+  if (!isRecord(format) || format.type !== 'json_schema' || !isRecord(format.json_schema)) return undefined;
+  return format.json_schema.schema;
+}
+
 /** A canonical (Chat Completions) request as a Gemini generateContent body. */
 export function openAIToGeminiRequest(body: Json, model: string): Json {
   const systemParts: string[] = [];
@@ -633,6 +640,8 @@ export function openAIToGeminiRequest(body: Json, model: string): Json {
   if (stopSequences.length > 0) generationConfig.stopSequences = stopSequences;
   const format = isRecord(body.response_format) ? body.response_format.type : undefined;
   if (format === 'json_object' || format === 'json_schema' || body.json === true) generationConfig.responseMimeType = 'application/json';
+  const schema = responseSchemaOf(body);
+  if (isRecord(schema)) generationConfig.responseJsonSchema = schema;
   if (Object.keys(generationConfig).length > 0) out.generationConfig = generationConfig;
   if (Array.isArray(body.tools)) {
     const declarations = body.tools.flatMap((raw) => {
