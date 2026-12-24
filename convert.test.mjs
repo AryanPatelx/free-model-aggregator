@@ -792,3 +792,36 @@ test('convertRequest validates and trims the target model on every route', async
     }
   }
 });
+
+test('non-finite sampling parameters (NaN / Infinity) are omitted across request converters', async () => {
+  const { anthropicToOpenAI, openAIToAnthropicRequest, openAIToGeminiRequest } = await import('./lib/wire.ts');
+
+  const anthropicOut = openAIToAnthropicRequest(
+    { messages: [{ role: 'user', content: 'hi' }], temperature: Number.NaN, top_p: Infinity },
+    'claude-test',
+  );
+  assert.equal('temperature' in anthropicOut, false);
+  assert.equal('top_p' in anthropicOut, false);
+
+  const geminiOut = openAIToGeminiRequest(
+    {
+      messages: [{ role: 'user', content: 'hi' }],
+      temperature: Number.NaN,
+      top_p: -Infinity,
+      seed: Infinity,
+      frequency_penalty: Number.NaN,
+      presence_penalty: Infinity,
+    },
+    'gemini-test',
+  );
+  assert.equal(geminiOut.generationConfig, undefined);
+
+  const openAIOut = anthropicToOpenAI({
+    model: 'claude-test',
+    messages: [{ role: 'user', content: 'hi' }],
+    temperature: Number.NaN,
+    top_p: Infinity,
+  });
+  assert.equal('temperature' in openAIOut, false);
+  assert.equal('top_p' in openAIOut, false);
+});

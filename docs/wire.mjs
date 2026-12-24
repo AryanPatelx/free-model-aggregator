@@ -173,8 +173,8 @@ export function anthropicToOpenAI(body, model) {
         messages
     };
     if (typeof body.max_tokens === 'number') out.max_tokens = body.max_tokens;
-    if (typeof body.temperature === 'number') out.temperature = body.temperature;
-    if (typeof body.top_p === 'number') out.top_p = body.top_p;
+    if (typeof body.temperature === 'number' && Number.isFinite(body.temperature)) out.temperature = body.temperature;
+    if (typeof body.top_p === 'number' && Number.isFinite(body.top_p)) out.top_p = body.top_p;
     if (Array.isArray(body.stop_sequences) && body.stop_sequences.length > 0) out.stop = body.stop_sequences;
     if (Array.isArray(body.tools)) {
         const tools = body.tools.flatMap((raw)=>{
@@ -361,8 +361,8 @@ export function openAIToAnthropicRequest(body, model) {
         messages
     };
     if (systemParts.length > 0) out.system = systemParts.join('\n');
-    if (typeof body.temperature === 'number') out.temperature = body.temperature;
-    if (typeof body.top_p === 'number') out.top_p = body.top_p;
+    if (typeof body.temperature === 'number' && Number.isFinite(body.temperature)) out.temperature = body.temperature;
+    if (typeof body.top_p === 'number' && Number.isFinite(body.top_p)) out.top_p = body.top_p;
     if (typeof body.stop === 'string') out.stop_sequences = [
         body.stop
     ];
@@ -715,11 +715,11 @@ export function openAIToGeminiRequest(body, model) {
     const generationConfig = {};
     if (typeof body.n === 'number' && Number.isInteger(body.n) && body.n > 0) generationConfig.candidateCount = body.n;
     if (typeof body.max_tokens === 'number') generationConfig.maxOutputTokens = body.max_tokens;
-    if (typeof body.temperature === 'number') generationConfig.temperature = body.temperature;
-    if (typeof body.top_p === 'number') generationConfig.topP = body.top_p;
-    if (typeof body.seed === 'number') generationConfig.seed = body.seed;
-    if (typeof body.frequency_penalty === 'number') generationConfig.frequencyPenalty = body.frequency_penalty;
-    if (typeof body.presence_penalty === 'number') generationConfig.presencePenalty = body.presence_penalty;
+    if (typeof body.temperature === 'number' && Number.isFinite(body.temperature)) generationConfig.temperature = body.temperature;
+    if (typeof body.top_p === 'number' && Number.isFinite(body.top_p)) generationConfig.topP = body.top_p;
+    if (typeof body.seed === 'number' && Number.isFinite(body.seed)) generationConfig.seed = body.seed;
+    if (typeof body.frequency_penalty === 'number' && Number.isFinite(body.frequency_penalty)) generationConfig.frequencyPenalty = body.frequency_penalty;
+    if (typeof body.presence_penalty === 'number' && Number.isFinite(body.presence_penalty)) generationConfig.presencePenalty = body.presence_penalty;
     if (typeof body.stop === 'string') generationConfig.stopSequences = [
         body.stop
     ];
