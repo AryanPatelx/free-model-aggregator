@@ -387,26 +387,54 @@ function modelsIn(wire: Wire, list: readonly unknown[]): ProbedModel[] {
   });
 }
 
+const MAX_GEMINI_PAGES = 100;
+
 /** Probe one provider's catalog route, in its own wire, tolerating every failure. */
 export async function probeProvider(envUrl: string, provider: ProviderDirectoryEntry, timeoutMs = 5000): Promise<Probe> {
-  const base = joinBase(envUrl, provider.base);
-  const url = provider.wire === 'gemini' ? `${base}/v1beta/models` : `${base}/v1/models`;
+  const gemini = provider.wire === 'gemini';
+  const base = provider.base.trim();
+  const query = gemini ? base.search(/[?#]/) : -1;
+  const root = joinBase(envUrl, query < 0 ? base : base.slice(0, query));
+  let url = `${root}/v1/models`;
   const headers: Record<string, string> = { accept: 'application/json', ...authHeaders(provider.auth, provider.key) };
   if (provider.wire === 'anthropic') headers['anthropic-version'] = '2023-06-01';
   try {
-    const res = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
-    if (!res.ok) return { provider, ok: false, status: res.status, models: [], error: `GET ${url} answered HTTP ${res.status}` };
-    const body: unknown = await res.json();
-    const invalidCatalog = (reason: string): Probe => ({
-      provider, ok: false, status: res.status, models: [], error: 'GET ' + url + ' ' + reason,
-    });
-    if (!isRecord(body)) return invalidCatalog('expected a JSON object');
-    if (body.error !== null && body.error !== undefined) return invalidCatalog('returned an error envelope');
-    const key = provider.wire === 'gemini' ? 'models' : 'data';
-    const list = body[key];
-    if (!Array.isArray(list)) return invalidCatalog('expected a "' + key + '" array');
-    return { provider, ok: true, status: res.status, models: modelsIn(provider.wire, list), error: null };
+    const signal = AbortSignal.timeout(timeoutMs);
+    const endpoint = gemini ? new URL(root + '/v1beta/models' + (query < 0 ? '' : base.slice(query))) : null;
+    if (endpoint) {
+      url = endpoint.origin + endpoint.pathname;
+    }
+    const seen = new Set<string>();
+    const models: ProbedModel[] = [];
+    const key = gemini ? 'models' : 'data';
+    for (let page = 1; ; page++) {
+      signal.throwIfAborted();
+      const res = await fetch(endpoint?.href ?? url, { headers, signal, redirect: gemini ? 'error' : 'follow' });
+      const invalidCatalog = (reason: string): Probe => ({
+        provider, ok: false, status: res.status, models: [], error: 'GET ' + url + ' ' + reason,
+      });
+      if (!res.ok) return invalidCatalog(`answered HTTP ${res.status}`);
+      const body: unknown = await res.json();
+      if (!isRecord(body)) return invalidCatalog('expected a JSON object');
+      if (body.error !== null && body.error !== undefined) return invalidCatalog('returned an error envelope');
+      const list = body[key];
+      if (!Array.isArray(list)) return invalidCatalog('expected a "' + key + '" array');
+      for (const model of modelsIn(provider.wire, list)) models.push(model);
+      const token = body.nextPageToken;
+      if (!endpoint || token === undefined || token === '') {
+        return { provider, ok: true, status: res.status, models, error: null };
+      }
+      if (typeof token !== 'string') return invalidCatalog('expected a string nextPageToken');
+      if (seen.has(token)) return invalidCatalog('repeated nextPageToken');
+      if (page >= MAX_GEMINI_PAGES) return invalidCatalog('exceeded page limit');
+      seen.add(token);
+      endpoint.searchParams.set('pageToken', token);
+    }
   } catch (err) {
+    if (gemini) {
+      const reason = (err as Error)?.name === 'TimeoutError' ? 'timed out' : 'failed to fetch or parse response';
+      return { provider, ok: false, status: 0, models: [], error: `GET Gemini catalog ${reason}` };
+    }
     return { provider, ok: false, status: 0, models: [], error: `GET ${url} failed: ${(err as Error).message}` };
   }
 }
