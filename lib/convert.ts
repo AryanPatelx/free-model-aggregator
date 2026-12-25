@@ -53,6 +53,9 @@ export function convertRequest(route, model, input) {
             !message.tool_calls.every(call => validArguments(call?.function?.arguments))) {
           throw new Error('Expected tool call arguments to be a JSON object.');
         }
+        if (!message.tool_calls.every((call) => typeof call?.function?.name === 'string' && call.function.name.trim())) {
+          throw new Error('Expected each tool call to include a non-empty function name.');
+        }
         const batchIds = new Set();
         for (const call of message.tool_calls) {
           if (typeof call?.id !== 'string' || call.id.trim() === '') continue;
