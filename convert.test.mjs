@@ -11,6 +11,18 @@ function run(route, input) {
 const user = {role:'user', content:'Hi 🌍'};
 const system = {role:'system', content:'Be brief'};
 const chat = {messages:[system,user]};
+
+test('rejects assistant tool_calls with missing or blank function.name', () => {
+  for (const route of ['openai-to-anthropic', 'openai-to-gemini']) {
+    for (const name of [undefined, null, 123, {}, '', '   ']) {
+      const result = run(route, {messages:[{role:'assistant', content:'', tool_calls:[{id:'call_1', type:'function', function:{name, arguments:'{}'}}]}]});
+      assert.equal(result.status, 1, route + ' name=' + JSON.stringify(name));
+      assert.match(result.stderr, /Expected each tool call to include a non-empty function name[.]/);
+    }
+    const ok = run(route, {messages:[{role:'assistant', content:'', tool_calls:[{id:'call_1', type:'function', function:{name:'lookup', arguments:'{}'}}]}]});
+    assert.equal(ok.status, 0, ok.stderr);
+  }
+});
 test('OpenAI to Anthropic and back preserves system text and Unicode', () => {
   const result = run('openai-to-anthropic',chat);
   assert.equal(result.status,0,result.stderr);
