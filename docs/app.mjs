@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-16';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-17';
 
 const $ = (id) => document.getElementById(id);
 
@@ -70,7 +70,7 @@ async function copyText(text, fallbackEl, statusEl, okMessage) {
 }
 
 function stableStringify(value) {
-  if (value === undefined) return '—';
+  if (value === undefined) return '-';
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
   const keys = Object.keys(value).sort();
@@ -78,7 +78,7 @@ function stableStringify(value) {
 }
 
 function formatCell(value) {
-  if (value === undefined) return '—';
+  if (value === undefined) return '-';
   const raw = JSON.stringify(value, null, 2);
   return raw.length > 260 ? `${raw.slice(0, 257)}…` : raw;
 }
@@ -167,11 +167,11 @@ function renderDiff(parsed) {
 
     const tdIn = document.createElement('td');
     tdIn.className = 'diff-val';
-    tdIn.textContent = hasIn ? formatCell(parsed[key]) : '—';
+    tdIn.textContent = hasIn ? formatCell(parsed[key]) : '-';
 
     const tdOut = document.createElement('td');
     tdOut.className = 'diff-val';
-    tdOut.textContent = hasOut ? formatCell(result.roundTrip[key]) : '—';
+    tdOut.textContent = hasOut ? formatCell(result.roundTrip[key]) : '-';
 
     const tdStatus = document.createElement('td');
     tdStatus.append(makeBadge(fieldStatus, fieldStatus));
@@ -817,7 +817,7 @@ function buildOfferCard(o) {
     const relayBadge = document.createElement('span');
     relayBadge.className = 'row-pill pill-relay';
     relayBadge.textContent = '⚠ Relay';
-    relayBadge.title = 'Community reseller relay — do not send sensitive code, API keys, or private prompts';
+    relayBadge.title = 'Community reseller relay - do not send sensitive code, API keys, or private prompts';
     right.append(relayBadge);
   }
 
@@ -972,8 +972,40 @@ function countUpStat(el, target) {
   el.textContent = String(target);
 }
 
+const ENDPOINT_TOP_ORDER = [
+  'FreePi',
+  'OpenRouter',
+  'AgentRouter',
+  'AnyRouter (anyrouter.top)',
+  'AIHubMix',
+  'FreeModel',
+  'BlockRun',
+  'Vaaya',
+  'Kilo Code Gateway',
+  'Requesty',
+  'io.net Intelligence',
+  'Google Gemini API / AI Studio',
+  'NVIDIA NIM (build.nvidia.com)',
+  'Cloudflare Workers AI',
+  'Groq',
+  'Z.AI (Zhipu GLM)',
+  'cheapllm.shop',
+  'FreeInference (Harvard SEAS)',
+  'AMD Radeon Cloud Token Factory',
+  'TokenRouter (PaleBlueDot)',
+];
+
+function endpointRank(o) {
+  const idx = ENDPOINT_TOP_ORDER.indexOf(o.provider);
+  if (idx !== -1) return idx;
+  if (o.relay) return 50;
+  return 100;
+}
+
 const DEAL_OFFERS = FREE_OFFERS.filter((item) => item.category !== 'endpoint');
-const ENDPOINT_OFFERS = FREE_OFFERS.filter((item) => item.category === 'endpoint');
+const ENDPOINT_OFFERS = FREE_OFFERS
+  .filter((item) => item.category === 'endpoint')
+  .sort((a, b) => endpointRank(a) - endpointRank(b));
 const BEST_PICKS_RE = /^(Modal|Google Colab|Kiro|AWS Quick|Nebius|Crusoe|Sarvam|Google Cloud|Oracle Cloud|Claude for Open Source|Codex for Open Source)/i;
 const CODING_RE = /(deepseek|glm|kimi|qwen|claude|codex|copilot|cody|windsurf|zed)/i;
 

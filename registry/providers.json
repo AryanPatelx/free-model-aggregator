@@ -583,7 +583,7 @@
       "keyEnv": "AGENTROUTER_API_KEY",
       "fmaBuiltIn": false,
       "signupUrl": "https://agentrouter.org/register",
-      "notes": "RELAY: Community reseller relay — avoid sensitive code."
+      "notes": "RELAY: Community reseller relay - avoid sensitive code."
     },
     {
       "id": "aihubmix",
@@ -594,7 +594,7 @@
       "keyEnv": "AIHUBMIX_API_KEY",
       "fmaBuiltIn": false,
       "signupUrl": "https://console.aihubmix.com/workspaces/default/keys",
-      "notes": "RELAY: Reseller aggregator — free roster rotates, upstream may log/train."
+      "notes": "RELAY: Reseller aggregator - free roster rotates, upstream may log/train."
     },
     {
       "id": "anyrouter",
@@ -605,7 +605,7 @@
       "keyEnv": "ANYROUTER_API_KEY",
       "fmaBuiltIn": false,
       "signupUrl": "https://anyrouter.top",
-      "notes": "RELAY: Community reseller relay — ban/outage history; avoid sensitive code."
+      "notes": "RELAY: Community reseller relay - ban/outage history; avoid sensitive code."
     },
     {
       "id": "anyrouter-dev",
@@ -874,7 +874,7 @@
       "verified": "2026-12-26"
     },
     {
-      "provider": "Kiro (AWS IDE — Pro Trial)",
+      "provider": "Kiro (AWS IDE - Pro Trial)",
       "category": "trial",
       "badge": "1 MO",
       "credit": "$20/mo free 1st mo",
@@ -902,7 +902,7 @@
       "credit": "$30/month forever",
       "duration": "Every month for life",
       "cardRequired": true,
-      "summary": "$30 per month for lifetime (Starter plan — resets every month automatically, does not roll over). Covers serverless GPUs billed per second: T4 (~$0.54/hr), L4 (~$0.74/hr), A10G (~$0.99/hr), A100 (~$2.19/hr), H100 (~$4.29/hr), B200. Card required to unlock GPUs; per-token Model APIs excluded.",
+      "summary": "$30 per month for lifetime (Starter plan - resets every month automatically, does not roll over). Covers serverless GPUs billed per second: T4 (~$0.54/hr), L4 (~$0.74/hr), A10G (~$0.99/hr), A100 (~$2.19/hr), H100 (~$4.29/hr), B200. Card required to unlock GPUs; per-token Model APIs excluded.",
       "url": "https://modal.com/pricing",
       "verified": "2026-12-26"
     },
@@ -1496,7 +1496,7 @@
       "credit": "$10 / month",
       "duration": "Monthly",
       "cardRequired": false,
-      "summary": "Starter $0 plan includes 10 credits/month for built-in playground models (1GB data, 14-day retention). Eval platform only — not a general frontier API key.",
+      "summary": "Starter $0 plan includes 10 credits/month for built-in playground models (1GB data, 14-day retention). Eval platform only - not a general frontier API key.",
       "url": "https://www.braintrust.dev/pricing",
       "verified": "2026-12-26"
     },
@@ -1507,7 +1507,7 @@
       "credit": "$5 / month",
       "duration": "Monthly",
       "cardRequired": false,
-      "summary": "$5/month credits ($2/5h, $5/week windows, 4 concurrent) for GLM 5.4, Kimi K3.1 Pro, Qwen 4 Max, DeepSeek V4.1 Flash. Terminal coding agent only — no raw API key.",
+      "summary": "$5/month credits ($2/5h, $5/week windows, 4 concurrent) for GLM 5.4, Kimi K3.1 Pro, Qwen 4 Max, DeepSeek V4.1 Flash. Terminal coding agent only - no raw API key.",
       "url": "https://ccode.si",
       "verified": "2026-12-26"
     },
@@ -1606,7 +1606,7 @@
       "credit": "$100",
       "duration": "Approval-based",
       "cardRequired": false,
-      "summary": "$100 credits for OpenHands coding agents after approval. Interaction data is shared with micro1 for training — public repos only.",
+      "summary": "$100 credits for OpenHands coding agents after approval. Interaction data is shared with micro1 for training - public repos only.",
       "url": "https://openhands.dev/freetokens",
       "verified": "2026-12-26"
     },
