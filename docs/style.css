@@ -1152,12 +1152,13 @@ textarea:focus { border-color: var(--blue-hover); outline: none; }
 
 .linear-title {
   margin: 0 0 12px;
-  font-size: clamp(36px, 5vw, 54px);
-  font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+  font-family: "Bahnschrift", "Segoe UI Variable Display", "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+  font-size: clamp(40px, 5.4vw, 60px);
+  font-weight: 600;
+  line-height: 1.03;
+  letter-spacing: -0.02em;
   color: #f7f8f8;
-  max-width: 19ch;
+  max-width: 18ch;
 }
 
 html[data-theme="light"] .linear-title {
@@ -1365,10 +1366,10 @@ html[data-theme="light"] .sidebar-item.chip-btn[aria-pressed="true"] {
 .linear-row .offer-stamp {
   position: static;
   transform: none;
-  padding: 7px 12px;
-  min-width: 82px;
+  padding: 7px 13px;
+  min-width: 96px;
   text-align: center;
-  font: 700 13.5px/1 var(--font-mono);
+  font: 700 13px/1 var(--font-mono);
   white-space: nowrap;
 }
 

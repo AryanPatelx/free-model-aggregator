@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-7';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-8';
 
 const $ = (id) => document.getElementById(id);
 
@@ -746,14 +746,35 @@ const endpointsGrid = $('endpoints-grid');
 const providersBody = $('providers-body');
 
 function offerStampText(o) {
-  if (o.badge) return o.badge;
-  if (o.credit === '$300') return '$300';
-  if (o.credit === '$200' || o.credit === 'Up to $200') return o.credit === 'Up to $200' ? '~$200' : '$200';
-  if (/6 mo/i.test(o.credit || '')) return '6 MO';
-  if (/1 month/i.test(o.credit || '') || /aws quick/i.test(o.provider || '')) return '1 MO';
-  if (/copilot/i.test(o.credit || '')) return 'EDU';
-  if (/daily/i.test(o.credit || '')) return 'DAILY';
-  return 'FREE';
+  const raw = String(o.badge || o.credit || 'FREE').trim();
+  const map = {
+    '1 MO': '1 MONTH',
+    '6 MO': '6 MONTHS',
+    '$30/MO': '$30 / MONTH',
+    '$5/MO': '$5 / MONTH',
+    '$3/MO': '$3 / MONTH',
+    '50 RPD': '50 REQ / DAY',
+    '100 RPD': '100 REQ / DAY',
+    '200 RPD': '200 REQ / DAY',
+    '100/DAY': '100 REQ / DAY',
+    '20/DAY': '20 REQ / DAY',
+    '2K/DAY': '2K REQ / DAY',
+    '1K/MO': '1K REQ / MO',
+    '300K/MO': '300K / MONTH',
+    '10K NEURONS': '10K NEURONS / DAY',
+    '200M TOK': '200M TOKENS',
+    '50B TOK': '50B TOKENS',
+    '17M TOK': '17M TOKENS',
+    '1M TOK': '1M TOKENS',
+    '1M CR': '1M CREDITS',
+    '500K/MODEL': '500K / MODEL',
+    '$400/30D': '$400 / 30 DAYS',
+    'INR100': '₹100',
+    'EUR20': '€20',
+    'CNY80': '¥80',
+  };
+  if (map[raw]) return map[raw];
+  return raw;
 }
 
 function buildOfferCard(o) {
