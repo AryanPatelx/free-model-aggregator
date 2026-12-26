@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
   <title>Free Model Aggregator · Offline Workbench</title>
-  <link rel="stylesheet" href="style.css?v=20261226-15">
-  <script type="module" src="app.mjs?v=20261226-15"></script>
+  <link rel="stylesheet" href="style.css?v=20261226-16">
+  <script type="module" src="app.mjs?v=20261226-16"></script>
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -195,17 +195,15 @@
         </label>
         <label class="field" for="fm-provider">Provider
           <select id="fm-provider">
-            <option value="all">All providers (11)</option>
+            <option value="all">All providers (9)</option>
             <option value="openrouter">OpenRouter (:free)</option>
             <option value="freepi">FreePi (free endpoint)</option>
             <option value="nvidia">NVIDIA NIM (free credits)</option>
-            <option value="github-models">GitHub Models (free tier)</option>
             <option value="cloudflare-workers-ai">Cloudflare Workers AI</option>
             <option value="ollama">Ollama (local)</option>
             <option value="lmstudio">LM Studio (local)</option>
-            <option value="groq">Groq (free tier)</option>
-            <option value="cerebras">Cerebras (free tier)</option>
-            <option value="mistral">Mistral (free tier)</option>
+            <option value="groq">Groq (100 req/day)</option>
+            <option value="cerebras">Cerebras ($5 trial · card)</option>
             <option value="gemini">Gemini (free tier)</option>
           </select>
         </label>
@@ -242,7 +240,7 @@
         <div class="card-head">
           <div>
             <h2>Verified Free AI Provider Directory</h2>
-            <p class="muted">Includes built-in <code>fma</code> providers plus community-tracked endpoints (NVIDIA NIM, FreePi, GitHub Models, Cloudflare Workers AI).</p>
+            <p class="muted">Verified free API endpoints, trial credits, and local runtimes — dead tiers (Mistral free, GitHub Models) excluded.</p>
           </div>
         </div>
         <div class="table-wrap">

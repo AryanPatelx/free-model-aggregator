@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-15';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-16';
 
 const $ = (id) => document.getElementById(id);
 
@@ -23,9 +23,9 @@ const diffNote = $('diff-note');
 const diffTableWrap = $('diff-table-wrap');
 const diffBody = $('diff-body');
 
-// Tabs
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+// Tabs (strictly scoped to workbench .tablist so book-switcher Free Trials/Free API never collides)
+const tabs = [...document.querySelectorAll('.tablist [role="tab"]')];
+const panels = [...document.querySelectorAll('main > [role="tabpanel"]')];
 
 function activateTab(tab, moveFocus = false) {
   for (const t of tabs) {
@@ -669,14 +669,12 @@ const CURATED_MODELS = [
   { id: 'freepi/glm-5.3', provider: 'freepi', name: 'FreePi: GLM 5.3 (reported unlimited)', context: 1048576, tools: true, vision: false },
   { id: 'nvidia/moonshotai/kimi-k3.1-pro', provider: 'nvidia', name: 'NVIDIA NIM: Kimi K3.1 Pro (free credits)', context: 131072, tools: true, vision: false },
   { id: 'nvidia/nvidia/nemotron-3-ultra-550b-a55b', provider: 'nvidia', name: 'NVIDIA NIM: Nemotron 3 Ultra 550B', context: 131072, tools: true, vision: false },
-  { id: 'github-models/gpt-4o-mini', provider: 'github-models', name: 'GitHub Models: GPT-4o Mini', context: 128000, tools: true, vision: true },
   { id: 'cloudflare-workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast', provider: 'cloudflare-workers-ai', name: 'Cloudflare Workers AI: Llama 3.3 70B', context: 131072, tools: true, vision: false },
   { id: 'ollama/qwen2.5-coder:7b', provider: 'ollama', name: 'Ollama: Qwen 2.5 Coder 7B (local)', context: 32768, tools: true, vision: false },
   { id: 'ollama/llama3.2', provider: 'ollama', name: 'Ollama: Llama 3.2 (local)', context: 131072, tools: true, vision: false },
   { id: 'lmstudio/local-model', provider: 'lmstudio', name: 'LM Studio: Loaded local model', context: null, tools: null, vision: null },
   { id: 'groq/llama-3.3-70b-versatile', provider: 'groq', name: 'Groq: Llama 3.3 70B Versatile', context: 131072, tools: true, vision: false },
-  { id: 'cerebras/llama-3.3-70b', provider: 'cerebras', name: 'Cerebras: Llama 3.3 70B', context: 131072, tools: true, vision: false },
-  { id: 'mistral/mistral-small-latest', provider: 'mistral', name: 'Mistral: Small Latest', context: 131072, tools: true, vision: false },
+  { id: 'cerebras/llama-3.3-70b', provider: 'cerebras', name: 'Cerebras: Llama 3.3 70B ($5 trial)', context: 131072, tools: true, vision: false },
   { id: 'gemini/gemini-2.5-flash', provider: 'gemini', name: 'Gemini: 2.5 Flash', context: 1048576, tools: true, vision: true },
 ];
 
@@ -1159,6 +1157,7 @@ for (const link of document.querySelectorAll('[data-open-page]')) {
 
 if (providersBody) {
   for (const p of REGISTRY_PROVIDERS) {
+    if (p.id === 'mistral' || p.id === 'github-models') continue;
     const tr = document.createElement('tr');
     const tdName = document.createElement('td');
     const link = document.createElement('a');
@@ -1255,11 +1254,9 @@ const FREE_TYPE_LABELS = {
   openrouter: { label: 'Free API Tier (:free)', note: 'Zero-cost rate-limited API slug. Needs a free OpenRouter key.' },
   freepi: { label: 'Free Endpoint', note: 'Anthropic-compatible endpoint (works in Claude Code). Check current limits on freepi.ai.' },
   nvidia: { label: 'Free Credits', note: 'Free developer trial API credits on build.nvidia.com. Speed varies by model.' },
-  'github-models': { label: 'Free Tier', note: 'Rate-limited prototyping using your GitHub account token.' },
-  'cloudflare-workers-ai': { label: 'Daily Free Tier', note: 'Daily free neuron allowance via OpenAI-compatible endpoint.' },
-  groq: { label: 'Free API Tier', note: 'Very fast inference on a rate-limited free key.' },
-  cerebras: { label: 'Free API Tier', note: 'High-throughput inference on a free developer key.' },
-  mistral: { label: 'Free API Tier', note: 'Free experiment tier via Mistral La Plateforme.' },
+  'cloudflare-workers-ai': { label: '10K Neurons / Day', note: 'Daily free neuron allowance via OpenAI-compatible endpoint.' },
+  groq: { label: '100 req/day · 200K TPD', note: 'Chat free limits reduced Dec 2026: 10 RPM, 100 RPD, 200K TPD/model.' },
+  cerebras: { label: '$5 Trial Credit (Card)', note: '$5 credit for 30 days. Verified payment method required; no permanent free tier.' },
   gemini: { label: 'Free API Tier', note: 'Free API key tier via Google AI Studio (check RPM/RPD limits).' },
   ollama: { label: '100% Local · Unlimited', note: 'Runs on your own PC with no API key or rate limits.' },
   lmstudio: { label: '100% Local · Unlimited', note: 'Runs on your own PC via LM Studio GUI server.' },
@@ -1289,7 +1286,6 @@ function renderCatalog() {
   const needVision = fmVision.getAttribute('aria-pressed') === 'true';
 
   const matches = ALL_CATALOG.filter((m) => {
-    if (prov === 'all' && !q && isLowPriorityModel(m)) return false;
     if (prov !== 'all' && m.provider !== prov) return false;
     if (needTools && m.tools !== true) return false;
     if (needVision && m.vision !== true) return false;
