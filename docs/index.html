@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
   <title>Free Model Aggregator · Offline Workbench</title>
-  <link rel="stylesheet" href="style.css?v=20261226-5">
-  <script type="module" src="app.mjs?v=20261226-5"></script>
+  <link rel="stylesheet" href="style.css?v=20261226-6">
+  <script type="module" src="app.mjs?v=20261226-6"></script>
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -29,6 +29,19 @@
         <a class="star-link" href="https://github.com/AryanPatelx/free-model-aggregator/issues/new?title=Suggest+free+provider+or+offer">＋ Suggest a deal</a>
       </nav>
     </header>
+
+    <section class="linear-hero" aria-label="Overview">
+      <div class="hero-eyebrow"><span class="eyebrow-dot"></span>v0.4.0 on npm &middot; 64 verified offers &middot; MIT</div>
+      <h1 class="linear-title">Free AI infrastructure,<br>without the 429s.</h1>
+      <p class="linear-sub">Every verified free LLM API, credit, and GPU tier paired with a zero-dependency Node.js 24 failover proxy.</p>
+      <div class="hero-actions">
+        <div class="hero-cmd">
+          <span><code>$</code> npx free-model-aggregator serve</span>
+          <button type="button" id="hero-copy-cmd" class="hero-copy">Copy</button>
+        </div>
+        <a class="hero-btn-ghost" href="https://github.com/AryanPatelx/free-model-aggregator">GitHub &#8599;</a>
+      </div>
+    </section>
 
     <div class="book-switcher" role="tablist" aria-label="Main pages">
       <div class="book-indicator" id="book-indicator" aria-hidden="true"></div>
@@ -126,34 +139,34 @@
 
       <div class="book-stage">
         <div class="book-page active" id="page-trials" role="tabpanel" aria-labelledby="book-btn-trials">
-          <div class="card diff-panel" id="offers-section">
-            <div class="card-head">
-              <div>
-                <h2>Cloud Credits, Free Trials &amp; OSS Grants</h2>
-                <p class="muted">Google Cloud $300, AWS up to $200, Azure $200, Oracle Always Free, Modal $30/mo, Kiro Pro trial, Google Colab GPUs, and OSS grants — card requirement noted on every card.</p>
-              </div>
-              <a class="btn-sm" href="https://github.com/AryanPatelx/free-model-aggregator/issues/new?title=Suggest+free+provider+or+offer">+ Suggest a deal ↗</a>
+          <div class="app-frame" id="offers-section">
+            <div class="app-frame-bar">
+              <div class="frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="frame-title">fma &mdash; free trials, credits &amp; grants</div>
+              <a class="frame-link" href="https://github.com/AryanPatelx/free-model-aggregator/issues/new?title=Suggest+free+provider+or+offer">+ Suggest deal &#8599;</a>
             </div>
-            <div class="filter-chips offer-filters" role="group" aria-label="Filter deals">
-              <button type="button" class="chip-btn" data-offer-filter="all" aria-pressed="true">All Deals</button>
-              <button type="button" class="chip-btn" data-offer-filter="cloud-credit" aria-pressed="false">Cloud Credits</button>
-              <button type="button" class="chip-btn" data-offer-filter="trial" aria-pressed="false">Free Trials</button>
-              <button type="button" class="chip-btn" data-offer-filter="oss-grant" aria-pressed="false">OSS &amp; Students</button>
-              <button type="button" class="chip-btn" data-offer-filter="nocard" aria-pressed="false">No Card Needed</button>
+            <div class="app-frame-body">
+              <aside class="app-sidebar offer-filters" role="group" aria-label="Filter deals">
+                <div class="sidebar-label">Views</div>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="all" aria-pressed="true">All Deals</button>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="cloud-credit" aria-pressed="false">Cloud Credits</button>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="trial" aria-pressed="false">Free Trials</button>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="oss-grant" aria-pressed="false">OSS &amp; Students</button>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="nocard" aria-pressed="false">No Card Needed</button>
+              </aside>
+              <div class="linear-list" id="offers-grid"></div>
             </div>
-            <div class="model-grid" id="offers-grid"></div>
           </div>
         </div>
 
         <div class="book-page" id="page-api" role="tabpanel" aria-labelledby="book-btn-api" hidden>
-          <div class="card diff-panel" id="endpoints-section">
-            <div class="card-head">
-              <div>
-                <h2>Free API Endpoints &amp; Keys</h2>
-                <p class="muted">Always-free tiers and public endpoints — grab a key and plug them into Claude Code, Cursor, Cline, or OpenCode.</p>
-              </div>
+          <div class="app-frame" id="endpoints-section">
+            <div class="app-frame-bar">
+              <div class="frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="frame-title">fma &mdash; free api endpoints &amp; keys</div>
+              <span class="frame-meta">OpenAI &amp; Anthropic compatible</span>
             </div>
-            <div class="model-grid" id="endpoints-grid"></div>
+            <div class="linear-list" id="endpoints-grid"></div>
           </div>
 
           <h2 class="section-heading" id="models-section">Compare Free Models (Strongest First)</h2>

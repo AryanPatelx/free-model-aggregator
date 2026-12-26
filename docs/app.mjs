@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-5';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-6';
 
 const $ = (id) => document.getElementById(id);
 
@@ -746,6 +746,7 @@ const endpointsGrid = $('endpoints-grid');
 const providersBody = $('providers-body');
 
 function offerStampText(o) {
+  if (o.badge) return o.badge;
   if (o.credit === '$300') return '$300';
   if (o.credit === '$200' || o.credit === 'Up to $200') return o.credit === 'Up to $200' ? '~$200' : '$200';
   if (/6 mo/i.test(o.credit || '')) return '6 MO';
@@ -756,63 +757,75 @@ function offerStampText(o) {
 }
 
 function buildOfferCard(o) {
-  const card = document.createElement('article');
-  card.className = 'model-card offer-card';
+  const row = document.createElement('article');
+  row.className = 'linear-row offer-card';
+
+  const dot = document.createElement('span');
+  dot.className = `row-dot ${o.category === 'cloud-credit' ? 'dot-credit' : o.category === 'oss-grant' ? 'dot-grant' : 'dot-free'}`;
+  dot.setAttribute('aria-hidden', 'true');
+
+  const body = document.createElement('div');
+  body.className = 'row-body';
+
+  const topLine = document.createElement('div');
+  topLine.className = 'row-title-line';
+
+  const h = document.createElement('h3');
+  h.textContent = o.provider;
+  topLine.append(h);
+
+  if (o.duration && o.duration !== o.verified) {
+    const dur = document.createElement('span');
+    dur.className = 'row-meta-inline';
+    dur.textContent = o.duration;
+    topLine.append(dur);
+  }
+
+  const p = document.createElement('p');
+  p.className = 'row-summary';
+  p.textContent = o.summary;
+  body.append(topLine, p);
+
+  const right = document.createElement('div');
+  right.className = 'row-right';
+
+  if (typeof o.cardRequired === 'boolean') {
+    const cardBadge = document.createElement('span');
+    cardBadge.className = o.cardRequired ? 'row-pill pill-card' : 'row-pill pill-nocard';
+    cardBadge.textContent = o.cardRequired ? 'Card' : 'No card';
+    right.append(cardBadge);
+  }
 
   const stamp = document.createElement('span');
   stamp.className = `offer-stamp ${o.category === 'cloud-credit' ? 'stamp-credit' : o.category === 'oss-grant' ? 'stamp-grant' : 'stamp-free'}`;
   stamp.textContent = offerStampText(o);
-
-  const badges = document.createElement('div');
-  badges.className = 'badge-row offer-badges';
-
-  if (o.duration) {
-    const dur = document.createElement('span');
-    dur.className = 'badge';
-    dur.textContent = o.duration;
-    badges.append(dur);
-  }
-
-  if (typeof o.cardRequired === 'boolean') {
-    const cardBadge = document.createElement('span');
-    cardBadge.className = o.cardRequired ? 'badge badge-warn' : 'badge badge-ok';
-    cardBadge.textContent = o.cardRequired ? 'Card to verify' : 'No card';
-    badges.append(cardBadge);
-  }
-
-  const h = document.createElement('h3');
-  h.textContent = o.provider;
-  const p = document.createElement('p');
-  p.className = 'muted';
-  p.style.margin = '0';
-  p.style.fontSize = '13px';
-  p.textContent = o.summary;
-
-  const foot = document.createElement('div');
-  foot.style.display = 'flex';
-  foot.style.alignItems = 'center';
-  foot.style.justifyContent = 'space-between';
-  foot.style.gap = '8px';
-  foot.style.marginTop = 'auto';
-  foot.style.paddingTop = '4px';
+  right.append(stamp);
 
   const a = document.createElement('a');
   a.href = o.url;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
-  a.className = 'btn-sm btn-primary';
-  a.style.flex = '0 0 auto';
-  a.textContent = o.category === 'endpoint' ? 'Get API key ↗' : 'Claim offer ↗';
+  a.className = 'row-action';
+  a.textContent = o.category === 'endpoint' ? 'API key ↗' : 'Claim ↗';
+  right.append(a);
 
   const ver = document.createElement('span');
-  ver.className = 'muted';
-  ver.style.fontSize = '11px';
-  ver.style.margin = '0';
-  ver.textContent = `Checked ${o.verified}`;
+  ver.className = 'row-ver';
+  ver.textContent = '';
 
-  foot.append(a, ver);
-  card.append(stamp, badges, h, p, foot);
-  return card;
+  row.append(dot, body, right);
+  return row;
+}
+
+const heroCopyBtn = $('hero-copy-cmd');
+if (heroCopyBtn) {
+  heroCopyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('npx free-model-aggregator serve');
+      heroCopyBtn.textContent = 'Copied';
+      setTimeout(() => { heroCopyBtn.textContent = 'Copy'; }, 1400);
+    } catch { /* ignore */ }
+  });
 }
 
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
