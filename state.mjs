@@ -67,6 +67,20 @@ function normalizeState(raw) {
     }
   }
 
+  if (raw.circuits && typeof raw.circuits === 'object' && !Array.isArray(raw.circuits)) {
+    const circuits = {};
+    for (const [key, entry] of Object.entries(raw.circuits)) {
+      if (!isSafeKey(key) || !entry || typeof entry !== 'object') continue;
+      const { failures, until, retries } = entry;
+      if (Number.isSafeInteger(failures) && failures >= 0 &&
+          Number.isFinite(until) && until >= 0 &&
+          Number.isSafeInteger(retries) && retries >= 0 &&
+          (failures > 0 || until > 0)) {
+        circuits[key] = { failures, until, retries };
+      }
+    }
+    if (Object.keys(circuits).length) clean.circuits = circuits;
+  }
   return clean;
 }
 
@@ -113,6 +127,75 @@ export function saveState(filePath, data) {
 
 export function createStateStore({ path, now = Date.now } = {}) {
   const state = path ? loadState(path) : emptyState();
+  // Object identity serves as a generation: stale in-flight requests cannot
+  // close a breaker that has since opened or recovered.
+  const circuits = new Map(Object.entries(state.circuits ?? {}));
+  const probing = new Set();
+  // Preserve a legacy cooldown's expiry even if stats pruning runs first.
+  for (const [key, { until }] of Object.entries(state.cooldowns)) {
+    const entry = circuits.get(key);
+    if (!entry || entry.until < until) {
+      circuits.set(key, { failures: entry?.failures ?? 0, until, retries: entry?.retries ?? 0 });
+    }
+  }
+
+  function circuitEntry(key) {
+    if (!circuits.has(key)) {
+      circuits.set(key, { failures: 0, until: cooldownUntil(key), retries: 0 });
+    }
+    return circuits.get(key);
+  }
+
+  function circuitStatus(key) {
+    if (!isSafeKey(key)) return 'closed';
+    const entry = circuitEntry(key);
+    if (!entry.until) return 'closed';
+    return entry.until > now() ? 'open' : 'halfOpen';
+  }
+
+  function acquireCircuit(key) {
+    if (!isSafeKey(key)) return null;
+    const entry = circuitEntry(key);
+    const status = circuitStatus(key);
+    if (status === 'open' || probing.has(entry)) return null;
+    const probe = status === 'halfOpen';
+    if (probe) probing.add(entry);
+    return { key, entry, probe };
+  }
+
+  function releaseCircuit(permit) {
+    if (permit?.probe) probing.delete(permit.entry);
+  }
+
+  function succeedCircuit(permit) {
+    if (!permit || circuits.get(permit.key) !== permit.entry) return;
+    if (permit.probe) {
+      circuits.set(permit.key, { failures: 0, until: 0, retries: 0 });
+      clearCooldown(permit.key);
+    } else {
+      permit.entry.failures = 0;
+    }
+  }
+
+  function failCircuit(permit, { threshold, baseMs, maxMs, retryAfterMs = 0, rateLimit = false, reason }) {
+    if (!permit) return;
+    const current = circuitEntry(permit.key);
+    // A late 429 is still a valid provider-wide cooldown; a late ordinary
+    // result must not affect a newly opened/recovered generation.
+    if (current !== permit.entry && !rateLimit) return;
+    const failureCount = Math.min(Number.MAX_SAFE_INTEGER, current.failures + 1);
+    if (!rateLimit && !permit.probe && failureCount < threshold) {
+      current.failures = failureCount;
+      return;
+    }
+    const retries = permit.probe && current === permit.entry
+      ? Math.min(current.retries + 1, 53) : current.retries;
+    const delay = rateLimit && !permit.probe ? retryAfterMs
+      : Math.max(retryAfterMs, Math.min(maxMs, baseMs * 2 ** retries));
+    const until = Math.max(current.until, now() + delay);
+    circuits.set(permit.key, { failures: failureCount, until, retries });
+    recordCooldown(permit.key, until - now(), reason ?? (rateLimit ? 'rate_limit' : 'upstream_failure'));
+  }
 
   function cooldownUntil(key) {
     if (!isSafeKey(key) || !Object.hasOwn(state.cooldowns, key)) return 0;
@@ -128,16 +211,21 @@ export function createStateStore({ path, now = Date.now } = {}) {
     const wait = Number.isFinite(durationMs) ? Math.max(durationMs, MIN_COOLDOWN_MS) : MIN_COOLDOWN_MS;
     const candidate = now() + wait;
     const existing = Object.hasOwn(state.cooldowns, key) ? state.cooldowns[key] : null;
-    if (existing && existing.until >= candidate) {
-      return existing.until;
+    const until = Math.max(existing?.until ?? 0, candidate);
+    const circuit = circuits.get(key);
+    if (!circuit || circuit.until < until) {
+      circuits.set(key, { failures: circuit?.failures ?? 0, until, retries: circuit?.retries ?? 0 });
     }
-    state.cooldowns[key] = { until: candidate, reason: sanitizeReason(reason, 'rate_limit') };
-    return candidate;
+    if (!existing || existing.until < candidate) {
+      state.cooldowns[key] = { until, reason: sanitizeReason(reason, 'rate_limit') };
+    }
+    return until;
   }
 
   function clearCooldown(key) {
     if (!isSafeKey(key)) return;
     delete state.cooldowns[key];
+    if (circuits.get(key)?.until) circuits.delete(key);
   }
 
   function recordMetric(metric, key, ms) {
@@ -186,7 +274,13 @@ export function createStateStore({ path, now = Date.now } = {}) {
     for (const [key, entry] of Object.entries(state.errors)) {
       errors[key] = { reason: entry.reason, at: entry.at };
     }
-    return { version: 1, cooldowns, latency, ttft, errors };
+    const persistentCircuits = {};
+    for (const [key, entry] of circuits) {
+      if (entry.failures || entry.until) persistentCircuits[key] = { ...entry };
+    }
+    const result = { version: 1, cooldowns, latency, ttft, errors };
+    if (Object.keys(persistentCircuits).length) result.circuits = persistentCircuits;
+    return result;
   }
 
   function flush() {
@@ -195,6 +289,11 @@ export function createStateStore({ path, now = Date.now } = {}) {
   }
 
   return {
+    acquireCircuit,
+    releaseCircuit,
+    succeedCircuit,
+    failCircuit,
+    circuitStatus,
     isCoolingDown,
     cooldownUntil,
     recordCooldown,

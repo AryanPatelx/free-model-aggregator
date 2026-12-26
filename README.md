@@ -100,6 +100,7 @@ Run `fma init` (or build one visually in the [Config Builder](https://aryanpatel
 - `strategy`: `"order"` (default) or `"fastest"` (EWMA latency from `state.json`).
 - `timeout`: request timeout in ms (`1000`–`300000`, default `30000`).
 - `hedgeAfterMs`: speculative streaming fallback delay in ms (`0`–`300000`, default `0`/disabled).
+- `failureThreshold`: consecutive retryable model failures before opening its circuit (positive integer, default `3`). Rate limits still cool down the entire provider immediately.
 - `host` / `port`: bind address (default `127.0.0.1:4141`).
 - `customProviders`: extra OpenAI-compatible endpoints (`llama.cpp`, `vLLM`, etc.) using `keyEnv` only — raw secret fields are rejected.
 
@@ -107,11 +108,14 @@ Flags: `--config <path>` (or `FMA_CONFIG_PATH`), `--host`, `--port`, `--models` 
 
 Proxy endpoints:
 - `GET /health` — host, models, provider flags (never secrets; `{ "ok": true }` when unauthenticated and `--token` is set).
-- `GET /stats` — live request/failover counts, per-provider EWMA total latency (`ewma_ms`), first-token latency (`ttftMs`, `ttftSamples`), hedging counters, and active cooldowns (zero prompts or secrets).
+- `GET /stats` — live request/failover counts, per-provider EWMA total latency (`ewma_ms`), first-token latency (`ttftMs`, `ttftSamples`), hedging counters, active cooldowns, and aggregate `circuits` counts (closed, open, halfOpen; provider and model keys, no prompts or secrets).
+
 - `GET /v1/models` — configured model list (OpenAI or Anthropic shape).
 - `POST /v1/chat/completions` — OpenAI chat completions (JSON or `stream: true` SSE).
 - `POST /v1/messages` — Anthropic messages (JSON or `stream: true` SSE).
 - `POST /v1/messages/count_tokens` — offline token estimator for Claude Code.
+
+On cooldown expiry, one request probes the affected circuit; concurrent requests skip it. Successful probes reset it, while retryable probe failures reopen it with capped exponential backoff (60 seconds initial, 15 minutes max; a longer Retry-After still wins). Streaming recovery uses the same first-usable-chunk success boundary as failover. Circuit metadata survives a restart, but in-flight probe reservations are process-local. A cancelled speculative attempt releases its probe without treating cancellation as success or failure.
 
 ### Optional streaming hedging
 

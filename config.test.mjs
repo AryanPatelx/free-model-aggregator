@@ -278,3 +278,11 @@ test('hedgeAfterMs is opt-in and accepts only an integer delay from 0 through 30
     assert.throws(() => validateConfig({ hedgeAfterMs }), /hedgeAfterMs/);
   }
 });
+
+test('optional failureThreshold is validated and forwarded by config', () => {
+  assert.equal(validateConfig({ failureThreshold: 5 }).failureThreshold, 5);
+  assert.equal(validateConfig({}).failureThreshold, undefined);
+  for (const invalid of [0, -1, 1.5, '3', null, Infinity]) {
+    assert.throws(() => validateConfig({ failureThreshold: invalid }), /failureThreshold/);
+  }
+});
