@@ -452,17 +452,6 @@
       "fmaBuiltIn": false,
       "signupUrl": "https://dev.nebius.com/builders",
       "notes": "$25 · No card. $25 credit via free Builder Program registration, expires 90 days, no production/commercial use of programme credits."
-    },
-    {
-      "id": "sarvam-ai",
-      "name": "Sarvam AI",
-      "type": "cloud",
-      "wire": "openai",
-      "base": "https://api.sarvam.ai/v2",
-      "keyEnv": "SARVAM_AI_API_KEY",
-      "fmaBuiltIn": false,
-      "signupUrl": "https://indus.sarvam.ai/key-management",
-      "notes": "INR100 · No card. Verified user required; one-time credit only, no monthly renewal; prices exclude GST."
     }
   ],
   "offers": [
@@ -676,17 +665,6 @@
       "verified": "2026-12-26"
     },
     {
-      "provider": "Sarvam AI",
-      "category": "cloud-credit",
-      "badge": "₹100 (NEVER EXPIRES)",
-      "credit": "INR100",
-      "duration": "One-time · Never expires",
-      "cardRequired": false,
-      "summary": "₹100 (Indian Rupees, not USD) in universal free credits for every verified user — never expires. Models: sarvam-105b (60 RPM), glm5.3, deepseekv4.1-flash-1214, qwen38-27b (50 RPM). Prices exclude GST.",
-      "url": "https://indus.sarvam.ai/key-management",
-      "verified": "2026-12-26"
-    },
-    {
       "provider": "Cohere",
       "category": "trial",
       "badge": "1K/MO",
@@ -722,9 +700,9 @@
     {
       "provider": "Baseten Model APIs",
       "category": "trial",
-      "badge": "FREE",
-      "credit": "FREE",
-      "duration": "2026-12-26",
+      "badge": "VARIES",
+      "credit": "Unpublished",
+      "duration": "One-time starter",
       "cardRequired": false,
       "summary": "New workspaces receive starting credits (amount not published); per-model request/token rate limits; no perpetual free tier. Models: GLM 5.3, Kimi K3, DeepSeek (Model APIs catalog). Credit amount is undisclosed and one-time; when credits run out with no payment method, models are deactivated.",
       "url": "https://docs.baseten.co/organization/billing",
@@ -876,9 +854,9 @@
     {
       "provider": "AWS Activate",
       "category": "cloud-credit",
-      "badge": "$200K",
-      "credit": "$200K",
-      "duration": "2026-12-26",
+      "badge": "$1K–$200K",
+      "credit": "$1K–$200K",
+      "duration": "1–2 years",
       "cardRequired": true,
       "summary": "Founders (self-funded) start $1,000, select up to $5,000; Portfolio up to $200,000 with Activate Provider Org ID; credits expire 1-2 years. Models: Claude models via Amazon Bedrock, Amazon Nova via Bedrock, Llama via Bedrock. Pre-Series B, founded within 10 years, paid-tier AWS account required; big tier needs VC/accelerator Org ID.",
       "url": "https://aws.amazon.com/startups/credits/",
@@ -887,9 +865,9 @@
     {
       "provider": "Baichuan Open Platform",
       "category": "cloud-credit",
-      "badge": "CNY80",
-      "credit": "CNY80",
-      "duration": "2026-12-26",
+      "badge": "CNY 80 (~$11)",
+      "credit": "CNY 80 (~$11)",
+      "duration": "3 months",
       "cardRequired": false,
       "summary": "CNY 80 gift credit for new registrations, valid 3 months. Models: Baichuan4-Turbo, Baichuan4-Air, Baichuan-M3-Plus. CNY prepaid platform; most models 32k context; search billed separately.",
       "url": "https://platform.baichuan-ai.com/prices",
@@ -1052,9 +1030,9 @@
     {
       "provider": "NVIDIA Inception",
       "category": "cloud-credit",
-      "badge": "FREE",
-      "credit": "FREE",
-      "duration": "2026-12-26",
+      "badge": "PARTNER",
+      "credit": "Partner-dependent",
+      "duration": "Startup program",
       "cardRequired": false,
       "summary": "Free program; free cloud credits from NVIDIA and partners (amount dynamic/partner-dependent), preferred pricing, free DLI courses. Models: DeepSeek / Kimi / MiniMax via NVIDIA NIM APIs, NVIDIA Nemotron models. Must be officially incorporated with at least one developer and a working website; credit amounts are not published.",
       "url": "https://www.nvidia.com/en-us/startups",

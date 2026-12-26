@@ -35,8 +35,8 @@
 ## 30-Second Quickstart
 
 ```sh
-# Install v0.4.0 (or `npx free-model-aggregator` once published to npm)
-npm install -g https://github.com/AryanPatelx/free-model-aggregator/releases/download/v0.4.0/free-model-aggregator-0.4.0.tgz
+# Install v0.4.0 from npm (or run directly with `npx free-model-aggregator serve`)
+npm install -g free-model-aggregator
 
 # 1. Auto-detect local Ollama/LM Studio models & write a starter fma.json
 fma init

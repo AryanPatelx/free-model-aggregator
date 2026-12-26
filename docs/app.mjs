@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-10';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-14';
 
 const $ = (id) => document.getElementById(id);
 
@@ -960,22 +960,10 @@ if (themeToggle) {
 // Minimal subtle entrance (no cursor glow / no 3D tilt)
 function attachCardMotion() {}
 
-// Count-up stat numbers on initial load
+// Show exact stat numbers immediately on first paint (no misleading mid-animation values)
 function countUpStat(el, target) {
   if (!el) return;
-  if (REDUCED_MOTION || target <= 0) {
-    el.textContent = String(target);
-    return;
-  }
-  const start = performance.now();
-  const dur = 680;
-  function tick(now) {
-    const t = Math.min(1, (now - start) / dur);
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.textContent = String(Math.round(target * eased));
-    if (t < 1) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
+  el.textContent = String(target);
 }
 
 const DEAL_OFFERS = FREE_OFFERS.filter((item) => item.category !== 'endpoint');
@@ -1027,7 +1015,20 @@ function renderDeals(filter = activeDealFilter) {
   if (list.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.textContent = 'No offers match your search or filter.';
+    const msg = document.createElement('p');
+    msg.textContent = 'No offers match your search or filter.';
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'empty-reset-btn';
+    reset.textContent = 'Clear search & filters';
+    reset.addEventListener('click', () => {
+      if (offerSearchEl) offerSearchEl.value = '';
+      for (const b of document.querySelectorAll('[data-offer-filter]')) {
+        b.setAttribute('aria-pressed', String(b.dataset.offerFilter === 'all'));
+      }
+      renderDeals('all');
+    });
+    empty.append(msg, reset);
     offersGrid.append(empty);
     return;
   }
@@ -1054,7 +1055,17 @@ function renderEndpoints() {
   if (list.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.textContent = 'No free API endpoints match your search.';
+    const msg = document.createElement('p');
+    msg.textContent = 'No free API endpoints match your search.';
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'empty-reset-btn';
+    reset.textContent = 'Clear search';
+    reset.addEventListener('click', () => {
+      if (endpointSearchEl) endpointSearchEl.value = '';
+      renderEndpoints();
+    });
+    empty.append(msg, reset);
     endpointsGrid.append(empty);
     return;
   }
@@ -1086,10 +1097,10 @@ for (const btn of document.querySelectorAll('[data-offer-filter]')) {
   });
 }
 
-countUpStat(statOffers, FREE_OFFERS.length);
-countUpStat(statModels, ALL_CATALOG.length);
+countUpStat(statOffers, DEAL_OFFERS.length);
+countUpStat(statModels, ENDPOINT_OFFERS.length);
 countUpStat(statProviders, REGISTRY_PROVIDERS.length);
-countUpStat(statNoCard, FREE_OFFERS.filter((o) => o.cardRequired === false).length);
+countUpStat(statNoCard, DEAL_OFFERS.filter((o) => o.cardRequired === false).length);
 
 // Book-page switcher (Free Trials <-> Free API) with page-turn animation + traveling indicator
 const bookSwitcher = document.querySelector('.book-switcher');

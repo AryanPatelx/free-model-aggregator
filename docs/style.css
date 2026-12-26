@@ -1734,6 +1734,31 @@ html[data-theme="light"] .row-details {
   color: var(--text);
 }
 
+.empty-state {
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.empty-state p {
+  margin: 0 0 12px;
+}
+
+.empty-reset-btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font: 600 12.5px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.empty-reset-btn:hover {
+  border-color: var(--blue-hover);
+}
+
 .row-details-actions {
   display: flex;
   gap: 10px;
@@ -1859,6 +1884,7 @@ html, body {
 /* Mobile (<= 640px) */
 @media (max-width: 640px) {
   .site-header {
+    position: static;
     gap: 8px;
     padding: 10px 0;
     flex-wrap: nowrap;
