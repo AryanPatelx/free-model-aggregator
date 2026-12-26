@@ -25,7 +25,7 @@
   "bugs": {
     "url": "https://github.com/AryanPatelx/free-model-aggregator/issues"
   },
-  "homepage": "https://aryanpatelx.github.io/free-model-aggregator/",
+  "homepage": "https://freemodelsapi.pages.dev/",
   "engines": {
     "node": ">=24"
   },

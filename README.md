@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/node-%3E%3D24-145643" alt="Node.js 24+">
   <img src="https://img.shields.io/badge/dependencies-0-145643" alt="Zero dependencies">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
-  <a href="https://aryanpatelx.github.io/free-model-aggregator/"><img src="https://img.shields.io/badge/live%20site-free%20models%20%2B%20workbench-36a37a" alt="Live site"></a>
+  <a href="https://freemodelsapi.pages.dev/"><img src="https://img.shields.io/badge/live%20site-free%20models%20%2B%20workbench-36a37a" alt="Live site"></a>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://aryanpatelx.github.io/free-model-aggregator/"><strong>Open Live Free Models &amp; Workbench →</strong></a> ·
+  <a href="https://freemodelsapi.pages.dev/"><strong>Open Live Free Models &amp; Workbench →</strong></a> ·
   <a href="https://github.com/AryanPatelx/free-model-aggregator/releases/latest">Download v0.4.0</a> ·
   <a href="ARCHITECTURE.md">Architecture</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -30,7 +30,7 @@
 
 - **One local endpoint** (`127.0.0.1:4141`) speaking **both OpenAI and Anthropic wires** — streaming SSE, tool calling, vision, and offline `POST /v1/messages/count_tokens` for Claude Code.
 - **Automatic cooldown & failover** — when Provider 1 returns `429`/`5xx`, times out, or fails before the first committed SSE event, `fma serve` cools it down and retries on Provider 2. `--strategy fastest` routes using EWMA latency saved locally in `state.json`.
-- **Zero dependencies, zero telemetry, zero secret leaks** — pure Node.js 24 ESM, `fma.json` rejects raw secrets (`keyEnv` only), and the [browser workbench](https://aryanpatelx.github.io/free-model-aggregator/) runs strictly offline (`connect-src 'none'`).
+- **Zero dependencies, zero telemetry, zero secret leaks** — pure Node.js 24 ESM, `fma.json` rejects raw secrets (`keyEnv` only), and the [browser workbench](https://freemodelsapi.pages.dev/) runs strictly offline (`connect-src 'none'`).
 
 ## 30-Second Quickstart
 
@@ -60,7 +60,7 @@ Point any tool to `http://127.0.0.1:4141`:
 ## Live Free Models (Auto-Updated Daily)
 
 <!-- FREE_MODELS_TABLE_START -->
-*Snapshot updated `2026-12-26` (14 verified `:free` models on OpenRouter — [browse providers & offers on the live site](https://aryanpatelx.github.io/free-model-aggregator/)).*
+*Snapshot updated `2026-12-26` (14 verified `:free` models on OpenRouter — [browse providers & offers on the live site](https://freemodelsapi.pages.dev/)).*
 
 | Model ID | Context | Capabilities |
 | --- | ---: | --- |
@@ -76,7 +76,7 @@ Point any tool to `http://127.0.0.1:4141`:
 | `openrouter/google/gemma-4-26b-a4b-it:free` | 262K | tools, vision |
 <!-- FREE_MODELS_TABLE_END -->
 
-> Check current free-tier quotas and policies directly with each provider — full signup links live on the [Free Models tab](https://aryanpatelx.github.io/free-model-aggregator/).
+> Check current free-tier quotas and policies directly with each provider — full signup links live on the [Free Models tab](https://freemodelsapi.pages.dev/).
 
 ## 7 Opt-In Free-Tier Providers
 
@@ -94,7 +94,7 @@ Remote providers are strictly opt-in: no request leaves your machine unless you 
 
 ## `fma.json` Configuration & Endpoints
 
-Run `fma init` (or build one visually in the [Config Builder](https://aryanpatelx.github.io/free-model-aggregator/)) to generate `fma.json`:
+Run `fma init` (or build one visually in the [Config Builder](https://freemodelsapi.pages.dev/)) to generate `fma.json`:
 - `models`: ordered array of `provider/model` IDs.
 - `aliases`: named groups like `auto`, `fast`, `coding` (case-insensitive).
 - `strategy`: `"order"` (default) or `"fastest"` (EWMA latency from `state.json`).
