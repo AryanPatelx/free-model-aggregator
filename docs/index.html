@@ -4,9 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
-  <title>Free Model Aggregator · Offline Workbench</title>
-  <link rel="stylesheet" href="style.css?v=20261226-18">
-  <script type="module" src="app.mjs?v=20261226-18"></script>
+  <title>FMA · Free AI APIs, Credits &amp; Trials</title>
+  <meta name="description" content="94 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 64 providers. Paired with a zero-dependency Node.js 24 failover proxy.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FMA - Free AI APIs, Credits &amp; Trials">
+  <meta property="og:description" content="94 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 64 providers. Updated daily, MIT licensed.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/AryanPatelx/free-model-aggregator/main/assets/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FMA - Free AI APIs, Credits &amp; Trials">
+  <meta name="twitter:description" content="94 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 64 providers.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/AryanPatelx/free-model-aggregator/main/assets/social-preview.png">
+  <link rel="stylesheet" href="style.css?v=20261226-19">
+  <script type="module" src="app.mjs?v=20261226-19"></script>
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -168,6 +178,9 @@
                 <button type="button" class="sidebar-item chip-btn" data-offer-filter="cloud-credit" aria-pressed="false">Cloud Credits</button>
                 <button type="button" class="sidebar-item chip-btn" data-offer-filter="trial" aria-pressed="false">Free Trials</button>
                 <button type="button" class="sidebar-item chip-btn" data-offer-filter="oss-grant" aria-pressed="false">OSS &amp; Students</button>
+                <div class="sidebar-label" style="margin-top:14px;">Trust</div>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="official" aria-pressed="false">Official Only</button>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="relay" aria-pressed="false">Relays Only</button>
               </aside>
               <div class="linear-list" id="offers-grid"></div>
             </div>
@@ -486,6 +499,7 @@ claude</code></pre>
       <p>
         <a href="https://github.com/AryanPatelx/free-model-aggregator" target="_blank" rel="noopener noreferrer">GitHub ↗</a> ·
         <a href="https://www.npmjs.com/package/free-model-aggregator" target="_blank" rel="noopener noreferrer">npm v0.4.0 ↗</a> ·
+        <a href="data.json" target="_blank" rel="noopener noreferrer">JSON API ↗</a> ·
         <a href="https://github.com/AryanPatelx/free-model-aggregator/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a> ·
         <a href="https://github.com/AryanPatelx/free-model-aggregator/issues/new?title=Suggest+free+provider+or+offer" target="_blank" rel="noopener noreferrer">Suggest a deal ↗</a>
       </p>

@@ -1422,6 +1422,63 @@ html[data-theme="light"] .sidebar-item.chip-btn[aria-pressed="true"] {
   color: #1e1b4b;
 }
 
+/* Light theme fixes: code blocks, model cards, badges, pills, disabled buttons */
+html[data-theme="light"] code {
+  color: #0f172a;
+  background: #e2e8f0;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .code-block {
+  color: #0f172a;
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .code-block code {
+  color: #0f172a;
+  background: transparent;
+  border: 0;
+}
+
+html[data-theme="light"] .model-card:hover {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+html[data-theme="light"] .model-card h3 {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .badge {
+  color: #334155;
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .badge-ok {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.28);
+}
+
+html[data-theme="light"] .badge-info {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+html[data-theme="light"] .pill {
+  color: #334155;
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Dense Linear List Rows */
 .linear-list {
   display: flex;

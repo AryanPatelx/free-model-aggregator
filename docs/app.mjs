@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-17';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-19';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1014,6 +1014,8 @@ function matchesDealFilter(o, filter) {
   if (filter === 'best') return BEST_PICKS_RE.test(o.provider);
   if (filter === 'coding') return CODING_RE.test(`${o.provider} ${o.summary}`);
   if (filter === 'nocard') return o.cardRequired === false;
+  if (filter === 'official') return !o.relay;
+  if (filter === 'relay') return o.relay === true;
   return o.category === filter;
 }
 
@@ -1124,6 +1126,18 @@ renderEndpoints();
 
 if (offerSearchEl) offerSearchEl.addEventListener('input', () => renderDeals(activeDealFilter));
 if (endpointSearchEl) endpointSearchEl.addEventListener('input', renderEndpoints);
+
+// '/' shortcut focuses active search bar
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  const target = (currentBookPage === 'api' ? endpointSearchEl : offerSearchEl);
+  if (target) {
+    e.preventDefault();
+    target.focus();
+  }
+});
 
 for (const btn of document.querySelectorAll('[data-offer-filter]')) {
   btn.addEventListener('click', () => {
