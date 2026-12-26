@@ -1529,6 +1529,19 @@ html[data-theme="light"] .sidebar-item.chip-btn[aria-pressed="true"] {
   background: rgba(255, 255, 255, 0.03);
 }
 
+.pill-relay {
+  color: #fca5a5;
+  background: rgba(229, 72, 77, 0.14);
+  border-color: rgba(229, 72, 77, 0.38);
+  font-weight: 700;
+}
+
+html[data-theme="light"] .pill-relay {
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.38);
+}
+
 .row-action {
   font: 500 12px/1 var(--font-sans);
   padding: 5px 10px;

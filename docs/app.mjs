@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-14';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-15';
 
 const $ = (id) => document.getElementById(id);
 
@@ -814,6 +814,14 @@ function buildOfferCard(o) {
 
   const right = document.createElement('div');
   right.className = 'row-right';
+
+  if (o.relay) {
+    const relayBadge = document.createElement('span');
+    relayBadge.className = 'row-pill pill-relay';
+    relayBadge.textContent = '⚠ Relay';
+    relayBadge.title = 'Community reseller relay — do not send sensitive code, API keys, or private prompts';
+    right.append(relayBadge);
+  }
 
   if (typeof o.cardRequired === 'boolean') {
     const cardBadge = document.createElement('span');
