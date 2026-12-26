@@ -1135,9 +1135,10 @@ for (const btn of document.querySelectorAll('[data-offer-filter]')) {
   });
 }
 
+const ACTIVE_PROVIDERS = REGISTRY_PROVIDERS.filter((p) => p.id !== 'mistral' && p.id !== 'github-models');
 countUpStat(statOffers, DEAL_OFFERS.length);
 countUpStat(statModels, ENDPOINT_OFFERS.length);
-countUpStat(statProviders, REGISTRY_PROVIDERS.length);
+countUpStat(statProviders, ACTIVE_PROVIDERS.length);
 countUpStat(statNoCard, DEAL_OFFERS.filter((o) => o.cardRequired === false).length);
 
 // Book-page switcher (Free Trials <-> Free API) with page-turn animation + traveling indicator
@@ -1188,8 +1189,7 @@ for (const link of document.querySelectorAll('[data-open-page]')) {
 }
 
 if (providersBody) {
-  for (const p of REGISTRY_PROVIDERS) {
-    if (p.id === 'mistral' || p.id === 'github-models') continue;
+  for (const p of ACTIVE_PROVIDERS) {
     const tr = document.createElement('tr');
     const tdName = document.createElement('td');
     const link = document.createElement('a');
@@ -1223,7 +1223,7 @@ if (providersBody) {
 }
 
 if (fmMeta) {
-  fmMeta.textContent = `Updated ${FREE_MODELS_UPDATED} · ${REGISTRY_PROVIDERS.length} verified providers, ${FREE_MODELS.length} OpenRouter :free models, ${FREE_OFFERS.length} active trials/offers. Zero network calls in this tab.`;
+  fmMeta.textContent = `Updated ${FREE_MODELS_UPDATED} · ${ACTIVE_PROVIDERS.length} verified providers, ${FREE_MODELS.length} OpenRouter :free models, ${FREE_OFFERS.length} active trials/offers. Zero network calls in this tab.`;
 }
 
 function fmtCtx(n) {
