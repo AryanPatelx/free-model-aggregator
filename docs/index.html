@@ -15,8 +15,8 @@
   <meta name="twitter:title" content="FMA - Free AI APIs, Credits &amp; Trials">
   <meta name="twitter:description" content="94 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 64 providers.">
   <meta name="twitter:image" content="https://raw.githubusercontent.com/AryanPatelx/free-model-aggregator/main/assets/social-preview.png">
-  <link rel="stylesheet" href="style.css?v=20261226-20">
-  <script type="module" src="app.mjs?v=20261226-20"></script>
+  <link rel="stylesheet" href="style.css?v=20261226-22">
+  <script type="module" src="app.mjs?v=20261226-22"></script>
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -155,6 +155,8 @@
         <div class="how-step"><span class="how-num">3</span><span>Claim directly or run <code>npx free-model-aggregator serve</code></span></div>
       </div>
 
+      <section class="fresh-strip" id="fresh-strip" aria-label="New and expiring soon" hidden></section>
+
       <div class="book-stage">
         <div class="book-page active" id="page-trials" role="tabpanel" aria-labelledby="book-btn-trials">
           <div class="app-frame" id="offers-section">
@@ -165,6 +167,14 @@
             </div>
             <div class="frame-search-bar">
               <input id="offer-search" type="text" class="frame-search" placeholder="Search providers, credits, or models (e.g. Modal, Colab, DeepSeek, GLM, Kimi)…" autocomplete="off" aria-label="Search free trials and credits">
+              <label class="sort-label" for="deal-sort">Sort
+                <select id="deal-sort" class="sort-select" aria-label="Sort trials and credits">
+                  <option value="value">Best value</option>
+                  <option value="expiring">Expiring soon</option>
+                  <option value="verified">Recently verified</option>
+                  <option value="nocard">No card first</option>
+                </select>
+              </label>
               <span class="frame-count" id="offer-result-count"></span>
             </div>
             <div class="app-frame-body">
@@ -181,6 +191,7 @@
                 <div class="sidebar-label" style="margin-top:14px;">Trust</div>
                 <button type="button" class="sidebar-item chip-btn" data-offer-filter="official" aria-pressed="false">Official Only</button>
                 <button type="button" class="sidebar-item chip-btn" data-offer-filter="relay" aria-pressed="false">Relays Only</button>
+                <p class="sidebar-note" id="relay-count-note"></p>
               </aside>
               <div class="linear-list" id="offers-grid"></div>
             </div>
@@ -196,12 +207,20 @@
             </div>
             <div class="frame-search-bar">
               <input id="endpoint-search" type="text" class="frame-search" placeholder="Search free APIs or models (e.g. OpenRouter, Gemini, Groq, DeepSeek, GLM)…" autocomplete="off" aria-label="Search free API endpoints">
+              <label class="sort-label" for="endpoint-sort">Sort
+                <select id="endpoint-sort" class="sort-select" aria-label="Sort free API endpoints">
+                  <option value="curated">Curated</option>
+                  <option value="verified">Recently verified</option>
+                  <option value="name">Name</option>
+                </select>
+              </label>
               <span class="frame-count" id="endpoint-result-count"></span>
             </div>
             <div class="linear-list" id="endpoints-grid"></div>
           </div>
 
           <h2 class="section-heading" id="models-section">Compare Free Models (Strongest First)</h2>
+          <p class="muted compare-note" id="compare-note"></p>
       <div class="bar">
         <label class="field" for="fm-search">Search models
           <input id="fm-search" type="text" placeholder="e.g. glm, deepseek, llama, gemini, qwen…" autocomplete="off">
@@ -230,14 +249,14 @@
 
       <p id="fm-status" class="status" role="status"></p>
       <div class="card diff-panel" id="fm-table-wrap">
-        <div class="table-wrap">
+        <div class="table-wrap scroll-x" tabindex="0" aria-label="Compare table, scroll horizontally for actions">
           <table class="diff-table model-compare-table">
             <thead>
               <tr>
-                <th scope="col">Provider</th>
-                <th scope="col">Model</th>
+                <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-compare-sort="provider">Provider</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-compare-sort="model">Model</button></th>
                 <th scope="col">Free Type</th>
-                <th scope="col">Context</th>
+                <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-compare-sort="context">Context</button></th>
                 <th scope="col">Capabilities</th>
                 <th scope="col">Wire</th>
                 <th scope="col">Actions</th>
@@ -256,8 +275,8 @@
             <p class="muted">Verified free API endpoints, trial credits, and local runtimes - dead tiers (Mistral free, GitHub Models) excluded.</p>
           </div>
         </div>
-        <div class="table-wrap">
-          <table class="diff-table">
+        <div class="table-wrap scroll-x" tabindex="0" aria-label="Provider directory table, scroll horizontally">
+          <table class="diff-table directory-table">
             <thead>
               <tr>
                 <th scope="col">Provider</th>
@@ -503,6 +522,13 @@ claude</code></pre>
         <a href="https://github.com/AryanPatelx/free-model-aggregator/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a> ·
         <a href="https://github.com/AryanPatelx/free-model-aggregator/issues/new?title=Suggest+free+provider+or+offer" target="_blank" rel="noopener noreferrer">Suggest a deal ↗</a>
       </p>
+      <div class="embed-badge">
+        <span class="embed-label">Embed the live count badge:</span>
+        <img src="https://img.shields.io/endpoint?url=https://freemodelsapi.pages.dev/badge.json" alt="Free offers badge" loading="lazy" height="20">
+        <code class="embed-snippet" id="embed-snippet">[![Free offers](https://img.shields.io/endpoint?url=https://freemodelsapi.pages.dev/badge.json)](https://freemodelsapi.pages.dev)</code>
+        <button type="button" class="btn-sm" id="embed-copy">Copy markdown</button>
+        <span class="embed-status" id="embed-status" role="status"></span>
+      </div>
       <p>Not affiliated with any listed provider. Quotas, credits, and model rosters change frequently - always verify on official pricing pages before building.</p>
     </footer>
   </main>

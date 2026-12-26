@@ -1391,14 +1391,14 @@
       "verified": "2026-12-26"
     },
     {
-      "provider": "Windsurf Free",
+      "provider": "Devin Free",
       "category": "endpoint",
       "badge": "FREE",
       "credit": "FREE",
       "duration": "2026-12-26",
       "cardRequired": false,
-      "summary": "$0: light agent quota (dynamic), limited model availability, unlimited inline edits and Tab completions; 2-week Pro trial for first-time users. Models: SWE-1.6 (limited on Free), Frontier models (limited quota). IDE only, no API key; free agent quota is small and unpublished.",
-      "url": "https://windsurf.com/pricing",
+      "summary": "$0: light agent quota (dynamic), limited model availability, unlimited inline edits and Tab completions. Models: Free SWE model (slow on Free), Frontier models (limited quota). IDE only, no API key; free agent quota is small and unpublished. Formerly Windsurf.",
+      "url": "https://devin.ai/pricing",
       "verified": "2026-12-26"
     },
     {
@@ -1586,7 +1586,8 @@
       "cardRequired": false,
       "summary": "$500 model credits per company (Claude Opus 5.5, GPT 6.1 Sol, Gemini 4 Argon, Grok 4.7). Business email/domain only, US-focused.",
       "url": "https://router.com",
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "expires": "2026-12-31"
     },
     {
       "provider": "OpenHands x micro1",

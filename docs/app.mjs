@@ -5,9 +5,10 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-20';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-22';
 
 const $ = (id) => document.getElementById(id);
+let currentBookPage = 'trials';
 
 // Keep all original converter IDs intact
 const [route, model, input, output, copy, status, target, sample, clear] =
@@ -27,7 +28,11 @@ const diffBody = $('diff-body');
 const tabs = [...document.querySelectorAll('.tablist [role="tab"]')];
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')];
 
-function activateTab(tab, moveFocus = false) {
+function setHash(hash) {
+  if (location.hash !== hash) history.replaceState(null, '', hash);
+}
+
+function activateTab(tab, moveFocus = false, updateHash = true) {
   for (const t of tabs) {
     const selected = t === tab;
     t.setAttribute('aria-selected', String(selected));
@@ -36,6 +41,10 @@ function activateTab(tab, moveFocus = false) {
     if (panel) panel.hidden = !selected;
   }
   if (moveFocus) tab.focus();
+  if (updateHash) {
+    const panelId = tab.getAttribute('aria-controls');
+    setHash(panelId === 'panel-models' ? `#page-${currentBookPage}` : `#${panelId}`);
+  }
 }
 
 for (const tab of tabs) {
@@ -775,11 +784,46 @@ function offerStampText(o) {
   return raw;
 }
 
+let offerCardSeq = 0;
+
+function expiryBadgeText(o) {
+  if (!o.expires || !/^\d{4}-\d{2}-\d{2}$/.test(o.expires)) return null;
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = Date.parse(`${o.expires}T00:00:00Z`);
+  if (!Number.isFinite(end)) return null;
+  const days = Math.round((end - today) / 86400000);
+  if (days < 0) return null;
+  if (days === 0) return 'ENDS TODAY';
+  return `ENDS IN ${days} DAY${days === 1 ? '' : 'S'}`;
+}
+
+function claimSteps(o) {
+  const steps = [];
+  steps.push(o.relay
+    ? 'Open the relay site with the button below. This is a community reseller, not the model provider.'
+    : 'Open the official offer page with the button below.');
+  steps.push(o.cardRequired
+    ? 'Sign up. A payment card is required to verify or unlock this offer.'
+    : 'Sign up. No credit card is needed for this offer.');
+  if (o.category === 'endpoint') {
+    steps.push('Create an API key in the provider dashboard.');
+    steps.push('Copy the API key and base URL into your app or fma.json. Never commit the key.');
+  } else if (o.category === 'oss-grant') {
+    steps.push('Apply with your open source project details and wait for approval.');
+  } else {
+    steps.push('Claim or activate the credit or trial on your account.');
+  }
+  if (o.relay) steps.push('Do not send sensitive code, private prompts, or other API keys through this relay.');
+  const expiryText = expiryBadgeText(o);
+  if (expiryText) steps.push(`Watch the expiry: this offer ends ${o.expires} (${expiryText.toLowerCase()}).`);
+  else if (o.duration && o.duration !== o.verified) steps.push(`Watch the duration or reset cycle: ${o.duration}.`);
+  return steps;
+}
+
 function buildOfferCard(o) {
   const row = document.createElement('article');
   row.className = 'linear-row offer-card';
-  row.setAttribute('tabindex', '0');
-  row.setAttribute('aria-expanded', 'false');
 
   const top = document.createElement('div');
   top.className = 'row-main-grid';
@@ -813,6 +857,15 @@ function buildOfferCard(o) {
   const right = document.createElement('div');
   right.className = 'row-right';
 
+  const expiryText = expiryBadgeText(o);
+  if (expiryText) {
+    const expiryBadge = document.createElement('span');
+    expiryBadge.className = 'row-pill pill-expiry';
+    expiryBadge.textContent = expiryText;
+    expiryBadge.title = `Offer ends ${o.expires}`;
+    right.append(expiryBadge);
+  }
+
   if (o.relay) {
     const relayBadge = document.createElement('span');
     relayBadge.className = 'row-pill pill-relay';
@@ -842,9 +895,11 @@ function buildOfferCard(o) {
   a.addEventListener('click', (e) => e.stopPropagation());
   right.append(a);
 
-  const chev = document.createElement('span');
-  chev.className = 'row-chev';
-  chev.setAttribute('aria-hidden', 'true');
+  const chev = document.createElement('button');
+  chev.type = 'button';
+  chev.className = 'row-chev row-toggle';
+  chev.setAttribute('aria-expanded', 'false');
+  chev.setAttribute('aria-label', `Show details for ${o.provider}`);
   chev.textContent = '▾';
   right.append(chev);
 
@@ -852,7 +907,9 @@ function buildOfferCard(o) {
 
   const details = document.createElement('div');
   details.className = 'row-details';
+  details.id = `offer-details-${++offerCardSeq}`;
   details.hidden = true;
+  chev.setAttribute('aria-controls', details.id);
 
   const fullText = document.createElement('p');
   fullText.className = 'row-details-text';
@@ -887,28 +944,58 @@ function buildOfferCard(o) {
   openBtn.target = '_blank';
   openBtn.rel = 'noopener noreferrer';
   openBtn.className = 'btn-sm btn-primary';
-  openBtn.textContent = o.category === 'endpoint' ? 'Open provider & get key ↗' : 'Open official offer ↗';
+  openBtn.textContent = o.relay
+    ? 'Open relay site ↗'
+    : o.category === 'endpoint' ? 'Open provider & get key ↗' : 'Open official offer ↗';
   openBtn.addEventListener('click', (e) => e.stopPropagation());
   dActions.append(openBtn);
 
-  details.append(fullText, metaGrid, dActions);
+  const stepsTitle = document.createElement('h4');
+  stepsTitle.className = 'claim-steps-title';
+  stepsTitle.textContent = 'How to claim';
+  const stepsList = document.createElement('ol');
+  stepsList.className = 'claim-steps';
+  for (const step of claimSteps(o)) {
+    const li = document.createElement('li');
+    li.textContent = step;
+    stepsList.append(li);
+  }
+  details.append(fullText, metaGrid, stepsTitle, stepsList, dActions);
   row.append(top, details);
 
   const toggle = () => {
-    const open = row.getAttribute('aria-expanded') === 'true';
-    row.setAttribute('aria-expanded', String(!open));
+    const open = chev.getAttribute('aria-expanded') === 'true';
+    chev.setAttribute('aria-expanded', String(!open));
+    chev.setAttribute('aria-label', `${open ? 'Show' : 'Hide'} details for ${o.provider}`);
     row.classList.toggle('expanded', !open);
     details.hidden = open;
   };
-  row.addEventListener('click', toggle);
-  row.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      toggle();
-    }
+  chev.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggle();
+  });
+  row.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;
+    toggle();
   });
 
   return row;
+}
+
+const embedCopyBtn = $('embed-copy');
+if (embedCopyBtn) {
+  embedCopyBtn.addEventListener('click', async () => {
+    const snippet = $('embed-snippet')?.textContent?.trim() || '';
+    const statusEl = $('embed-status');
+    try {
+      await navigator.clipboard.writeText(snippet);
+      embedCopyBtn.textContent = 'Copied';
+      if (statusEl) statusEl.textContent = 'Badge markdown copied.';
+      setTimeout(() => { embedCopyBtn.textContent = 'Copy markdown'; }, 1400);
+    } catch {
+      if (statusEl) statusEl.textContent = 'Copy failed. Select the snippet text and press Ctrl+C.';
+    }
+  });
 }
 
 const heroCopyBtn = $('hero-copy-cmd');
@@ -1007,7 +1094,7 @@ const ENDPOINT_OFFERS = FREE_OFFERS
   .filter((item) => item.category === 'endpoint')
   .sort((a, b) => endpointRank(a) - endpointRank(b));
 const BEST_PICKS_RE = /^(Modal|Google Colab|Kiro|AWS Quick|Nebius|Crusoe|Sarvam|Google Cloud|Oracle Cloud|Claude for Open Source|Codex for Open Source)/i;
-const CODING_RE = /(deepseek|glm|kimi|qwen|claude|codex|copilot|cody|windsurf|zed)/i;
+const CODING_RE = /(deepseek|glm|kimi|qwen|claude|codex|copilot|cody|devin|zed)/i;
 
 function matchesDealFilter(o, filter) {
   if (filter === 'all') return true;
@@ -1041,16 +1128,137 @@ function updateSidebarCounts() {
   }
 }
 
+
+const dealSortEl = $('deal-sort');
+const endpointSortEl = $('endpoint-sort');
+
+function daysUntilExpiry(o) {
+  if (!o.expires || !/^\d{4}-\d{2}-\d{2}$/.test(o.expires)) return null;
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = Date.parse(`${o.expires}T00:00:00Z`);
+  if (!Number.isFinite(end)) return null;
+  return Math.round((end - today) / 86400000);
+}
+
+function parseScaledNumber(numText, suffix) {
+  const n = parseFloat(String(numText).replace(/,/g, ''));
+  if (!Number.isFinite(n)) return 0;
+  const mult = { k: 1e3, m: 1e6, b: 1e9 }[String(suffix || '').toLowerCase()] || 1;
+  return n * mult;
+}
+
+// Best-effort dollar value of an offer for "Best value" sorting.
+// Cash credits rank by face value; token/request quotas rank below cash
+// on a log scale so a 200M-token quota never outranks a $200K credit.
+function offerValueScore(o) {
+  const text = `${o.badge || ''} ${o.credit || ''}`;
+  let best = 0;
+  for (const m of text.matchAll(/\$\s?([\d,.]+)\s?([kKmMbB])?/g)) {
+    best = Math.max(best, parseScaledNumber(m[1], m[2]));
+  }
+  const fx = [[/CNY\s?([\d,.]+)/i, 0.14], [/¥\s?([\d,.]+)/, 0.14], [/EUR\s?([\d,.]+)/i, 1.08], [/€\s?([\d,.]+)/, 1.08], [/INR\s?([\d,.]+)/i, 0.012], [/₹\s?([\d,.]+)/, 0.012]];
+  for (const [re, rate] of fx) {
+    const m = text.match(re);
+    if (m) best = Math.max(best, parseScaledNumber(m[1]) * rate);
+  }
+  if (best > 0) return 1000 + best;
+  let quota = 0;
+  for (const m of text.matchAll(/([\d,.]+)\s?([kKmMbB])?\s?(tok|tokens|credits|cr|neurons|req|rpd|\/day|\/mo)/gi)) {
+    quota = Math.max(quota, parseScaledNumber(m[1], m[2]));
+  }
+  if (quota > 0) return Math.log10(quota + 1) * 10;
+  return 0;
+}
+
+function sortOffers(list, mode) {
+  const indexed = list.map((o, i) => [o, i]);
+  const byIndex = (a, b) => a[1] - b[1];
+  if (mode === 'value') {
+    indexed.sort((a, b) => offerValueScore(b[0]) - offerValueScore(a[0]) || byIndex(a, b));
+  } else if (mode === 'expiring') {
+    indexed.sort((a, b) => {
+      const da = daysUntilExpiry(a[0]);
+      const db = daysUntilExpiry(b[0]);
+      if (da === null && db === null) return byIndex(a, b);
+      if (da === null) return 1;
+      if (db === null) return -1;
+      return da - db || byIndex(a, b);
+    });
+  } else if (mode === 'verified') {
+    indexed.sort((a, b) => String(b[0].verified || '').localeCompare(String(a[0].verified || '')) || byIndex(a, b));
+  } else if (mode === 'nocard') {
+    indexed.sort((a, b) => Number(a[0].cardRequired === true) - Number(b[0].cardRequired === true) || byIndex(a, b));
+  } else if (mode === 'name') {
+    indexed.sort((a, b) => a[0].provider.localeCompare(b[0].provider) || byIndex(a, b));
+  }
+  return indexed.map(([o]) => o);
+}
+
+function jumpToOffer(o) {
+  const isApi = o.category === 'endpoint';
+  if (typeof openBookPage === 'function') openBookPage(isApi ? 'api' : 'trials');
+  const searchEl = isApi ? endpointSearchEl : offerSearchEl;
+  if (searchEl) searchEl.value = o.provider;
+  if (isApi) renderEndpoints();
+  else renderDeals('all');
+  const grid = isApi ? endpointsGrid : offersGrid;
+  const card = [...grid.querySelectorAll('.offer-card')].find(
+    (c) => c.querySelector('h3')?.textContent === o.provider
+  );
+  if (card) {
+    const toggle = card.querySelector('.row-toggle');
+    if (toggle && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function renderFreshStrip() {
+  const strip = $('fresh-strip');
+  if (!strip) return;
+  const expiring = FREE_OFFERS
+    .filter((o) => { const d = daysUntilExpiry(o); return d !== null && d >= 0 && d <= 14; })
+    .sort((a, b) => daysUntilExpiry(a) - daysUntilExpiry(b));
+  const recent = [...FREE_OFFERS]
+    .sort((a, b) => String(b.verified || '').localeCompare(String(a.verified || '')))
+    .slice(0, 6);
+  strip.replaceChildren();
+  const addGroup = (title, offers, chipText) => {
+    if (!offers.length) return;
+    const group = document.createElement('div');
+    group.className = 'fresh-group';
+    const h = document.createElement('h2');
+    h.className = 'fresh-title';
+    h.textContent = title;
+    const chips = document.createElement('div');
+    chips.className = 'fresh-chips';
+    for (const o of offers) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'fresh-chip';
+      chip.textContent = chipText(o);
+      chip.title = `${o.provider}: ${offerStampText(o)}`;
+      chip.addEventListener('click', () => jumpToOffer(o));
+      chips.append(chip);
+    }
+    group.append(h, chips);
+    strip.append(group);
+  };
+  addGroup('Expiring soon', expiring, (o) => `${o.provider} · ${expiryBadgeText(o)}`);
+  addGroup('Recently verified', recent, (o) => `${o.provider} · ${o.verified || ''}`);
+  strip.hidden = strip.children.length === 0;
+}
+
 function renderDeals(filter = activeDealFilter) {
   if (!offersGrid) return;
   activeDealFilter = filter;
   const q = (offerSearchEl?.value || '').trim().toLowerCase();
   offersGrid.replaceChildren();
-  const list = DEAL_OFFERS.filter((o) => {
+  const list = sortOffers(DEAL_OFFERS.filter((o) => {
     if (!matchesDealFilter(o, filter)) return false;
     if (!q) return true;
     return `${o.provider} ${o.summary} ${o.badge || ''} ${o.credit || ''}`.toLowerCase().includes(q);
-  });
+  }), dealSortEl?.value || 'value');
   if (offerCountEl) offerCountEl.textContent = `${list.length} shown`;
   if (list.length === 0) {
     const empty = document.createElement('div');
@@ -1087,10 +1295,10 @@ function renderEndpoints() {
   if (!endpointsGrid) return;
   const q = (endpointSearchEl?.value || '').trim().toLowerCase();
   endpointsGrid.replaceChildren();
-  const list = ENDPOINT_OFFERS.filter((o) => {
+  const list = sortOffers(ENDPOINT_OFFERS.filter((o) => {
     if (!q) return true;
     return `${o.provider} ${o.summary} ${o.badge || ''} ${o.credit || ''}`.toLowerCase().includes(q);
-  });
+  }), endpointSortEl?.value || 'curated');
   if (endpointCountEl) endpointCountEl.textContent = `${list.length} shown`;
   if (list.length === 0) {
     const empty = document.createElement('div');
@@ -1121,8 +1329,17 @@ function renderEndpoints() {
 }
 
 updateSidebarCounts();
+const relayCountNote = $('relay-count-note');
+if (relayCountNote) {
+  const trialRelays = DEAL_OFFERS.filter((o) => o.relay).length;
+  const apiRelays = ENDPOINT_OFFERS.filter((o) => o.relay).length;
+  relayCountNote.textContent = `${trialRelays + apiRelays} relays total: ${trialRelays} in trials + ${apiRelays} in Free API.`;
+}
+renderFreshStrip();
 renderDeals('all');
 renderEndpoints();
+if (dealSortEl) dealSortEl.addEventListener('change', () => renderDeals(activeDealFilter));
+if (endpointSortEl) endpointSortEl.addEventListener('change', renderEndpoints);
 
 if (offerSearchEl) offerSearchEl.addEventListener('input', () => renderDeals(activeDealFilter));
 if (endpointSearchEl) endpointSearchEl.addEventListener('input', renderEndpoints);
@@ -1161,10 +1378,11 @@ const bookBtnTrials = $('book-btn-trials');
 const bookBtnApi = $('book-btn-api');
 const pageTrials = $('page-trials');
 const pageApi = $('page-api');
-let currentBookPage = 'trials';
+currentBookPage = 'trials';
 
-function openBookPage(target) {
+function openBookPage(target, updateHash = true) {
   if (!pageTrials || !pageApi || !bookBtnTrials || !bookBtnApi) return;
+  if (updateHash) setHash(`#page-${target}`);
   if (target === currentBookPage) return;
   const goingRight = target === 'api';
   currentBookPage = target;
@@ -1202,6 +1420,20 @@ for (const link of document.querySelectorAll('[data-open-page]')) {
   });
 }
 
+function applyHashRoute() {
+  const hash = location.hash;
+  if (hash === '#page-api' || hash === '#page-trials') {
+    const modelsTab = $('tab-models');
+    if (modelsTab && modelsTab.getAttribute('aria-selected') !== 'true') activateTab(modelsTab, false, false);
+    openBookPage(hash === '#page-api' ? 'api' : 'trials', false);
+  } else if (hash.startsWith('#panel-')) {
+    const tab = tabs.find((t) => t.getAttribute('aria-controls') === hash.slice(1));
+    if (tab) activateTab(tab, false, false);
+  }
+}
+window.addEventListener('hashchange', applyHashRoute);
+applyHashRoute();
+
 if (providersBody) {
   for (const p of ACTIVE_PROVIDERS) {
     const tr = document.createElement('tr');
@@ -1236,6 +1468,11 @@ if (providersBody) {
   }
 }
 
+const compareNote = $('compare-note');
+if (compareNote) {
+  compareNote.textContent = `${ALL_CATALOG.length} curated models across 9 providers, strongest first. The ${ENDPOINT_OFFERS.length} Free API offers above count endpoints, not individual models, so the totals differ.`;
+}
+
 if (fmMeta) {
   fmMeta.textContent = `Updated ${FREE_MODELS_UPDATED} · ${ACTIVE_PROVIDERS.length} verified providers, ${FREE_MODELS.length} OpenRouter :free models, ${FREE_OFFERS.length} active trials/offers. Zero network calls in this tab.`;
 }
@@ -1254,7 +1491,16 @@ function renderConfig() {
   const models = getSelectedCfgModels();
   const strategy = cfgStrategy.value === 'order' ? 'order' : 'fastest';
   const rawPort = Number(cfgPort.value.trim());
-  const port = Number.isInteger(rawPort) && rawPort >= 0 && rawPort <= 65535 ? rawPort : 4141;
+  const portValid = cfgPort.value.trim() !== '' && Number.isInteger(rawPort) && rawPort >= 1 && rawPort <= 65535;
+  const port = portValid ? rawPort : 4141;
+  cfgPort.setAttribute('aria-invalid', String(!portValid));
+  if (!portValid) {
+    cfgStatus.className = 'status bad';
+    cfgStatus.textContent = `Invalid port "${cfgPort.value.trim()}". Enter a number from 1 to 65535. Using 4141 in the generated config until fixed.`;
+  } else if (cfgStatus.textContent.startsWith('Invalid port')) {
+    cfgStatus.className = 'status';
+    cfgStatus.textContent = '';
+  }
   const aliases = {};
   if (models.length) {
     aliases.auto = models;
@@ -1266,6 +1512,7 @@ function renderConfig() {
   cfgOutput.value = JSON.stringify(config, null, 2);
   cfgCmd.textContent = `fma serve --config fma.json --strategy ${strategy}${port !== 4141 ? ` --port ${port}` : ''}`;
 
+  syncAddButtons(models);
   cfgProviders.replaceChildren();
   for (const id of models) {
     const btn = document.createElement('button');
@@ -1278,6 +1525,16 @@ function renderConfig() {
       renderConfig();
     });
     cfgProviders.append(btn);
+  }
+}
+
+function syncAddButtons(models = getSelectedCfgModels()) {
+  for (const btn of document.querySelectorAll('[data-add-model]')) {
+    const added = models.includes(btn.dataset.addModel);
+    btn.classList.toggle('added', added);
+    btn.textContent = added ? '✓' : '+';
+    btn.setAttribute('aria-pressed', String(added));
+    btn.title = added ? 'Added to fma.json Config Builder' : 'Add to fma.json Config Builder';
   }
 }
 
@@ -1325,6 +1582,21 @@ function modelTierLabel(m) {
   return 'General';
 }
 
+let compareSort = { key: null, dir: 1 };
+for (const btn of document.querySelectorAll('[data-compare-sort]')) {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.compareSort;
+    if (compareSort.key === key) compareSort.dir *= -1;
+    else compareSort = { key, dir: key === 'context' ? -1 : 1 };
+    for (const b of document.querySelectorAll('[data-compare-sort]')) {
+      const th = b.closest('th');
+      if (th) th.setAttribute('aria-sort', b === btn ? (compareSort.dir === 1 ? 'ascending' : 'descending') : 'none');
+      b.textContent = b.textContent.replace(/ [▲▼]$/, '') + (b === btn ? (compareSort.dir === 1 ? ' ▲' : ' ▼') : '');
+    }
+    renderCatalog();
+  });
+}
+
 function renderCatalog() {
   const q = fmSearch.value.trim().toLowerCase();
   const prov = fmProvider.value;
@@ -1339,10 +1611,30 @@ function renderCatalog() {
     return true;
   });
 
+  if (compareSort.key) {
+    const keyOf = (m) => compareSort.key === 'context'
+      ? (m.context ?? 0)
+      : compareSort.key === 'provider'
+        ? (PROVIDER_MAP[m.provider]?.name || m.provider).toLowerCase()
+        : m.name.toLowerCase();
+    matches.sort((a, b) => {
+      const ka = keyOf(a);
+      const kb = keyOf(b);
+      const cmp = typeof ka === 'number' ? ka - kb : String(ka).localeCompare(String(kb));
+      return cmp * compareSort.dir;
+    });
+  }
+
   fmGrid.replaceChildren();
   if (fmTbody) fmTbody.replaceChildren();
-  if (fmTableWrap) fmTableWrap.hidden = fmViewMode !== 'table';
+  if (fmTableWrap) {
+    fmTableWrap.hidden = fmViewMode !== 'table';
+    fmTableWrap.inert = fmViewMode !== 'table';
+    fmTableWrap.setAttribute('aria-hidden', String(fmViewMode !== 'table'));
+  }
   fmGrid.hidden = fmViewMode !== 'cards';
+  fmGrid.inert = fmViewMode !== 'cards';
+  fmGrid.setAttribute('aria-hidden', String(fmViewMode !== 'cards'));
 
   if (!matches.length) {
     const empty = document.createElement('div');
@@ -1437,6 +1729,8 @@ function renderCatalog() {
       aB.type = 'button';
       aB.className = 'btn-sm';
       aB.title = 'Add to fma.json Config Builder';
+      aB.dataset.addModel = m.id;
+      aB.setAttribute('aria-pressed', 'false');
       aB.textContent = '+';
       aB.addEventListener('click', () => addModelToConfig(m.id));
       actWrap.append(oA, cB, aB);
@@ -1520,6 +1814,8 @@ function renderCatalog() {
     addBtn.className = 'btn-sm';
     addBtn.style.flex = '0 0 auto';
     addBtn.title = 'Add to fma.json Config Builder';
+    addBtn.dataset.addModel = m.id;
+    addBtn.setAttribute('aria-pressed', 'false');
     addBtn.textContent = '+';
     addBtn.addEventListener('click', () => addModelToConfig(m.id));
 
@@ -1527,6 +1823,7 @@ function renderCatalog() {
     card.append(topBadges, title, desc, idEl, badges, actions);
     fmGrid.append(card);
   }
+  syncAddButtons();
   fmStatus.className = 'status';
   fmStatus.textContent = `Showing ${matches.length} of ${ALL_CATALOG.length} models · Updated ${FREE_MODELS_UPDATED}.`;
 }
