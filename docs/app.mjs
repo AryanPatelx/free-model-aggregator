@@ -919,15 +919,25 @@ if (heroCopyBtn) {
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Theme switcher (dark default, zero transition smear per better-motion)
+const SUN_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const MOON_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 const themeToggle = $('theme-toggle');
 function applyTheme(next) {
   document.documentElement.classList.add('theme-switching');
   if (next === 'light') {
     document.documentElement.setAttribute('data-theme', 'light');
-    if (themeToggle) themeToggle.textContent = '☾';
+    if (themeToggle) {
+      themeToggle.innerHTML = MOON_ICON;
+      themeToggle.setAttribute('aria-label', 'Switch to dark theme');
+      themeToggle.setAttribute('title', 'Switch to dark theme');
+    }
   } else {
     document.documentElement.removeAttribute('data-theme');
-    if (themeToggle) themeToggle.textContent = '☀';
+    if (themeToggle) {
+      themeToggle.innerHTML = SUN_ICON;
+      themeToggle.setAttribute('aria-label', 'Switch to light theme');
+      themeToggle.setAttribute('title', 'Switch to light theme');
+    }
   }
   try { localStorage.setItem('fma-theme', next); } catch { /* ignore */ }
   requestAnimationFrame(() => {
