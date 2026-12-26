@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
   <title>Free Model Aggregator · Offline Workbench</title>
-  <link rel="stylesheet" href="style.css?v=20261226-9">
-  <script type="module" src="app.mjs?v=20261226-9"></script>
+  <link rel="stylesheet" href="style.css?v=20261226-10">
+  <script type="module" src="app.mjs?v=20261226-10"></script>
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -135,24 +135,39 @@
         <div class="stat-item"><strong id="stat-providers">—</strong><span>Verified Providers</span></div>
         <div class="stat-item"><strong id="stat-nocard">—</strong><span>No Card Required</span></div>
       </div>
-      <p id="fm-meta" class="muted" style="margin:0 0 18px;font-size:12.5px;text-align:center;"></p>
+      <p id="fm-meta" class="muted" style="margin:0 0 12px;font-size:12.5px;text-align:center;"></p>
+
+      <div class="how-strip" aria-label="How it works">
+        <div class="how-step"><span class="how-num">1</span><span>Pick a free offer below</span></div>
+        <span class="how-arrow" aria-hidden="true">→</span>
+        <div class="how-step"><span class="how-num">2</span><span>Click any row for full limits &amp; catch</span></div>
+        <span class="how-arrow" aria-hidden="true">→</span>
+        <div class="how-step"><span class="how-num">3</span><span>Claim directly or run <code>npx free-model-aggregator serve</code></span></div>
+      </div>
 
       <div class="book-stage">
         <div class="book-page active" id="page-trials" role="tabpanel" aria-labelledby="book-btn-trials">
           <div class="app-frame" id="offers-section">
             <div class="app-frame-bar">
               <div class="frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="frame-title">fma &mdash; free trials, credits &amp; grants</div>
+              <div class="frame-title">FMA &mdash; free trials, credits &amp; grants</div>
               <a class="frame-link" href="https://github.com/AryanPatelx/free-model-aggregator/issues/new?title=Suggest+free+provider+or+offer">+ Suggest deal &#8599;</a>
+            </div>
+            <div class="frame-search-bar">
+              <input id="offer-search" type="text" class="frame-search" placeholder="Search providers, credits, or models (e.g. Modal, Colab, DeepSeek, GLM, Kimi)…" autocomplete="off" aria-label="Search free trials and credits">
+              <span class="frame-count" id="offer-result-count"></span>
             </div>
             <div class="app-frame-body">
               <aside class="app-sidebar offer-filters" role="group" aria-label="Filter deals">
                 <div class="sidebar-label">Views</div>
                 <button type="button" class="sidebar-item chip-btn" data-offer-filter="all" aria-pressed="true">All Deals</button>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="best" aria-pressed="false">Best Picks</button>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="coding" aria-pressed="false">Best for Coding</button>
+                <button type="button" class="sidebar-item chip-btn" data-offer-filter="nocard" aria-pressed="false">No Card Needed</button>
+                <div class="sidebar-label" style="padding-top:12px;">Category</div>
                 <button type="button" class="sidebar-item chip-btn" data-offer-filter="cloud-credit" aria-pressed="false">Cloud Credits</button>
                 <button type="button" class="sidebar-item chip-btn" data-offer-filter="trial" aria-pressed="false">Free Trials</button>
                 <button type="button" class="sidebar-item chip-btn" data-offer-filter="oss-grant" aria-pressed="false">OSS &amp; Students</button>
-                <button type="button" class="sidebar-item chip-btn" data-offer-filter="nocard" aria-pressed="false">No Card Needed</button>
               </aside>
               <div class="linear-list" id="offers-grid"></div>
             </div>
@@ -163,8 +178,12 @@
           <div class="app-frame" id="endpoints-section">
             <div class="app-frame-bar">
               <div class="frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="frame-title">fma &mdash; free api endpoints &amp; keys</div>
+              <div class="frame-title">FMA &mdash; free api endpoints &amp; keys</div>
               <span class="frame-meta">OpenAI &amp; Anthropic compatible</span>
+            </div>
+            <div class="frame-search-bar">
+              <input id="endpoint-search" type="text" class="frame-search" placeholder="Search free APIs or models (e.g. OpenRouter, Gemini, Groq, DeepSeek, GLM)…" autocomplete="off" aria-label="Search free API endpoints">
+              <span class="frame-count" id="endpoint-result-count"></span>
             </div>
             <div class="linear-list" id="endpoints-grid"></div>
           </div>

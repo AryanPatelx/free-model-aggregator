@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-9';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-10';
 
 const $ = (id) => document.getElementById(id);
 
@@ -780,6 +780,11 @@ function offerStampText(o) {
 function buildOfferCard(o) {
   const row = document.createElement('article');
   row.className = 'linear-row offer-card';
+  row.setAttribute('tabindex', '0');
+  row.setAttribute('aria-expanded', 'false');
+
+  const top = document.createElement('div');
+  top.className = 'row-main-grid';
 
   const dot = document.createElement('span');
   dot.className = `row-dot ${o.category === 'cloud-credit' ? 'dot-credit' : o.category === 'oss-grant' ? 'dot-grant' : 'dot-free'}`;
@@ -828,13 +833,75 @@ function buildOfferCard(o) {
   a.rel = 'noopener noreferrer';
   a.className = 'row-action';
   a.textContent = o.category === 'endpoint' ? 'API key ↗' : 'Claim ↗';
+  a.addEventListener('click', (e) => e.stopPropagation());
   right.append(a);
 
-  const ver = document.createElement('span');
-  ver.className = 'row-ver';
-  ver.textContent = '';
+  const chev = document.createElement('span');
+  chev.className = 'row-chev';
+  chev.setAttribute('aria-hidden', 'true');
+  chev.textContent = '▾';
+  right.append(chev);
 
-  row.append(dot, body, right);
+  top.append(dot, body, right);
+
+  const details = document.createElement('div');
+  details.className = 'row-details';
+  details.hidden = true;
+
+  const fullText = document.createElement('p');
+  fullText.className = 'row-details-text';
+  fullText.textContent = o.summary;
+
+  const metaGrid = document.createElement('div');
+  metaGrid.className = 'row-details-meta';
+
+  const mkItem = (label, val) => {
+    const d = document.createElement('div');
+    const k = document.createElement('span');
+    k.className = 'detail-k';
+    k.textContent = label;
+    const v = document.createElement('strong');
+    v.className = 'detail-v';
+    v.textContent = val;
+    d.append(k, v);
+    return d;
+  };
+
+  metaGrid.append(
+    mkItem('What you get', o.credit || o.badge || 'Free tier'),
+    mkItem('Card required?', o.cardRequired ? 'Yes (to verify / unlock)' : 'No credit card needed'),
+    mkItem('Duration / Reset', o.duration && o.duration !== o.verified ? o.duration : 'Check official page'),
+    mkItem('Last verified', o.verified || FREE_MODELS_UPDATED)
+  );
+
+  const dActions = document.createElement('div');
+  dActions.className = 'row-details-actions';
+  const openBtn = document.createElement('a');
+  openBtn.href = o.url;
+  openBtn.target = '_blank';
+  openBtn.rel = 'noopener noreferrer';
+  openBtn.className = 'btn-sm btn-primary';
+  openBtn.textContent = o.category === 'endpoint' ? 'Open provider & get key ↗' : 'Open official offer ↗';
+  openBtn.addEventListener('click', (e) => e.stopPropagation());
+  dActions.append(openBtn);
+
+  details.append(fullText, metaGrid, dActions);
+  row.append(top, details);
+
+  const toggle = () => {
+    const open = row.getAttribute('aria-expanded') === 'true';
+    row.setAttribute('aria-expanded', String(!open));
+    row.classList.toggle('expanded', !open);
+    details.hidden = open;
+  };
+  row.addEventListener('click', toggle);
+  row.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggle();
+    }
+  });
+
   return row;
 }
 
@@ -902,25 +969,102 @@ function countUpStat(el, target) {
 }
 
 const DEAL_OFFERS = FREE_OFFERS.filter((item) => item.category !== 'endpoint');
-function renderDeals(filter = 'all') {
+const ENDPOINT_OFFERS = FREE_OFFERS.filter((item) => item.category === 'endpoint');
+const BEST_PICKS_RE = /^(Modal|Google Colab|Kiro|AWS Quick|Nebius|Crusoe|Sarvam|Google Cloud|Oracle Cloud|Claude for Open Source|Codex for Open Source)/i;
+const CODING_RE = /(deepseek|glm|kimi|qwen|claude|codex|copilot|cody|windsurf|zed)/i;
+
+function matchesDealFilter(o, filter) {
+  if (filter === 'all') return true;
+  if (filter === 'best') return BEST_PICKS_RE.test(o.provider);
+  if (filter === 'coding') return CODING_RE.test(`${o.provider} ${o.summary}`);
+  if (filter === 'nocard') return o.cardRequired === false;
+  return o.category === filter;
+}
+
+const offerSearchEl = $('offer-search');
+const offerCountEl = $('offer-result-count');
+const endpointSearchEl = $('endpoint-search');
+const endpointCountEl = $('endpoint-result-count');
+let activeDealFilter = 'all';
+
+function updateSidebarCounts() {
+  for (const btn of document.querySelectorAll('[data-offer-filter]')) {
+    const f = btn.dataset.offerFilter || 'all';
+    const baseLabel = btn.dataset.label || btn.textContent.trim();
+    btn.dataset.label = baseLabel;
+    const count = DEAL_OFFERS.filter((o) => matchesDealFilter(o, f)).length;
+    btn.replaceChildren();
+    const t = document.createElement('span');
+    t.textContent = baseLabel;
+    const c = document.createElement('span');
+    c.className = 'sidebar-count';
+    c.textContent = String(count);
+    btn.append(t, c);
+  }
+}
+
+function renderDeals(filter = activeDealFilter) {
   if (!offersGrid) return;
+  activeDealFilter = filter;
+  const q = (offerSearchEl?.value || '').trim().toLowerCase();
   offersGrid.replaceChildren();
   const list = DEAL_OFFERS.filter((o) => {
-    if (filter === 'all') return true;
-    if (filter === 'nocard') return o.cardRequired === false;
-    return o.category === filter;
+    if (!matchesDealFilter(o, filter)) return false;
+    if (!q) return true;
+    return `${o.provider} ${o.summary} ${o.badge || ''} ${o.credit || ''}`.toLowerCase().includes(q);
   });
+  if (offerCountEl) offerCountEl.textContent = `${list.length} shown`;
+  if (list.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No offers match your search or filter.';
+    offersGrid.append(empty);
+    return;
+  }
   list.forEach((o, idx) => {
     const c = buildOfferCard(o);
     attachCardMotion(c);
-    if (!REDUCED_MOTION) {
+    if (!REDUCED_MOTION && idx < 10) {
       c.classList.add('card-enter');
-      c.style.animationDelay = `${Math.min(idx * 45, 360)}ms`;
+      c.style.animationDelay = `${Math.min(idx * 30, 260)}ms`;
     }
     offersGrid.append(c);
   });
 }
+
+function renderEndpoints() {
+  if (!endpointsGrid) return;
+  const q = (endpointSearchEl?.value || '').trim().toLowerCase();
+  endpointsGrid.replaceChildren();
+  const list = ENDPOINT_OFFERS.filter((o) => {
+    if (!q) return true;
+    return `${o.provider} ${o.summary} ${o.badge || ''} ${o.credit || ''}`.toLowerCase().includes(q);
+  });
+  if (endpointCountEl) endpointCountEl.textContent = `${list.length} shown`;
+  if (list.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No free API endpoints match your search.';
+    endpointsGrid.append(empty);
+    return;
+  }
+  list.forEach((o, idx) => {
+    const c = buildOfferCard(o);
+    attachCardMotion(c);
+    if (!REDUCED_MOTION && idx < 10) {
+      c.classList.add('card-enter');
+      c.style.animationDelay = `${Math.min(idx * 30, 260)}ms`;
+    }
+    endpointsGrid.append(c);
+  });
+}
+
+updateSidebarCounts();
 renderDeals('all');
+renderEndpoints();
+
+if (offerSearchEl) offerSearchEl.addEventListener('input', () => renderDeals(activeDealFilter));
+if (endpointSearchEl) endpointSearchEl.addEventListener('input', renderEndpoints);
 
 for (const btn of document.querySelectorAll('[data-offer-filter]')) {
   btn.addEventListener('click', () => {
@@ -929,18 +1073,6 @@ for (const btn of document.querySelectorAll('[data-offer-filter]')) {
       b.setAttribute('aria-pressed', String(b === btn));
     }
     renderDeals(f);
-  });
-}
-
-if (endpointsGrid) {
-  FREE_OFFERS.filter((item) => item.category === 'endpoint').forEach((o, idx) => {
-    const c = buildOfferCard(o);
-    attachCardMotion(c);
-    if (!REDUCED_MOTION) {
-      c.classList.add('card-enter');
-      c.style.animationDelay = `${Math.min(idx * 45, 320)}ms`;
-    }
-    endpointsGrid.append(c);
   });
 }
 
