@@ -1,4 +1,4 @@
-import { openAIToAnthropicRequest, openAIToGeminiRequest, anthropicToOpenAI } from './wire.mjs';
+import { openAIToAnthropicRequest, openAIToGeminiRequest, anthropicToOpenAI, responseSchemaOf } from './wire.mjs';
 import { isRecord } from './record.mjs';
 function validArguments(value) {
     if (typeof value !== 'string') return isRecord(value);
@@ -7,6 +7,86 @@ function validArguments(value) {
     } catch  {
         return false;
     }
+}
+const GEMINI_UNSUPPORTED = new Set([
+    'allOf',
+    'not',
+    'if',
+    'then',
+    'else',
+    'const',
+    'pattern',
+    'minLength',
+    'maxLength',
+    'multipleOf',
+    'exclusiveMinimum',
+    'exclusiveMaximum',
+    'uniqueItems',
+    'contains',
+    'minContains',
+    'maxContains',
+    'minProperties',
+    'maxProperties',
+    'patternProperties',
+    'propertyNames',
+    'additionalItems',
+    'unevaluatedItems',
+    'unevaluatedProperties',
+    'dependencies',
+    'dependentRequired',
+    'dependentSchemas',
+    'definitions',
+    '$dynamicRef',
+    '$dynamicAnchor',
+    '$recursiveRef',
+    'divisibleBy',
+    'disallow',
+    'extends'
+]);
+function unsupportedInGemini(schema, path) {
+    if (!isRecord(schema)) return null;
+    for (const key of Object.keys(schema)){
+        if (GEMINI_UNSUPPORTED.has(key)) return `${path}.${key}`;
+        if (Object.hasOwn(schema, '$ref') && !key.startsWith('$')) return `${path}.${key} (next to $ref)`;
+    }
+    if (Array.isArray(schema.enum) && !schema.enum.every((value)=>typeof value === 'string' || typeof value === 'number')) {
+        return `${path}.enum (only strings and numbers)`;
+    }
+    if (Array.isArray(schema.items)) return `${path}.items (use prefixItems for a tuple)`;
+    const children = [
+        [
+            'items',
+            schema.items
+        ],
+        [
+            'additionalProperties',
+            schema.additionalProperties
+        ]
+    ];
+    for (const key of [
+        'prefixItems',
+        'anyOf',
+        'oneOf'
+    ]){
+        if (Array.isArray(schema[key])) schema[key].forEach((child, i)=>children.push([
+                `${key}[${i}]`,
+                child
+            ]));
+    }
+    for (const key of [
+        'properties',
+        '$defs'
+    ]){
+        if (isRecord(schema[key])) for (const [name, child] of Object.entries(schema[key]))children.push([
+            `${key}.${name}`,
+            child
+        ]);
+    }
+    for (const [name, child] of children){
+        const found = unsupportedInGemini(child, `${path}.${name}`);
+        if (found !== null) return found;
+    }
+    return null;
 }
 const routes = new Map([
     [
@@ -109,6 +189,14 @@ export function convertRequest(route, model, input) {
             }));
         if (hasRemoteImage) {
             throw new Error('Remote image URLs are not supported on the openai-to-gemini route; use an inline data: image.');
+        }
+        const schema = responseSchemaOf(body);
+        if (schema != null && !isRecord(schema)) {
+            throw new Error('Expected response_format.json_schema.schema to be a JSON object.');
+        }
+        const unsupported = unsupportedInGemini(schema, 'schema');
+        if (unsupported !== null) {
+            throw new Error(`Response schema keyword not supported on the openai-to-gemini route: ${unsupported}.`);
         }
     }
     return convert(body, model);
