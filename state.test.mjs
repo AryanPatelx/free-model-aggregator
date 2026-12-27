@@ -154,3 +154,89 @@ test('TTFT is persisted with its own EWMA and migrated from older state independ
     assert.deepEqual(createStateStore({ path }).snapshot().ttft, { ollama: { ewma: 13, samples: 2 } });
   });
 });
+
+test('circuit recovery persists across restarts, but in-flight reservations do not', () => {
+  withTempDir(dir => {
+    let clock = 1000;
+    const path = join(dir, 'state.json');
+    const options = { threshold: 1, baseMs: 1000, maxMs: 4000 };
+    let store = createStateStore({ path, now: () => clock });
+    const attempt = store.acquireCircuit('ollama/a');
+    store.failCircuit(attempt, options);
+    store.releaseCircuit(attempt);
+    assert.equal(store.circuitStatus('ollama/a'), 'open');
+    assert.equal(store.acquireCircuit('ollama/a'), null);
+    store.flush();
+
+    clock += 1000;
+    store = createStateStore({ path, now: () => clock });
+    const probe = store.acquireCircuit('ollama/a');
+    assert.equal(probe.probe, true);
+    assert.equal(store.acquireCircuit('ollama/a'), null);
+    store.flush();
+    const restarted = createStateStore({ path, now: () => clock });
+    const retry = restarted.acquireCircuit('ollama/a');
+    assert.equal(retry.probe, true);
+    restarted.succeedCircuit(retry);
+    restarted.releaseCircuit(retry);
+    assert.equal(restarted.circuitStatus('ollama/a'), 'closed');
+    restarted.flush();
+    assert.equal(loadState(path).circuits, undefined);
+  });
+});
+
+test('legacy and malformed circuit metadata loads safely and expired cooldown can probe', () => {
+  withTempDir(dir => {
+    const path = join(dir, 'state.json');
+    writeFileSync(path, '{"version":1,"cooldowns":{"ollama":1000},"circuits":{"__proto__":{"failures":3,"until":1,"retries":0},"bad":{"failures":-1,"until":0,"retries":1},"safe":{"failures":1,"until":1000,"retries":2,"prompt":"not persisted"}}}');
+    const store = createStateStore({ path, now: () => 2000 });
+    assert.deepEqual(store.snapshot().cooldowns, {});
+    assert.equal(store.acquireCircuit('ollama').probe, true);
+    assert.equal(store.acquireCircuit('safe').probe, true);
+    assert.equal(store.circuitStatus('bad'), 'closed');
+    assert.equal(store.acquireCircuit('__proto__'), null);
+    store.flush();
+    assert.doesNotMatch(readFileSync(path, 'utf8'), /__proto__|prompt|not persisted/);
+  });
+});
+
+test('stale completion cannot change newly opened circuit and probe releases on neutral outcome', () => {
+  let clock = 1000;
+  const store = createStateStore({ now: () => clock });
+  const options = { threshold: 1, baseMs: 1000, maxMs: 4000 };
+  const stale = store.acquireCircuit('ollama/a');
+  const failing = store.acquireCircuit('ollama/a');
+  store.failCircuit(failing, options);
+  store.succeedCircuit(stale);
+  assert.equal(store.circuitStatus('ollama/a'), 'open');
+  clock += 1000;
+  const probe = store.acquireCircuit('ollama/a');
+  assert.equal(probe.probe, true);
+  store.releaseCircuit(probe);
+  const next = store.acquireCircuit('ollama/a');
+  assert.equal(next.probe, true);
+  store.succeedCircuit(next);
+  store.releaseCircuit(next);
+  store.failCircuit(stale, options);
+  assert.equal(store.circuitStatus('ollama/a'), 'closed');
+});
+
+test('failed probes double to cap, longer Retry-After wins, success resets', () => {
+  let clock = 1000;
+  const store = createStateStore({ now: () => clock });
+  const options = { threshold: 1, baseMs: 1000, maxMs: 4000 };
+  const fail = (retryAfterMs = 0) => {
+    const permit = store.acquireCircuit('ollama/a');
+    assert.ok(permit);
+    store.failCircuit(permit, { ...options, retryAfterMs });
+    store.releaseCircuit(permit);
+    const wait = store.cooldownUntil('ollama/a') - clock;
+    clock += wait;
+    return wait;
+  };
+  assert.deepEqual([fail(), fail(), fail(), fail(), fail(9000)], [1000, 2000, 4000, 4000, 9000]);
+  const recovered = store.acquireCircuit('ollama/a');
+  store.succeedCircuit(recovered);
+  store.releaseCircuit(recovered);
+  assert.equal(fail(), 1000);
+});

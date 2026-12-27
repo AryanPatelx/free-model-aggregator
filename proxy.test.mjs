@@ -1039,6 +1039,7 @@ test('GET /stats reports safe runtime counters, latency, and active cooldowns wi
         assert.equal(typeof stats.by_provider.groq.ewma_ms, 'number');
         assert.equal(stats.by_provider.groq.samples, 1);
         assert.equal(stats.active_cooldowns.ollama.until, 1_000_500 + 30000);
+        assert.deepEqual(stats.circuits, { closed: 3, open: 1, halfOpen: 0 });
       },
     );
   }, () => nowMs);
@@ -1499,4 +1500,226 @@ test('cancelling an Anthropic-translated winner aborts the underlying OpenAI rea
   await reader.cancel();
   assert.equal(primary.cancelled, 1);
   assert.equal(upstreamSignal.aborted, true);
+});
+
+test('rate-limited provider allows just one recovery probe across models', async () => {
+  let clock = 1000;
+  let calls = 0;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const route = createProxyRouter({
+    now: () => clock,
+    request: async (_url, init) => {
+      const { model } = JSON.parse(init.body);
+      if (model === 'backup') return Response.json({ choices: [{ message: { content: 'backup' } }] });
+      calls++;
+      if (calls === 1) return new Response('rate limit', { status: 429, headers: { 'Retry-After': '1' } });
+      await gate;
+      return Response.json({ choices: [{ message: { content: 'recovered' } }] });
+    },
+  });
+  const payload = { messages: [{ role: 'user', content: 'hi' }] };
+  const models = ['ollama/a', 'lmstudio/backup'];
+  assert.equal((await route(models, payload)).source, 'lmstudio');
+  clock += 1000;
+  const probe = route(models, payload);
+  try {
+    assert.equal(route.stats().circuits.halfOpen, 1);
+    const concurrent = route(['ollama/b', 'lmstudio/backup'], payload);
+    const inFlight = calls;
+    release();
+    const result = await concurrent;
+    assert.equal(result.source, 'lmstudio');
+    assert.equal(inFlight, 2);
+  } finally { release(); await probe; }
+  assert.equal(route.stats().circuits.halfOpen, 0);
+  assert.equal((await route(models, payload)).source, 'ollama');
+});
+
+test('retryable failures trip at threshold, failed probe backs off, success resets', async () => {
+  let clock = 1000;
+  let calls = 0;
+  let status = 503;
+  let retryAfter;
+  const route = createProxyRouter({
+    now: () => clock, failureThreshold: 2, breakerCooldownMs: 1000, breakerMaxCooldownMs: 4000,
+    request: async () => {
+      calls++;
+      if (status === 200) return Response.json({ choices: [{ message: { content: 'ok' } }] });
+      return new Response('busy', { status, headers: retryAfter ? { 'Retry-After': retryAfter } : {} });
+    },
+  });
+  const run = () => route(['ollama/a'], { messages: [{ role: 'user', content: 'hi' }] });
+  await assert.rejects(run, /No model answered/);
+  await assert.rejects(run, /No model answered/);
+  await assert.rejects(run, /No model answered/);
+  assert.equal(calls, 2);
+  clock += 1000;
+  retryAfter = '5';
+  await assert.rejects(run, /No model answered/);
+  clock += 4000; // Retry-After exceeds the configured backoff cap
+  await assert.rejects(run, /No model answered/);
+  assert.equal(calls, 3);
+  clock += 1000;
+  status = 200;
+  await run();
+  assert.equal(route.stats().circuits.open, 0);
+  status = 503;
+  await assert.rejects(run, /No model answered/);
+  await assert.rejects(run, /No model answered/);
+  assert.equal(calls, 6);
+});
+
+test('aborted or client-error recovery probes release their slot without tripping', async () => {
+  let clock = 1000;
+  let status = 429;
+  const route = createProxyRouter({
+    now: () => clock,
+    request: async (_url, init) => {
+      if (init.signal.aborted) throw new Error('aborted');
+      if (status === 200) return Response.json({ choices: [{ message: { content: 'ok' } }] });
+      return new Response('failure', { status, headers: { 'Retry-After': '1' } });
+    },
+  });
+  const payload = { messages: [{ role: 'user', content: 'hi' }] };
+  const run = (opts) => route(['ollama/a'], payload, opts);
+  await assert.rejects(run(), /No model answered/);
+  clock += 1000;
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(run({ signal: controller.signal }), /Request aborted/);
+  status = 400;
+  await assert.rejects(run(), /HTTP 400/);
+  assert.equal(route.stats().circuits.halfOpen, 1);
+  status = 200;
+  await run();
+  assert.equal(route.stats().circuits.halfOpen, 0);
+});
+
+test('model circuit isolation keeps same-provider alternatives available', async () => {
+  let clock = 1000;
+  const called = [];
+  const route = createProxyRouter({
+    now: () => clock, failureThreshold: 1, breakerCooldownMs: 1000,
+    request: async (_url, init) => {
+      const { model } = JSON.parse(init.body);
+      called.push(model);
+      return model === 'bad' ? new Response('busy', { status: 503 })
+        : Response.json({ choices: [{ message: { content: 'ok' } }] });
+    },
+  });
+  const run = () => route(['ollama/bad', 'ollama/good'], { messages: [{ role: 'user', content: 'hi' }] });
+  assert.equal((await run()).model, 'good');
+  assert.equal((await run()).model, 'good');
+  assert.deepEqual(called, ['bad', 'good', 'good']);
+  clock += 1000;
+  assert.equal((await run()).model, 'good');
+  assert.deepEqual(called, ['bad', 'good', 'good', 'bad', 'good']);
+});
+
+test('streaming recovery holds the probe slot until the first usable chunk', async () => {
+  let clock = 1000;
+  let calls = 0;
+  let streamController;
+  const frame = 'data: {"choices":[{"delta":{"content":"ok"}}]}\n\n';
+  const route = createProxyRouter({
+    now: () => clock,
+    request: async (_url, init) => {
+      const { model } = JSON.parse(init.body);
+      if (model === 'backup') return sseResponse([frame, 'data: [DONE]\n\n']);
+      calls++;
+      if (calls === 1) return new Response('limit', { status: 429, headers: { 'Retry-After': '1' } });
+      const stream = new ReadableStream({ start(controller) { streamController = controller; } });
+      return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+    },
+  });
+  const run = () => route(['ollama/a', 'lmstudio/backup'], { stream: true, messages: [{ role: 'user', content: 'hi' }] });
+  const first = await run();
+  assert.equal(first.source, 'lmstudio');
+  await new Response(first.stream).text();
+  clock += 1000;
+  const probe = run();
+  try {
+    assert.equal(route.stats().circuits.halfOpen, 1);
+    const probeController = streamController;
+    const other = run();
+    // Release even on a broken implementation, so a failed test won't hang.
+    const concurrentCalls = calls;
+    for (const controller of new Set([probeController, streamController])) {
+      controller.enqueue(new TextEncoder().encode(frame));
+      controller.close();
+    }
+    const fallback = await other;
+    assert.equal(fallback.source, 'lmstudio');
+    assert.equal(concurrentCalls, 2);
+    assert.match(await new Response(fallback.stream).text(), /ok/);
+  } finally {
+    try { streamController.close(); } catch {}
+  }
+  const result = await probe;
+  assert.equal(result.source, 'ollama');
+  assert.match(await new Response(result.stream).text(), /ok/);
+  assert.equal(route.stats().circuits.halfOpen, 0);
+});
+
+test('losing half-open hedge releases its probe without failure or false recovery', async () => {
+  let clock = 1000;
+  const store = createStateStore({ now: () => clock });
+  const stalled = controlledSse();
+  let mode = 'limit';
+  let calls = 0;
+  const route = createProxyRouter({
+    now: () => clock, store, hedgeAfterMs: 5,
+    request: async (_url, init) => {
+      const { model } = JSON.parse(init.body);
+      if (model === 'secondary') return sseResponse([event('backup')]);
+      calls++;
+      if (mode === 'limit') return new Response('limit', { status: 429, headers: { 'Retry-After': '1' } });
+      if (mode === 'stall') return stalled.response;
+      return sseResponse([event('recovered')]);
+    },
+  });
+  await new Response((await route(hedgeModels, hedgePayload)).stream).text();
+  clock += 1000;
+  mode = 'stall';
+  const hedged = await route(hedgeModels, hedgePayload);
+  assert.equal(hedged.source, 'lmstudio');
+  await new Response(hedged.stream).text();
+  assert.equal(stalled.cancelled, 1);
+  assert.equal(store.circuitStatus('ollama'), 'halfOpen');
+  assert.equal(route.stats().by_provider.ollama.failed, 1);
+  mode = 'recover';
+  const retry = await route(hedgeModels, hedgePayload);
+  assert.equal(retry.source, 'ollama');
+  await new Response(retry.stream).text();
+  assert.equal(calls, 3);
+  assert.equal(store.circuitStatus('ollama'), 'closed');
+});
+
+test('half-open provider reservation also excludes speculative request to another model of that provider', async () => {
+  let clock = 1000;
+  const store = createStateStore({ now: () => clock });
+  const calls = [];
+  const primary = controlledSse();
+  let limited = true;
+  const route = createProxyRouter({
+    now: () => clock, store, hedgeAfterMs: 5,
+    request: async (_url, init) => {
+      const { model } = JSON.parse(init.body);
+      calls.push(model);
+      if (limited) return new Response('limit', { status: 429, headers: { 'Retry-After': '1' } });
+      if (model === 'primary') return primary.response;
+      primary.push(event('recovered'));
+      primary.close();
+      return controlledSse().response;
+    },
+  });
+  await assert.rejects(route(['ollama/primary'], hedgePayload), /No model answered/);
+  clock += 1000;
+  limited = false;
+  const result = await route(['ollama/primary', 'ollama/sibling', 'lmstudio/secondary'], hedgePayload);
+  assert.equal(result.source, 'ollama');
+  assert.deepEqual(calls, ['primary', 'primary', 'secondary']);
+  await new Response(result.stream).text();
+  assert.equal(store.circuitStatus('ollama'), 'closed');
 });

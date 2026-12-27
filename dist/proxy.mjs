@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
+import { createStateStore } from './state.mjs';
 import {
   PROVIDERS,
   parseModelId,
@@ -418,7 +419,10 @@ export function parseRetryAfter(headerValue, nowMs = Date.now()) {
   if (headerValue === null || headerValue === undefined) return DEFAULT_COOLDOWN_MS;
   const raw = String(headerValue).trim();
   if (raw === '') return DEFAULT_COOLDOWN_MS;
-  if (/^\d+$/.test(raw)) return Math.max(Number(raw) * 1000, MIN_COOLDOWN_MS);
+  if (/^\d+$/.test(raw)) {
+    const ms = Number(raw) * 1000;
+    return Number.isFinite(ms) ? Math.max(ms, MIN_COOLDOWN_MS) : DEFAULT_COOLDOWN_MS;
+  }
   const parsed = Date.parse(raw);
   if (!Number.isFinite(parsed)) return DEFAULT_COOLDOWN_MS;
   return Math.max(parsed - nowMs, MIN_COOLDOWN_MS);
@@ -454,6 +458,9 @@ export function createProxyRouter({
   capabilities = {},
   customProviders = {},
   authToken = '',
+  failureThreshold = 3,
+  breakerCooldownMs = DEFAULT_COOLDOWN_MS,
+  breakerMaxCooldownMs = 15 * 60 * 1000,
 } = {}) {
   if (!VALID_STRATEGIES.has(strategy)) {
     throw new Error(`Invalid strategy: expected "order" or "fastest".`);
@@ -461,6 +468,14 @@ export function createProxyRouter({
   if (!Number.isInteger(hedgeAfterMs) || hedgeAfterMs < 0 || hedgeAfterMs > 300000) {
     throw new Error('hedgeAfterMs must be an integer between 0 and 300000.');
   }
+  if (!Number.isSafeInteger(failureThreshold) || failureThreshold < 1 ||
+      !Number.isFinite(breakerCooldownMs) || breakerCooldownMs < MIN_COOLDOWN_MS ||
+      !Number.isFinite(breakerMaxCooldownMs) || breakerMaxCooldownMs < breakerCooldownMs) {
+    throw new Error('Invalid circuit breaker configuration.');
+  }
+  const breaker = store?.acquireCircuit ? store : createStateStore({ now });
+  const breakerOptions = { threshold: failureThreshold, baseMs: breakerCooldownMs, maxMs: breakerMaxCooldownMs };
+  const circuitKeys = new Set();
   const blocked = new Map();
   const startedAtMs = now();
   const counters = {
@@ -485,7 +500,7 @@ export function createProxyRouter({
 
   const redact = (text) => redactSecrets(text, env, customProviders, authToken);
 
-  function getStats(configuredSources = []) {
+  function getStats(configuredSources = [], configuredModels = []) {
     const snap = store?.snapshot?.() ?? {};
     const latency = snap.latency && typeof snap.latency === 'object' ? snap.latency : {};
     const ttft = snap.ttft && typeof snap.ttft === 'object' ? snap.ttft : {};
@@ -511,7 +526,12 @@ export function createProxyRouter({
         ttftSamples: Object.hasOwn(ttft, source) ? ttft[source]?.samples ?? 0 : 0,
       };
     }
+    const circuits = { closed: 0, open: 0, halfOpen: 0 };
+    for (const key of new Set([...configuredSources, ...configuredModels, ...circuitKeys].filter(isSafeKey))) {
+      circuits[breaker.circuitStatus(key)]++;
+    }
     return {
+      circuits,
       uptime_ms: Math.max(0, nowMs - startedAtMs),
       strategy,
       requests: counters.requests,
@@ -577,36 +597,82 @@ export function createProxyRouter({
       }
 
       const plan = sortByStrategy(capablePlan, strategy, store);
+      for (const { source, id } of plan) {
+        circuitKeys.add(source);
+        circuitKeys.add(id);
+      }
       const isStream = Boolean(stream || payload.stream === true);
       const attempts = [];
       let triedUpstream = false;
 
-      const recordCooldown = (source, id, headerValue, reason) => {
-        const ms = parseRetryAfter(headerValue, now());
-        const until = now() + ms;
-        blocked.set(source, Math.max(until, blocked.get(source) ?? 0));
-        store?.recordCooldown?.(source, ms, reason);
-        store?.recordError?.(id, reason);
-        store?.flush?.();
-      };
-
-      const handleRefusal = (source, id, kind, status, retryAfterHeader) => {
-        const reason = `${source}${kind}${status || 'without a valid code'}`;
-        if (status === 429) {
-          recordCooldown(source, id, retryAfterHeader, reason);
-          attempts.push(reason);
-          return;
-        }
-        if (status === 408 || status >= 500) {
+      const circuitAttempt = (source, id, sourcePermit, modelPermit) => {
+        const retryFailure = (reason, retryHeader = null) => {
+          const retryAfterMs = retryHeader == null ? 0 : parseRetryAfter(retryHeader, now());
+          breaker.failCircuit(modelPermit, { ...breakerOptions, retryAfterMs });
+          if (sourcePermit.probe) breaker.failCircuit(sourcePermit, { ...breakerOptions, retryAfterMs });
           store?.recordError?.(id, reason);
-          attempts.push(reason);
-          return;
+          store?.flush?.();
+        };
+        const succeed = () => {
+          breaker.succeedCircuit(modelPermit);
+          breaker.succeedCircuit(sourcePermit);
+        };
+        const handleRefusal = (source, id, kind, status, retryAfterHeader) => {
+          const reason = `${source}${kind}${status || 'without a valid code'}`;
+          if (status === 429) {
+            const retryAfterMs = parseRetryAfter(retryAfterHeader, now());
+            breaker.failCircuit(sourcePermit, { ...breakerOptions, retryAfterMs, rateLimit: true, reason });
+            if (modelPermit.probe) breaker.failCircuit(modelPermit, { ...breakerOptions, retryAfterMs });
+            if (breaker !== store) {
+              // Preserve the historical cooldown API for injected legacy stores.
+              blocked.set(source, Math.max(now() + retryAfterMs, blocked.get(source) ?? 0));
+              store?.recordCooldown?.(source, retryAfterMs, reason);
+            }
+            store?.recordError?.(id, reason);
+            store?.flush?.();
+            attempts.push(reason);
+            return;
+          }
+          if (status === 408 || status >= 500) {
+            retryFailure(reason, retryAfterHeader);
+            attempts.push(reason);
+            return;
+          }
+          throw makeHttpError(
+            redact(reason),
+            status >= 400 && status < 600 ? status : 502,
+            status === 401 || status === 403 ? 'authentication_error' : 'upstream_error',
+          );
+        };
+
+        let released = false;
+        const release = () => {
+          if (released) return;
+          released = true;
+          breaker.releaseCircuit(modelPermit);
+          breaker.releaseCircuit(sourcePermit);
+        };
+        return { retryFailure, succeed, handleRefusal, release };
+      };
+      // Acquire only for a candidate actually selected for launch.
+      const reserveCandidate = (entry) => {
+        const { source, id } = entry;
+        if (isCooling(store, blocked, source, id, now())) {
+          attempts.push(`${source} cooling down`);
+          return null;
         }
-        throw makeHttpError(
-          redact(reason),
-          status >= 400 && status < 600 ? status : 502,
-          status === 401 || status === 403 ? 'authentication_error' : 'upstream_error',
-        );
+        const sourcePermit = breaker.acquireCircuit(source);
+        if (!sourcePermit) {
+          attempts.push(`${source} circuit unavailable`);
+          return null;
+        }
+        const modelPermit = breaker.acquireCircuit(id);
+        if (!modelPermit) {
+          breaker.releaseCircuit(sourcePermit);
+          attempts.push(`${source} circuit unavailable`);
+          return null;
+        }
+        return circuitAttempt(source, id, sourcePermit, modelPermit);
       };
 
       if (isStream) {
@@ -616,14 +682,15 @@ export function createProxyRouter({
         const nextCandidate = () => {
           while (nextIndex < plan.length) {
             const entry = plan[nextIndex++];
-            if (!isCooling(store, blocked, entry.source, entry.id, now())) return entry;
-            attempts.push(`${entry.source} cooling down`);
+            const circuit = reserveCandidate(entry);
+            if (circuit) return { entry, circuit };
           }
           return null;
         };
         const hasCandidate = () => plan.slice(nextIndex).some((entry) =>
           !isCooling(store, blocked, entry.source, entry.id, now()));
-        const startAttempt = (entry, speculative = false) => {
+        const startAttempt = ({ entry, circuit }, speculative = false) => {
+          const { retryFailure, handleRefusal } = circuit;
           const { source, model, id, provider } = entry;
           const pStat = ensureProviderStat(source);
           pStat.requests += 1;
@@ -638,10 +705,10 @@ export function createProxyRouter({
           const releaseOnAbort = () => cancelReader(reader);
           reqSignal.addEventListener('abort', releaseOnAbort, { once: true });
           const cleanup = () => reqSignal.removeEventListener('abort', releaseOnAbort);
-          const attempt = { controller, entry, pStat, outcome: null };
+          const attempt = { controller, entry, pStat, circuit, outcome: null };
           const failure = (reason) => {
             pStat.failed += 1;
-            store?.recordError?.(id, reason);
+            retryFailure(reason);
             attempts.push(`${source} ${reason}`);
             return { kind: 'failed' };
           };
@@ -702,7 +769,7 @@ export function createProxyRouter({
                   const status = normalizeStatusCode(immediate.error.code);
                   if (status === 0 || status === 408 || status >= 500) {
                     const reason = `${source} stream error ${status || 'before content'}`;
-                    store?.recordError?.(id, reason);
+                    retryFailure(reason, res.headers?.get?.('retry-after'));
                     attempts.push(reason);
                   } else {
                     handleRefusal(source, id, ' error ', status, res.headers?.get?.('retry-after'));
@@ -736,7 +803,8 @@ export function createProxyRouter({
             }
           };
           attempt.promise = run().then((outcome) => {
-            if (outcome.kind !== 'ready') {
+            if (outcome.kind !== 'ready' || controller.signal.aborted || signal?.aborted) {
+              circuit.release();
               cleanup();
               cancelReader(reader);
             }
@@ -749,10 +817,14 @@ export function createProxyRouter({
           if (!attempt || (attempt.outcome && attempt.outcome.kind !== 'ready')) return;
           if (countHedgeAbort) counters.hedgeAborts += 1;
           attempt.controller.abort();
+          attempt.circuit.release();
         };
         const commit = ({ attempt, outcome }) => {
           const { source, model, id, provider } = attempt.entry;
           const outModel = clientModel || id;
+          attempt.circuit.succeed();
+          attempt.circuit.release();
+          store?.flush?.();
           outcome.recordToken((ttft) => {
             store?.recordTtft?.(id, ttft);
             store?.recordTtft?.(source, ttft);
@@ -801,7 +873,10 @@ export function createProxyRouter({
         // candidates, if both attempts fail, use ordinary sequential failover.
         let mayHedge = hedgeAfterMs > 0 && hedgeAfterMs < timeout && canHedge(payload, needsTools);
         for (let entry; (entry = nextCandidate());) {
-          if (signal?.aborted) throw makeHttpError('Request aborted.', 499, 'aborted');
+          if (signal?.aborted) {
+            entry.circuit.release();
+            throw makeHttpError('Request aborted.', 499, 'aborted');
+          }
           const primary = startAttempt(entry);
           let first;
           let secondary;
@@ -819,7 +894,7 @@ export function createProxyRouter({
                 mayHedge = false;
                 counters.hedged += 1;
                 secondary = startAttempt(backup, true);
-              }
+              } else if (backup) backup.circuit.release();
             }
           }
           first ??= secondary
@@ -865,105 +940,109 @@ export function createProxyRouter({
 
       for (const entry of plan) {
         const { source, model, id, provider } = entry;
-        if (isCooling(store, blocked, source, id, now())) {
-          attempts.push(`${source} cooling down`);
-          continue;
-        }
+        const circuit = reserveCandidate(entry);
+        if (!circuit) continue;
+        const { retryFailure, succeed, handleRefusal, release } = circuit;
 
-        const pStat = ensureProviderStat(source);
-        pStat.requests += 1;
-        if (triedUpstream) counters.failovers += 1;
-        triedUpstream = true;
-
-        const canonical = toCanonicalRequest(payload, model, clientApi, isStream);
-        const upstreamBody = provider.wire === 'gemini'
-          ? openAIToGeminiRequest(canonical, model)
-          : canonical;
-        const url = resolveChatUrl(entry, isStream);
-        const headers = resolveHeaders(entry, env);
-        const reqSignal = signal
-          ? AbortSignal.any([signal, AbortSignal.timeout(timeout)])
-          : AbortSignal.timeout(timeout);
-
-        const startedAt = performance.now();
-        let res;
         try {
-          res = await request(url, {
-            method: 'POST',
-            redirect: 'error',
-            headers,
-            body: JSON.stringify(upstreamBody),
-            signal: reqSignal,
-          });
-        } catch {
-          pStat.failed += 1;
-          if (signal?.aborted) throw makeHttpError('Request aborted.', 499, 'aborted');
-          store?.recordError?.(id, 'network failure');
-          attempts.push(`${source} network failure`);
-          continue;
-        }
+          const pStat = ensureProviderStat(source);
+          pStat.requests += 1;
+          if (triedUpstream) counters.failovers += 1;
+          triedUpstream = true;
 
-        if (!res.ok) {
-          pStat.failed += 1;
-          void res.body?.cancel?.().catch(() => {});
-          handleRefusal(source, id, ' HTTP ', res.status, res.headers?.get?.('retry-after'));
-          continue;
-        }
+          const canonical = toCanonicalRequest(payload, model, clientApi, isStream);
+          const upstreamBody = provider.wire === 'gemini'
+            ? openAIToGeminiRequest(canonical, model)
+            : canonical;
+          const url = resolveChatUrl(entry, isStream);
+          const headers = resolveHeaders(entry, env);
+          const reqSignal = signal
+            ? AbortSignal.any([signal, AbortSignal.timeout(timeout)])
+            : AbortSignal.timeout(timeout);
 
-        const outModel = clientModel || id;
-
-
-        let data;
-        try {
-          data = await res.json();
-        } catch {
-          pStat.failed += 1;
-          store?.recordError?.(id, 'unreadable answer');
-          attempts.push(`${source} unreadable answer`);
-          continue;
-        }
-
-        let openAIResp;
-        if (provider.wire === 'gemini') {
-          if (data?.error) {
+          const startedAt = performance.now();
+          let res;
+          try {
+            res = await request(url, {
+              method: 'POST',
+              redirect: 'error',
+              headers,
+              body: JSON.stringify(upstreamBody),
+              signal: reqSignal,
+            });
+          } catch {
             pStat.failed += 1;
-            const status = normalizeStatusCode(data.error.code);
-            handleRefusal(source, id, ' error ', status, res.headers?.get?.('retry-after'));
+            if (signal?.aborted) throw makeHttpError('Request aborted.', 499, 'aborted');
+            retryFailure('network failure');
+            attempts.push(`${source} network failure`);
             continue;
           }
-          openAIResp = geminiToOpenAIResponse(data, outModel);
-          if (openAIResp?.choices?.[0]?.finish_reason === 'content_filter') {
+
+          if (!res.ok) {
             pStat.failed += 1;
-            throw makeHttpError('Provider declined the request.', 422, 'content_filter');
-          }
-        } else {
-          const choice = data?.choices?.[0];
-          if (choice?.message?.refusal || choice?.finish_reason === 'content_filter') {
-            pStat.failed += 1;
-            throw makeHttpError('Provider declined the request.', 422, 'content_filter');
-          }
-          const error = data?.error || choice?.error || (choice?.finish_reason === 'error' && {});
-          if (error) {
-            pStat.failed += 1;
-            const status = normalizeStatusCode(error.code);
-            handleRefusal(source, id, ' error ', status, res.headers?.get?.('retry-after'));
+            void res.body?.cancel?.().catch(() => {});
+            handleRefusal(source, id, ' HTTP ', res.status, res.headers?.get?.('retry-after'));
             continue;
           }
-          openAIResp = data;
+
+          const outModel = clientModel || id;
+
+          let data;
+          try {
+            data = await res.json();
+          } catch {
+            pStat.failed += 1;
+            if (signal?.aborted) throw makeHttpError('Request aborted.', 499, 'aborted');
+            retryFailure('unreadable answer');
+            attempts.push(`${source} unreadable answer`);
+            continue;
+          }
+
+          let openAIResp;
+          if (provider.wire === 'gemini') {
+            if (data?.error) {
+              pStat.failed += 1;
+              const status = normalizeStatusCode(data.error.code);
+              handleRefusal(source, id, ' error ', status, res.headers?.get?.('retry-after'));
+              continue;
+            }
+            openAIResp = geminiToOpenAIResponse(data, outModel);
+            if (openAIResp?.choices?.[0]?.finish_reason === 'content_filter') {
+              pStat.failed += 1;
+              throw makeHttpError('Provider declined the request.', 422, 'content_filter');
+            }
+          } else {
+            const choice = data?.choices?.[0];
+            if (choice?.message?.refusal || choice?.finish_reason === 'content_filter') {
+              pStat.failed += 1;
+              throw makeHttpError('Provider declined the request.', 422, 'content_filter');
+            }
+            const error = data?.error || choice?.error || (choice?.finish_reason === 'error' && {});
+            if (error) {
+              pStat.failed += 1;
+              const status = normalizeStatusCode(error.code);
+              handleRefusal(source, id, ' error ', status, res.headers?.get?.('retry-after'));
+              continue;
+            }
+            openAIResp = data;
+          }
+
+          const elapsed = Math.max(0, performance.now() - startedAt);
+          store?.recordLatency?.(id, elapsed);
+          store?.recordLatency?.(source, elapsed);
+          succeed();
+          store?.flush?.();
+          pStat.succeeded += 1;
+          counters.succeeded += 1;
+
+          const body = clientApi === 'anthropic'
+            ? openAIToAnthropic(openAIResp, outModel)
+            : openAIResp;
+
+          return { source, model, wire: provider.wire, status: 200, body, attempts };
+        } finally {
+          release();
         }
-
-        const elapsed = Math.max(0, performance.now() - startedAt);
-        store?.recordLatency?.(id, elapsed);
-        store?.recordLatency?.(source, elapsed);
-        store?.flush?.();
-        pStat.succeeded += 1;
-        counters.succeeded += 1;
-
-        const body = clientApi === 'anthropic'
-          ? openAIToAnthropic(openAIResp, outModel)
-          : openAIResp;
-
-        return { source, model, wire: provider.wire, status: 200, body, attempts };
       }
 
       throw makeHttpError(
@@ -1099,6 +1178,9 @@ export function createProxyServer({
   capabilities = {},
   customProviders = {},
   authToken = '',
+  failureThreshold = 3,
+  breakerCooldownMs = DEFAULT_COOLDOWN_MS,
+  breakerMaxCooldownMs = 15 * 60 * 1000,
 } = {}) {
   const token = typeof authToken === 'string' ? authToken : '';
   const configuredModels = [...new Set(models.filter((m) => typeof m === 'string' && m.trim() !== '').map((m) => m.trim()))];
@@ -1118,6 +1200,9 @@ export function createProxyServer({
     capabilities,
     customProviders,
     authToken: token,
+    failureThreshold,
+    breakerCooldownMs,
+    breakerMaxCooldownMs,
   });
   let boundUrl = `http://${host}:${port}`;
 
@@ -1157,7 +1242,7 @@ export function createProxyServer({
     }
 
     if (method === 'GET' && url.pathname === '/stats') {
-      sendJson(res, 200, route.stats(configuredSources));
+      sendJson(res, 200, route.stats(configuredSources, configuredModels));
       return;
     }
 
