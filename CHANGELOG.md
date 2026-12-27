@@ -2,6 +2,15 @@
 
 All notable changes to `free-model-aggregator` are documented here.
 
+## [0.5.0] - 2026-12-27
+
+### Added
+- **Opt-in streaming hedging & separate TTFT EWMA (PR #120, `@xjfraga`)**: `hedgeAfterMs` launches a speculative backup stream when the primary stalls before emitting its first valid chunk, commits whichever arm yields first, aborts the loser cleanly, and tracks TTFT separately from total latency in `state.json` and `GET /stats`.
+- **Half-open circuit breaker with per-provider probe recovery (PR #121, `@AKSHAYKUMAR1505`)**: optional `failureThreshold` trips open circuits with exponential backoff, isolates per-model failures while limiting recovery probes to one in-flight probe per provider, and persists circuit recovery safely across restarts.
+- **Gemini structured output schema preservation (PR #108, `@nightlab-agent`)**: carries `response_format` JSON schemas through the Gemini wire converter or rejects unsupported schemas explicitly instead of silently dropping constraints.
+- **Daily-updated live directory (`https://freemodelsapi.pages.dev/`) & public JSON API (`/data.json`)**: tracks 101 verified free AI offers across 71 providers (`57` trials/credits + `44` free APIs) with honest `Official` vs `Relay` trust labels, live expiry countdowns, search/sort controls, and light/dark responsive layouts.
+- **Community standards**: added `SECURITY.md` and `CODE_OF_CONDUCT.md`.
+
 ## [0.4.0] - 2026-12-25
 
 ### Added

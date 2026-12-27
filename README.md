@@ -17,8 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://freemodelsapi.pages.dev/"><strong>Open Live Free Models &amp; Workbench →</strong></a> ·
-  <a href="https://github.com/AryanPatelx/free-model-aggregator/releases/latest">Download v0.4.0</a> ·
+  <a href="https://freemodelsapi.pages.dev/"><strong>Open Live Directory (101 Offers · 71 Providers) →</strong></a> ·
+  <a href="https://github.com/AryanPatelx/free-model-aggregator/releases/latest">Download v0.5.0</a> ·
+  <a href="https://freemodelsapi.pages.dev/data.json">JSON API</a> ·
   <a href="ARCHITECTURE.md">Architecture</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -29,13 +30,13 @@
 ## Why Use This?
 
 - **One local endpoint** (`127.0.0.1:4141`) speaking **both OpenAI and Anthropic wires** — streaming SSE, tool calling, vision, and offline `POST /v1/messages/count_tokens` for Claude Code.
-- **Automatic cooldown & failover** — when Provider 1 returns `429`/`5xx`, times out, or fails before the first committed SSE event, `fma serve` cools it down and retries on Provider 2. `--strategy fastest` routes using EWMA latency saved locally in `state.json`.
+- **Automatic cooldown, circuit breaker & hedging** — when Provider 1 returns `429`/`5xx`, times out, or fails before the first committed SSE event, `fma serve` cools it down, trips half-open circuit recovery (`failureThreshold`), optionally hedges stalled streams (`hedgeAfterMs`), and routes via TTFT/latency EWMA (`--strategy fastest`).
 - **Zero dependencies, zero telemetry, zero secret leaks** — pure Node.js 24 ESM, `fma.json` rejects raw secrets (`keyEnv` only), and the [browser workbench](https://freemodelsapi.pages.dev/) runs strictly offline (`connect-src 'none'`).
 
 ## 30-Second Quickstart
 
 ```sh
-# Install v0.4.0 from npm (or run directly with `npx free-model-aggregator serve`)
+# Install v0.5.0 from npm (or run directly with `npx free-model-aggregator serve`)
 npm install -g free-model-aggregator
 
 # 1. Auto-detect local Ollama/LM Studio models & write a starter fma.json

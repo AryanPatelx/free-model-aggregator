@@ -1,7 +1,7 @@
 {
   "name": "free-model-aggregator",
-  "version": "0.4.0",
-  "description": "Local streaming proxy, config aliases, latency-aware failover, and offline request conversion across 7 providers (Ollama, LM Studio, OpenRouter, Groq, Cerebras, Mistral, Gemini)",
+  "version": "0.5.0",
+  "description": "Zero-dependency local streaming failover proxy (OpenAI/Anthropic/Gemini wires, hedging, circuit breakers) and daily-verified catalog of 101+ free AI APIs & credits",
   "type": "module",
   "license": "MIT",
   "author": "AryanPatelx",
@@ -16,7 +16,7 @@
     "openrouter",
     "groq",
     "cerebras",
-    "mistral",
+    "circuit-breaker",
     "failover",
     "streaming",
     "claude-code"
