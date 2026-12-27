@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261226-23';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261227-24';
 
 const $ = (id) => document.getElementById(id);
 let currentBookPage = 'trials';
@@ -792,10 +792,13 @@ function expiryBadgeText(o) {
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const end = Date.parse(`${o.expires}T00:00:00Z`);
   if (!Number.isFinite(end)) return null;
-  const days = Math.round((end - today) / 86400000);
-  if (days < 0) return null;
-  if (days === 0) return 'ENDS TODAY';
-  return `ENDS IN ${days} DAY${days === 1 ? '' : 'S'}`;
+  const ms = end + 86400000 - Date.now();
+  if (ms < 0) return null;
+  const days = Math.floor(ms / 86400000);
+  const hours = Math.floor((ms % 86400000) / 3600000);
+  const mins = Math.floor((ms % 3600000) / 60000);
+  if (days === 0) return `ENDS IN ${hours}H ${mins}M`;
+  return `ENDS IN ${days}D ${hours}H`;
 }
 
 function claimSteps(o) {
@@ -863,6 +866,7 @@ function buildOfferCard(o) {
     expiryBadge.className = 'row-pill pill-expiry';
     expiryBadge.textContent = expiryText;
     expiryBadge.title = `Offer ends ${o.expires}`;
+    expiryBadge.dataset.expires = o.expires;
     right.append(expiryBadge);
   }
 
@@ -1894,3 +1898,11 @@ for (const btn of intentButtons) {
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
+
+// Live expiry countdown tick (right-corner pill, same design)
+setInterval(() => {
+  document.querySelectorAll('.pill-expiry[data-expires]').forEach((el) => {
+    const t = expiryBadgeText({ expires: el.dataset.expires });
+    if (t) el.textContent = t;
+  });
+}, 60000);
