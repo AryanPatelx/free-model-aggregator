@@ -1678,6 +1678,45 @@ html[data-theme="light"] .how-num {
   color: var(--text-muted);
 }
 
+.star-cta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 10px 16px;
+  margin: 0 0 16px;
+  border-radius: 10px;
+  background: rgba(94, 106, 210, 0.08);
+  border: 1px solid rgba(94, 106, 210, 0.28);
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.star-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  background: var(--text);
+  color: var(--bg);
+  font: 600 12.5px/1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.star-cta-btn:hover {
+  opacity: 0.9;
+}
+
+html[data-theme="light"] .star-cta-bar {
+  background: rgba(79, 70, 229, 0.07);
+  border-color: rgba(79, 70, 229, 0.26);
+  color: #334155;
+}
+
 .frame-search-bar {
   display: flex;
   align-items: center;
