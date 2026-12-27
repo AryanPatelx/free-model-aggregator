@@ -658,6 +658,11 @@ export async function* anthropicSSEToOpenAI(upstream, model) {
     const tail = finishText();
     if (tail !== '') yield tail;
 }
+export function responseSchemaOf(body) {
+    const format = body.response_format;
+    if (!isRecord(format) || format.type !== 'json_schema' || !isRecord(format.json_schema)) return undefined;
+    return format.json_schema.schema;
+}
 export function openAIToGeminiRequest(body, model) {
     const systemParts = [];
     const contents = [];
@@ -758,6 +763,8 @@ export function openAIToGeminiRequest(body, model) {
     if (stopSequences.length > 0) generationConfig.stopSequences = stopSequences;
     const format = isRecord(body.response_format) ? body.response_format.type : undefined;
     if (format === 'json_object' || format === 'json_schema' || body.json === true) generationConfig.responseMimeType = 'application/json';
+    const schema = responseSchemaOf(body);
+    if (isRecord(schema)) generationConfig.responseJsonSchema = schema;
     if (Object.keys(generationConfig).length > 0) out.generationConfig = generationConfig;
     if (Array.isArray(body.tools)) {
         const declarations = body.tools.flatMap((raw)=>{
