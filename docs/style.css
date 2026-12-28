@@ -130,6 +130,7 @@ html[data-theme="dark"] .get-btn{color:#a5b4fc}
 .detail-v{font-size:13.5px}
 .claim-steps-title{margin:6px 0;font-size:14px}
 .claim-steps{margin:0 0 14px;padding-left:20px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.show-more[hidden]{display:none}
 .show-more{display:block;margin:18px auto 6px;border:0;background:var(--chip);color:var(--ink);font-weight:700;border-radius:999px;padding:11px 30px;cursor:pointer}
 .show-more:hover{background:var(--grad);color:#fff}
 .relay-note{color:var(--muted);font-size:12.5px;text-align:center;margin:12px 0 0}
