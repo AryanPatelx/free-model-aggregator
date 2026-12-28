@@ -1,503 +1,827 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://img.shields.io https://www.google.com https://icons.duckduckgo.com; connect-src 'self' https://api.github.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'">
-  <title>FMA · Free AI APIs, Credits &amp; Trials</title>
-  <meta name="description" content="115 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 79 providers. Paired with a zero-dependency Node.js 24 failover proxy.">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="FMA - Free AI APIs, Credits &amp; Trials">
-  <meta property="og:description" content="115 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 79 providers. Updated daily, MIT licensed.">
-  <meta property="og:image" content="https://raw.githubusercontent.com/AryanPatelx/free-model-aggregator/main/assets/social-preview.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="FMA - Free AI APIs, Credits &amp; Trials">
-  <meta name="twitter:description" content="115 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 79 providers.">
-  <meta name="twitter:image" content="https://raw.githubusercontent.com/AryanPatelx/free-model-aggregator/main/assets/social-preview.png">
-  <script src="theme-init.js?v=20261228-28"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261228-28">
-  <script type="module" src="app.mjs?v=20261228-28"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("fma-theme");document.documentElement.dataset.theme=(t==="dark"||t==="light")?t:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>FMA · Free AI APIs, Credits &amp; Trials</title>
+<meta name="description" content="115 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 79 providers. Never pay for AI APIs.">
+<link rel="canonical" href="https://freemodelsapi.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FMA - Free AI APIs, Credits &amp; Trials">
+<meta property="og:description" content="115 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 79 providers. Updated daily, MIT licensed.">
+<meta property="og:url" content="https://freemodelsapi.pages.dev/">
+<meta property="og:image" content="https://raw.githubusercontent.com/AryanPatelx/free-model-aggregator/main/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FMA - Free AI APIs, Credits &amp; Trials">
+<meta name="twitter:description" content="115 verified free LLM APIs, daily token quotas, cloud credits, and OSS grants across 79 providers.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/AryanPatelx/free-model-aggregator/main/assets/social-preview.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<style>
+:root{
+  --bg:#f5f4fa; --sheet:#fff; --ink:#16121f; --gray:#6d6879; --faint:#9b96a8;
+  --line:#e9e6f2; --green:#0e8a45; --green-bg:#e6f5ec;
+  --red:#d92d20; --amber:#b54708; --amber-bg:#fff4e0;
+  --accent:#6d28d9; --accent2:#4f46e5; --accent3:#c026d3;
+  --grad:linear-gradient(120deg,var(--accent2),var(--accent) 55%,var(--accent3));
+  --tint:#efe9fd; --tint-ink:#5b21b6; --hover:#f7f5fc; --foot:#ece8f7;
+  --bar:rgba(245,244,250,.8); --seg:#e6e2f2; --seg-ink:#4c465e; --thumb:#fff;
+  --chip:#fff; --chip-ink:#37304a; --mq:#a49db8; --mq-dot:#cfc8e4;
+  --stat-line:#ddd6ee; --kbd-bg:#faf9fd; --clear-bg:#efe9fd;
+  --star-bg:#fff8e1; --star-line:#f3d97b; --star-ink:#7a5b00; --star-fill:#f5b301;
+  --wash1:rgba(147,51,234,.15); --wash2:rgba(79,70,229,.11);
+  --radius:24px; --topbar-h:60px;
+  --shadow:0 1px 2px rgba(38,20,80,.05),0 8px 28px rgba(38,20,80,.06);
+  --shadow-lg:0 2px 4px rgba(38,20,80,.07),0 18px 44px rgba(76,29,149,.16);
+}
+:root[data-theme="dark"]{
+  --bg:#0c0a12; --sheet:#17141f; --ink:#f3f1f8; --gray:#a79fb8; --faint:#7e7692;
+  --line:#2a2438; --green:#34c759; --green-bg:#12301e;
+  --red:#ff6b5e; --amber:#fbbf24; --amber-bg:#2e2410;
+  --accent:#a78bfa; --accent2:#818cf8; --accent3:#e879f9;
+  --tint:#2a2145; --tint-ink:#cdbcfc; --hover:#1f1a2c; --foot:#1a1626;
+  --bar:rgba(12,10,18,.8); --seg:#211b31; --seg-ink:#b3aac6; --thumb:#332a4d;
+  --chip:#1c1828; --chip-ink:#ddd7ec; --mq:#6f6788; --mq-dot:#453b63;
+  --stat-line:#2e2745; --kbd-bg:#1c1828; --clear-bg:#2a2145;
+  --star-bg:#2e270f; --star-line:#6b5a1e; --star-ink:#f3d97b; --star-fill:#f5b301;
+  --wash1:rgba(147,51,234,.26); --wash2:rgba(79,70,229,.2);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.45),0 18px 44px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;letter-spacing:-.011em;
+  transition:background .35s,color .35s;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:36px}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+::selection{background:var(--accent);color:#fff}
+.sheet,.big-card,.calc,.grave,.search,.chip,.gh,.star-btn,.theme-btn{transition:background .35s,color .35s,border-color .35s,box-shadow .35s,transform .2s}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:60;height:var(--topbar-h);
+  background:var(--bar);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:0 24px;height:100%;display:flex;align-items:center;gap:14px}
+.wordmark{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.wordmark span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.seg{margin:0 auto;display:flex;background:var(--seg);border-radius:999px;padding:3px;position:relative}
+.seg button{position:relative;z-index:1;padding:6px 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--seg-ink);transition:color .25s;min-height:32px;white-space:nowrap}
+.seg button.active{color:var(--tint-ink);font-weight:700}
+.seg-thumb{position:absolute;top:3px;bottom:3px;background:var(--thumb);border-radius:999px;box-shadow:0 1px 4px rgba(38,20,80,.18);transition:left .38s cubic-bezier(.65,0,.2,1.2),width .38s cubic-bezier(.65,0,.2,1.2)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative}
+.theme-btn{width:38px;height:38px;border-radius:50%;background:var(--chip);border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--chip-ink);flex:none}
+.theme-btn:hover{transform:translateY(-1px) rotate(12deg);box-shadow:var(--shadow)}
+.theme-btn svg{width:18px;height:18px}
+.theme-btn .sun{display:none}
+:root[data-theme="dark"] .theme-btn .sun{display:block}
+:root[data-theme="dark"] .theme-btn .moon{display:none}
+.star-btn{position:relative;display:inline-flex;align-items:center;gap:7px;background:var(--star-bg);
+  border:1px solid var(--star-line);color:var(--star-ink);font-size:14px;font-weight:700;
+  padding:7px 13px;border-radius:999px;min-height:38px;white-space:nowrap}
+.star-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(245,179,1,.35)}
+.star-btn .star-ic{width:17px;height:17px;fill:var(--star-fill);stroke:#c98f00;stroke-width:1.2;flex:none}
+.star-btn:hover .star-ic{animation:wiggle .55s ease-in-out}
+@keyframes wiggle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-16deg) scale(1.22)}55%{transform:rotate(13deg) scale(1.15)}80%{transform:rotate(-6deg) scale(1.05)}}
+.star-btn .spark{position:absolute;top:-7px;right:2px;font-size:13px;color:var(--star-fill);opacity:0;pointer-events:none}
+.star-btn:hover .spark{animation:sparkle .7s ease-out}
+@keyframes sparkle{0%{opacity:0;transform:translateY(4px) scale(.5) rotate(0)}40%{opacity:1}100%{opacity:0;transform:translateY(-7px) scale(1.25) rotate(70deg)}}
+.star-count{background:rgba(245,179,1,.22);border-radius:999px;padding:1px 8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.gh{font-size:14px;font-weight:650;color:var(--ink);background:var(--chip);border:1px solid var(--line);
+  padding:7px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;min-height:38px;white-space:nowrap}
+.gh svg{width:17px;height:17px;fill:currentColor;flex:none}
+.gh:hover{transform:translateY(-1px);box-shadow:var(--shadow);color:var(--tint-ink);border-color:var(--accent)}
+.star-note{position:absolute;top:calc(100% + 12px);right:0;display:flex;align-items:flex-start;gap:2px;
+  transform:rotate(3deg);pointer-events:none;z-index:55;transition:opacity .4s,transform .4s}
+.star-note span{font-family:"Caveat",cursive;font-size:21px;font-weight:700;color:var(--accent);white-space:nowrap;line-height:1;margin-top:14px}
+.star-note svg{width:46px;height:38px;flex:none;overflow:visible}
+.star-note path{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.star-note.gone{opacity:0;transform:rotate(3deg) translateY(-8px)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 8px;position:relative}
+.hero::before{content:"";position:absolute;inset:-30px calc(50% - 50vw) auto;height:460px;z-index:-1;pointer-events:none;
+  background:radial-gradient(620px 320px at 86% 0%,var(--wash1),transparent 62%),
+             radial-gradient(520px 280px at 6% 12%,var(--wash2),transparent 62%)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:var(--tint-ink);
+  background:var(--tint);padding:6px 13px;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);position:relative}
+.dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--green);opacity:.5;animation:ping 1.8s ease-out infinite}
+@keyframes ping{0%{transform:scale(.5);opacity:.7}80%,100%{transform:scale(1.25);opacity:0}}
+h1{margin:22px 0 0;font-size:clamp(46px,8.5vw,84px);line-height:1.01;letter-spacing:-.035em;font-weight:750}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:20px 0 0;font-size:clamp(17px,2.4vw,20px);line-height:1.45;color:var(--gray);max-width:620px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;font-size:16px;font-weight:650;min-height:48px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 22px rgba(109,40,217,.32)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(109,40,217,.42)}
+.btn-white{background:var(--sheet);color:var(--tint-ink);box-shadow:var(--shadow);border:1px solid var(--line)}
+.btn-white:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--accent)}
+.stats{display:flex;gap:0;flex-wrap:wrap;margin:44px 0 6px}
+.stat{padding-right:34px;margin-right:34px;border-right:1px solid var(--stat-line)}
+.stat:last-child{border:0}
+.stat b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:13.5px;color:var(--gray);font-weight:500}
+.marquee{margin:34px 0 4px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:14px;width:max-content;animation:scroll 46s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.mq{font-size:14px;font-weight:600;color:var(--mq);white-space:nowrap}
+.mq i{font-style:normal;color:var(--mq-dot);margin-left:14px}
+
+/* entrance */
+.rise{opacity:0;transform:translateY(22px);animation:rise .85s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.d1{animation-delay:.05s}.d2{animation-delay:.14s}.d3{animation-delay:.23s}.d4{animation-delay:.32s}.d5{animation-delay:.42s}.d6{animation-delay:.52s}
+
+/* ---------- sections ---------- */
+section{margin-top:56px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sec-head h2,.calc h2{margin:0;font-size:clamp(26px,4vw,34px);font-weight:750;letter-spacing:-.028em}
+.sec-head h2::before,.calc h2::before{content:"";display:inline-block;width:.4em;height:.4em;border-radius:3.5px;
+  background:var(--grad);transform:rotate(45deg);margin-right:.42em;vertical-align:.08em}
+.sec-head .count{font-size:14px;color:var(--tint-ink);background:var(--tint);font-weight:700;
+  padding:3px 11px;border-radius:999px;font-variant-numeric:tabular-nums}
+.sec-head .spacer{flex:1}
+.arrows{display:flex;gap:8px}
+.arrow{width:38px;height:38px;border-radius:50%;background:var(--sheet);color:var(--tint-ink);box-shadow:var(--shadow);font-size:17px;display:grid;place-items:center;transition:transform .2s,opacity .2s,background .35s}
+.arrow:hover{transform:scale(1.08)}
+.arrow:disabled{opacity:.35;cursor:default;transform:none}
+
+/* carousel */
+.carousel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 24px 18px;margin:0 -24px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.carousel::-webkit-scrollbar{display:none}
+.big-card{scroll-snap-align:start;flex:0 0 min(352px,84vw);background:var(--sheet);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:288px;cursor:pointer;
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,background .35s}
+.big-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tile{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;position:relative;overflow:hidden;
+  font-weight:800;font-size:21px;letter-spacing:-.02em;flex:none;color:var(--tc,#6d28d9);
+  background:color-mix(in srgb,var(--tc,#6d28d9) 11%,#ffffff);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc,#6d28d9) 20%,#ffffff)}
+.tile.dark-tile{background:#17141f;box-shadow:inset 0 0 0 1px #2a2438}
+.tile span{transition:opacity .2s}
+.tile.has-icon span{opacity:0}
+.tile img{position:absolute;inset:16%;width:68%;height:68%;object-fit:contain}
+.price{text-align:right;line-height:1.05}
+.price .was{display:block;color:var(--faint);text-decoration:line-through;font-size:16px;font-weight:550}
+.price .now{display:block;color:var(--green);font-size:29px;font-weight:800;letter-spacing:-.03em}
+.big-card h3{margin:18px 0 6px;font-size:21px;font-weight:700;letter-spacing:-.022em;line-height:1.2}
+.big-card p{margin:0;color:var(--gray);font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.big-card.open p{-webkit-line-clamp:unset}
+.card-foot{margin-top:auto;padding-top:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.meta{font-size:13.5px;color:var(--gray);line-height:1.45}
+.meta .free{color:var(--green);font-weight:600}
+.meta .ends{color:var(--red);font-weight:650}
+.meta .relay{color:var(--amber);font-weight:650}
+.get{display:inline-flex;align-items:center;justify-content:center;background:var(--tint);color:var(--tint-ink);
+  font-weight:700;font-size:15px;padding:8px 24px;border-radius:999px;min-height:38px;flex:none;
+  transition:background .25s,color .25s,transform .2s,box-shadow .25s}
+.get:hover{background:var(--grad);color:#fff;transform:scale(1.05);box-shadow:0 6px 16px rgba(109,40,217,.35)}
+.get:active{transform:scale(.96)}
+
+/* ---------- sticky search / filters ---------- */
+.filterbar{position:sticky;top:var(--topbar-h);z-index:50;margin-top:26px;
+  background:var(--bar);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  padding:12px 0 10px;transition:background .35s}
+.search{display:flex;align-items:center;gap:10px;background:var(--sheet);border-radius:999px;padding:0 8px 0 20px;
+  box-shadow:var(--shadow);transition:box-shadow .25s,background .35s}
+.search:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent),var(--shadow)}
+.search svg{flex:none;color:var(--faint)}
+.search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16.5px;padding:15px 0;background:none;color:var(--ink);min-height:50px}
+.search input::placeholder{color:var(--faint)}
+.kbd{font-size:12px;color:var(--faint);border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--kbd-bg);flex:none}
+.clear{width:36px;height:36px;border-radius:50%;background:var(--clear-bg);color:var(--tint-ink);font-size:15px;display:none;place-items:center;flex:none}
+.clear.show{display:grid}
+.chips{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:999px;background:var(--chip);color:var(--chip-ink);font-size:14.5px;font-weight:550;
+  box-shadow:0 1px 2px rgba(38,20,80,.06);border:1px solid transparent;
+  transition:background .28s,color .28s,transform .18s,border-color .28s;min-height:38px}
+.chip b{color:var(--faint);font-weight:600;margin-left:5px;font-variant-numeric:tabular-nums}
+.chip:hover{transform:translateY(-1px);border-color:var(--accent);color:var(--tint-ink)}
+.chip.active{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(109,40,217,.32)}
+.chip.active b{color:rgba(255,255,255,.75)}
+.chip:active{transform:scale(.96)}
+.sort{margin-left:auto;flex:none}
+.sort select{font:inherit;font-size:14.5px;font-weight:550;color:var(--chip-ink);background:var(--chip);border:0;border-radius:999px;
+  padding:8px 14px;min-height:38px;box-shadow:0 1px 2px rgba(38,20,80,.06);outline:0;cursor:pointer}
+
+/* ---------- catalog sheet ---------- */
+.sheet{background:var(--sheet);border-radius:28px;box-shadow:var(--shadow);padding:30px 30px 14px;margin-top:14px}
+.sheet .sec-head{margin-bottom:4px}
+.sheet section{margin-top:0}
+.sheet section+section{margin-top:40px}
+.rows{display:grid;grid-template-columns:1fr 1fr;column-gap:52px}
+.rows>*{min-width:0}
+.row-main h3,.row-main p,.big-card p{overflow-wrap:anywhere}
+.row{display:flex;gap:15px;padding:19px 6px;margin:0 -6px;border-bottom:1px solid var(--line);cursor:pointer;
+  border-radius:16px;transition:background .22s}
+.row:hover{background:var(--hover)}
+.row .tile{width:56px;height:56px;font-size:20px;border-radius:14px}
+.row-main{flex:1;min-width:0}
+.row-main h3{margin:2px 0 3px;font-size:16.5px;font-weight:650;letter-spacing:-.018em;line-height:1.25}
+.row-main p{margin:0;color:var(--gray);font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row.open .row-main p{-webkit-line-clamp:unset}
+.row-main .meta{margin-top:6px;font-size:13px}
+.row-side{flex:none;width:96px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.row-side .was{color:var(--faint);text-decoration:line-through;font-size:13.5px;font-weight:550;text-align:right;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-side .was.plain{text-decoration:none;color:var(--gray)}
+.row-side .now{color:var(--green);font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.row-side .get{padding:6px 20px;font-size:14px;min-height:34px}
+.showmore{display:block;width:100%;text-align:center;padding:17px;font-size:15.5px;font-weight:650;color:var(--accent);border-radius:14px;transition:background .2s}
+.showmore:hover{background:var(--tint)}
+.empty{text-align:center;padding:56px 20px;color:var(--gray)}
+.empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px;letter-spacing:-.02em}
+.result-note{font-size:14.5px;color:var(--gray);margin:2px 0 8px}
+.result-note b{color:var(--ink)}
+
+/* reveal on scroll / filter */
+.reveal{animation:rise .65s cubic-bezier(.2,.7,.2,1) both}
+
+/* ---------- calculator ---------- */
+.calc{background:var(--sheet);border-radius:28px;box-shadow:var(--shadow);padding:34px 30px;position:relative;overflow:hidden}
+.calc::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--grad)}
+.calc .lede{color:var(--gray);font-size:16px;margin:10px 0 0;line-height:1.5;max-width:560px}
+.plans{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.plan{padding:10px 17px;border-radius:999px;background:var(--bg);font-size:15px;font-weight:600;color:var(--chip-ink);
+  border:1px solid var(--line);transition:background .28s,color .28s,transform .18s,border-color .28s,box-shadow .28s;min-height:42px}
+.plan span{color:var(--faint);font-weight:550;margin-left:5px}
+.plan:hover{transform:translateY(-1px);border-color:var(--accent)}
+.plan.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(109,40,217,.32)}
+.plan.on span{color:rgba(255,255,255,.78)}
+.plan:active{transform:scale(.96)}
+.total{margin-top:30px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.total .amount{font-size:clamp(48px,9vw,76px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.total .per{font-size:18px;color:var(--gray);font-weight:550;line-height:1.35}
+.total .per b{color:var(--ink)}
+
+/* ---------- graveyard ---------- */
+.grave{background:var(--sheet);border-radius:28px;box-shadow:var(--shadow);padding:30px}
+.grave .row{cursor:default;opacity:.55}
+.grave .row:hover{background:none}
+.grave .tile{filter:grayscale(1)}
+.ended{flex:none;align-self:center;font-size:13px;font-weight:700;color:var(--gray);background:var(--bg);border:1px solid var(--line);padding:6px 14px;border-radius:999px}
+.grave-note{color:var(--gray);font-size:15px;margin:-6px 0 10px;line-height:1.5}
+
+/* ---------- footer ---------- */
+footer{margin:64px 0 34px;color:var(--gray);font-size:14.5px;line-height:1.65}
+footer .foot-card{background:var(--foot);border:1px solid var(--line);border-radius:22px;padding:24px 26px;transition:background .35s}
+footer b{color:var(--ink)}
+footer a{font-weight:650}
+
+@media (max-width:860px){
+  .rows{grid-template-columns:1fr}
+  .seg{display:none}
+  .sheet,.grave,.calc{padding:24px 20px 10px}
+  .calc{padding-bottom:28px}
+  .grave{padding-bottom:16px}
+}
+@media (max-width:640px){
+  .wordmark span{display:none}
+  .gh .gh-label{display:none}
+  .gh{padding:7px 10px}
+  .star-note{right:-4px}
+  .star-note span{font-size:18px}
+  .star-note svg{width:36px;height:30px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  .topbar-in{padding:0 18px;gap:9px}
+  .hero{padding-top:42px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{padding-right:10px;margin-right:0}
+  .stat b{font-size:25px}
+  .stat span{font-size:12px}
+  .carousel{margin:0 -18px;padding-left:18px;padding-right:18px}
+  .chip{padding:7px 12px;font-size:13.5px;min-height:36px}
+  .sort select{font-size:13.5px;padding:7px 10px;min-height:36px;max-width:124px}
+  .search input{padding:11px 0;min-height:44px}
+  .filterbar{padding:9px 0 8px}
+  .row-side{width:82px}
+  .row .tile{width:50px;height:50px;font-size:18px}
+  .kbd{display:none}
+  .arrows{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+  .rise,.reveal{opacity:1;transform:none}
+  .marquee-track{animation:none}
+}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top" aria-label="Free Model Aggregator home">
-        <span class="brand-icon" aria-hidden="true">F</span>
-        <strong>FMA</strong><span class="brand-sub">Free Model Aggregator</span>
-      </a>
-      <nav class="topnav" aria-label="Sections">
-        <a href="#catalog">Catalog</a>
-        <a href="#calculator">Savings</a>
-        <a href="#workbench">Workbench</a>
-      </nav>
-      <div class="top-actions">
-        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
-        <a class="btn btn-ghost gh-btn" href="https://github.com/AryanPatelx/free-model-aggregator" target="_blank" rel="noopener noreferrer"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="gh-label">GitHub</span></a>
-        <a class="btn btn-star" id="star-btn" href="https://github.com/AryanPatelx/free-model-aggregator" target="_blank" rel="noopener noreferrer" aria-label="Star Free Model Aggregator on GitHub"><span aria-hidden="true">★</span> Star <span class="star-count" id="star-count">33</span></a>
-      </div>
-      <div class="star-note" id="star-note" aria-hidden="true">
-        <svg class="star-arrow" width="38" height="34" viewBox="0 0 38 34" fill="none" aria-hidden="true"><path d="M34 32 C 22 30, 10 22, 7 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M2.5 12 L7 4.5 L12.5 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-        <span class="star-note-text">star if you love it</span>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="wordmark">Free Model <span>Aggregator</span></div>
+    <nav class="seg" id="seg" aria-label="Catalog">
+      <div class="seg-thumb" id="segThumb"></div>
+      <button data-seg="all" class="active">All offers</button>
+      <button data-seg="api">Free APIs</button>
+      <button data-seg="trials">Trials &amp; credits</button>
+    </nav>
+    <div class="top-actions">
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="star-btn" href="https://github.com/AryanPatelx/free-model-aggregator" target="_blank" rel="noopener" aria-label="Star Free Model Aggregator on GitHub"><svg class="star-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.87 6.48.94-4.69 4.57 1.11 6.45L12 17.38l-5.8 3.05 1.11-6.45L2.62 9.41l6.48-.94z"/></svg>Star<span class="star-count">33</span><span class="spark" aria-hidden="true">✦</span></a>
+      <a class="gh" href="https://github.com/AryanPatelx/free-model-aggregator" target="_blank" rel="noopener" aria-label="Free Model Aggregator on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="gh-label">GitHub&nbsp;↗</span></a>
+      <div class="star-note" id="starNote" aria-hidden="true"><svg viewBox="0 0 46 38" aria-hidden="true"><path d="M43 34 C 40 16, 26 4, 8 5"/><path d="M16 1.5 L7.5 5 L13 12"/></svg><span>star if you love it</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <span class="eyebrow rise d1"><span class="dot"></span><span id="eyebrowCount">115 free offers live right now</span></span>
+    <h1 class="rise d2">Never pay<br><span class="grad">for AI APIs.</span></h1>
+    <p class="sub rise d3">Every free API key, credit and trial worth claiming - verified, in one simple feed. Pick one and tap Get.</p>
+    <div class="ctas rise d4">
+      <button class="btn btn-primary" id="browseBtn">Browse 115 offers ↓</button>
+      <button class="btn btn-white" id="noCardBtn">No card needed · 87</button>
+    </div>
+    <div class="stats rise d5" id="stats">
+      <div class="stat"><b data-count="115" id="statOffers">0</b><span>free offers</span></div>
+      <div class="stat"><b data-count="79" id="statProviders">0</b><span>providers</span></div>
+      <div class="stat"><b data-count="49" id="statApis">0</b><span>free APIs</span></div>
+      <div class="stat"><b data-count="40" id="statNoCard">0</b><span>no-card trials</span></div>
+    </div>
+    <div class="marquee rise d6" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+  </div>
+
+  <section aria-label="The big ones">
+    <div class="sec-head">
+      <h2>The big ones</h2><span class="count" id="bigCount"></span>
+      <span class="spacer"></span>
+      <div class="arrows">
+        <button class="arrow" id="prevBtn" aria-label="Scroll back">←</button>
+        <button class="arrow" id="nextBtn" aria-label="Scroll forward">→</button>
       </div>
     </div>
-  </header>
+    <div class="carousel" id="carousel"></div>
+  </section>
 
-  <main class="shell" id="top">
-    <section class="hero" aria-label="Overview">
-      <a class="hero-eyebrow" href="https://www.npmjs.com/package/free-model-aggregator" target="_blank" rel="noopener noreferrer"><span class="live-dot" aria-hidden="true"></span><span id="hero-live">115 verified offers · updated daily · MIT</span></a>
-      <h1 class="hero-title">Never pay<br><span class="grad">for AI APIs.</span></h1>
-      <p class="hero-sub">Every working free LLM endpoint, daily token quota, cloud credit and OSS grant in one place. Checked daily, dead tiers removed, relays honestly labeled.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#catalog">Browse free offers</a>
-        <a class="btn btn-ghost" href="https://github.com/AryanPatelx/free-model-aggregator" target="_blank" rel="noopener noreferrer"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>Star on GitHub</span></a>
+  <div class="filterbar" id="filterbar">
+    <label class="search">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="search" type="search" placeholder="Search providers, models, credits…" autocomplete="off" aria-label="Search offers">
+      <span class="kbd">/</span>
+      <button class="clear" id="clearBtn" aria-label="Clear search">✕</button>
+    </label>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="sheet" id="catalog"></div>
+
+  <section aria-label="Savings calculator">
+    <div class="calc">
+      <h2>What you don't have to spend</h2>
+      <p class="lede">Tap the paid plans you'd otherwise buy. The free offers above cover the same ground for $0.</p>
+      <div class="plans" id="plans"></div>
+      <div class="total">
+        <span class="amount" id="totalAmount">$0</span>
+        <span class="per"><b>a year</b> you don't<br>have to spend</span>
       </div>
-      <div class="hero-cmd">
-        <span><code>$</code> npx free-model-aggregator serve</span>
-        <button type="button" id="hero-copy-cmd" class="hero-copy">Copy</button>
-      </div>
-      <div class="stats-strip" id="stats-strip" aria-label="Catalog summary">
-        <div class="stat-item"><strong id="stat-offers">115</strong><span>Free offers</span></div>
-        <div class="stat-item"><strong id="stat-providers">79</strong><span>Providers</span></div>
-        <div class="stat-item"><strong id="stat-models">49</strong><span>Free APIs</span></div>
-        <div class="stat-item"><strong id="stat-nocard">40</strong><span>No-card trials</span></div>
-      </div>
-      <p id="fm-meta" class="fm-meta"></p>
-    </section>
+    </div>
+  </section>
 
-    <section class="bigones" aria-label="The big ones">
-      <div class="section-head"><h2>The big ones</h2><span class="section-note">Biggest credits, all $0 to claim</span></div>
-      <div class="carousel" id="big-ones" tabindex="0" aria-label="Biggest free offers, scroll sideways"></div>
-    </section>
+  <section aria-label="These are gone">
+    <div class="sec-head"><h2>These are gone</h2><span class="count">2</span></div>
+    <div class="grave">
+      <p class="grave-note">Dead free tiers we removed from the catalog, so you don't waste a signup on them.</p>
+      <div id="graveyard"></div>
+    </div>
+  </section>
 
-    <section class="sheet" id="catalog" aria-label="Free offers catalog">
-      <div class="section-head sheet-head"><h2>Free offers <span class="head-count" id="catalog-count"></span></h2><a class="suggest-link" href="https://github.com/AryanPatelx/free-model-aggregator/issues/new?title=Suggest+free+provider+or+offer" target="_blank" rel="noopener noreferrer">+ Suggest a deal ↗</a></div>
-      <section class="fresh-strip" id="fresh-strip" aria-label="New and expiring soon" hidden></section>
-      <div class="catalog-tools">
-        <input id="offer-search" type="search" class="search" placeholder="Search providers, credits, models (try Groq, Modal, GLM)…" autocomplete="off" aria-label="Search free offers">
-        <label class="sort-label" for="deal-sort">Sort
-          <select id="deal-sort" class="sort-select" aria-label="Sort offers">
-            <option value="value">Best value</option>
-            <option value="expiring">Expiring soon</option>
-            <option value="verified">Recently verified</option>
-            <option value="nocard">No card first</option>
-            <option value="name">Name</option>
-          </select>
-        </label>
-        <span class="frame-count" id="offer-result-count"></span>
-      </div>
-      <div class="chip-row" role="group" aria-label="Filter offers">
-        <button type="button" class="chip" data-offer-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="chip" data-offer-filter="api" aria-pressed="false">Free APIs</button>
-        <button type="button" class="chip" data-offer-filter="trials" aria-pressed="false">Trials &amp; credits</button>
-        <button type="button" class="chip" data-offer-filter="nocard" aria-pressed="false">No card</button>
-        <button type="button" class="chip" data-offer-filter="relay" aria-pressed="false">Relays</button>
-        <button type="button" class="chip" data-offer-filter="expiring" aria-pressed="false">Expiring soon</button>
-      </div>
-      <div class="catalog-list" id="offers-grid"></div>
-      <button type="button" class="show-more" id="show-more" hidden>Show more</button>
-      <p class="relay-note" id="relay-count-note"></p>
-    </section>
+  <footer>
+    <div class="foot-card">
+      <b>Free Model Aggregator.</b> Every free API key, credit and trial worth claiming,
+      verified daily, dead tiers removed. Data: all <span id="footCount">115</span> offers from the catalog, updated <span id="footUpdated">Dec 28, 2026</span>.
+      Relay offers are marked in amber: don't send sensitive code through them. Love it? <a href="https://github.com/AryanPatelx/free-model-aggregator" target="_blank" rel="noopener">Star it on GitHub ★</a>
+    </div>
+  </footer>
 
-    <section class="calculator" id="calculator" aria-label="Savings calculator">
-      <div class="section-head"><h2>What you could claim</h2><span class="section-note">Tap offers, watch the face value stack up</span></div>
-      <div class="calc-chips" id="calc-chips"></div>
-      <div class="calc-total"><span>Face value of selected credits</span><strong id="calc-amount">$0</strong><span class="calc-you">you pay <b>$0</b></span></div>
-    </section>
+</main>
 
-    <section class="workbench" id="workbench" aria-label="Developer workbench">
-      <div class="section-head"><h2>Developer workbench</h2><span class="section-note">Compare models, build config, convert requests</span></div>
-      <div class="tablist" role="tablist" aria-label="Workbench sections">
-        <button type="button" class="tab" role="tab" id="tab-models" aria-selected="true" aria-controls="panel-models" tabindex="0">Compare &amp; Directory</button>
-        <button type="button" class="tab" role="tab" id="tab-config" aria-selected="false" aria-controls="panel-config" tabindex="-1">Config Builder</button>
-        <button type="button" class="tab" role="tab" id="tab-quickstart" aria-selected="false" aria-controls="panel-quickstart" tabindex="-1">Local Proxy Quickstart</button>
-        <button type="button" class="tab" role="tab" id="tab-converter" aria-selected="false" aria-controls="panel-converter" tabindex="-1">Request Converter</button>
-        <button type="button" class="tab" role="tab" id="tab-sse" aria-selected="false" aria-controls="panel-sse" tabindex="-1">SSE Stream Simulator</button>
-      </div>
+<script>
+var OFFERS = [{"p":"FreePi","c":"endpoint","b":"Free Endpoint","cr":"Free tier","d":"Ongoing","card":false,"s":"DeepSeek V4.1 Flash (live-verified via /v1/models) and GLM 5.3 (user-reported unlimited). Anthropic-compatible for Claude Code.","u":"https://freepi.ai/","v":"2026-12-25"},{"p":"Google Gemini API / AI Studio","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"dynamic per project/model in AI Studio; published examples include Gemini Decision 2 at 200 RPM, 50,000 TPM, 10,000 RPD and Transcribe 1 at 30 RPM, 100,000 TPM, 300 RPD. Models: Gemini 4 Hydrogen, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 2.5 Flash-Lite. Free-tier content may be used to improve Google products and flagship Carbon/Neon models are excluded.","u":"https://aistudio.google.com/apikey","v":"2026-12-26"},{"p":"OpenRouter","c":"endpoint","b":"50 REQ / DAY (FOREVER)","cr":"50–1K req/day","d":"Resets daily","card":false,"s":"Free forever on :free models: 20 RPM and 50 requests/day with no card. Buying $10 in lifetime credits once permanently bumps free models to 1,000 requests/day (and :free calls stay $0). Failed attempts count.","u":"https://openrouter.ai/settings/keys","v":"2026-12-26"},{"p":"NVIDIA NIM (build.nvidia.com)","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"Free prototyping on all catalog models; up to 40 RPM for most models; no per-token billing; personal limit shown in dashboard. Models: deepseek-ai/deepseek-v4-pro, moonshotai/kimi-k2.6, minimaxai/minimax-m2.7, openai/gpt-oss-120b. Account creation/verification required; free tier is for prototyping and rate-limited, production means partner endpoints or self-hosted NIM.","u":"https://build.nvidia.com","v":"2026-12-26"},{"p":"Cloudflare Workers AI","c":"endpoint","b":"10K NEURONS","cr":"10K Neurons/day","d":"Ongoing","card":false,"s":"10,000 Neurons/day across models (resets 00:00 UTC; text gen generally 300 RPM). Models: Qwen 3.8 27B, Gemma 4 26B, Llama 3.3 70B, GLM-4.7-Flash.","u":"https://dash.cloudflare.com","v":"2026-12-26"},{"p":"Groq","c":"endpoint","b":"100 RPD","cr":"100 req/d · 200K tok/d","d":"Ongoing","card":false,"s":"Chat models: 100 req/day · 200,000 tokens/day · 10 RPM · 8,000 TPM per model (org-level). Models: Qwen 3.8 27B, gpt-oss-120b, gpt-oss-20b. Limits sharply reduced Dec 2026.","u":"https://console.groq.com/keys","v":"2026-12-26"},{"p":"Z.AI (Zhipu GLM)","c":"endpoint","b":"FREE","cr":"Free Flash + Promos","d":"Ongoing","card":false,"s":"Permanent $0 API Flash models (GLM-4.7-Flash, GLM-4.6V-Flash, GLM-4.5-Flash). Also runs limited weekend ZCode app giveaways (100M–500M tokens on GLM-5.3 / GLM-5.3-Flash, in-app only).","u":"https://docs.z.ai/guides/overview/quick-start","v":"2026-12-26"},{"p":"Kilo Code Gateway","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"Models: kilo-auto/free, z-ai/glm-5:free, minimax/minimax-m2.1:free, google/gemma-4-26b-a4b-it:free. Free models share undisclosed allowance per account/IP, rotate; Auto Free may route to providers that log prompts.","u":"https://app.kilo.ai/profile","v":"2026-12-26"},{"p":"io.net Intelligence","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"Standard $0/mo plan: free light daily access/credits refreshing daily (exact token allowance dynamic), 100 images or 3 videos/day. Models: deepseek-ai/DeepSeek-V4-Pro, zai-org/GLM-5.3, deepseek-ai/DeepSeek-R1-0528. Free daily allowance is unpublished/dynamic and pauses until refresh unless IO Credits are bought.","u":"https://io.net/intelligence","v":"2026-12-26"},{"p":"Requesty","c":"endpoint","b":"200 RPD","cr":"200 req/day","d":"Ongoing","card":false,"s":"200 req/day · 20 RPM across free models (new orgs; 60 RPM / 1,000 req/day for paying orgs). OpenAI + Anthropic compatible. Models: Nemotron 3 Ultra 550B, Gemma 4 31B, Nemotron 3.5 Lightning.","u":"https://app.requesty.ai/sign-up","v":"2026-12-26"},{"p":"SambaNova Cloud","c":"endpoint","b":"20/DAY","cr":"20/DAY","d":"Ongoing","card":false,"s":"20 RPM, 20 RPD, 200,000 TPD per free model. Models: gpt-oss-120b, gemma-4-31B-it. All models are Preview/evaluation-only and may be removed at short notice; linking payment moves account to paid Developer tier.","u":"https://cloud.sambanova.ai/apis","v":"2026-12-26"},{"p":"ModelScope API-Inference","c":"endpoint","b":"2K/DAY","cr":"2K/DAY","d":"Ongoing","card":false,"s":"2,000 calls/day total, max 200/day per model, dynamic concurrency; Magicube-metered (~0.5-2/call). Models: ZhipuAI/GLM-5.2, deepseek-ai/DeepSeek-V4-Pro, deepseek-ai/DeepSeek-V4.1-Flash, Qwen/Qwen3.5-397B-A17B. Requires binding a real-name-verified Alibaba Cloud (China) account; non-commercial, no SLA.","u":"https://modelscope.cn/my/myaccesstoken","v":"2026-12-26"},{"p":"Voyage AI","c":"endpoint","b":"200M TOK","cr":"200M TOK","d":"Ongoing","card":false,"s":"First 200M tokens free per current model per account (50M finance/law); Tier 1 2000 RPM, 2M-16M TPM requires payment method. Models: voyage-4-large, voyage-context-4, voyage-multimodal-3.5, rerank-3. Embeddings/rerankers only, no chat LLM; free tokens exclude Batch API.","u":"https://dashboard.voyageai.com","v":"2026-12-26"},{"p":"Kiro (AWS IDE - Pro Trial)","c":"trial","b":"1 MO","cr":"$20/mo free 1st mo","d":"1 month + 500 bonus cr","card":true,"s":"AWS spec-driven agentic IDE. First upgrade from Free to Pro ($20/mo, 1,000 credits) is free for the rest of the calendar month plus 500 bonus trial credits valid 12 months.","u":"https://kiro.dev/pricing/","v":"2026-12-26"},{"p":"AWS Quick (Plus Trial)","c":"trial","b":"1 Month Trial","cr":"1 month","d":"1 month","card":false,"s":"Full 1-month Plus trial giving ~10x higher usage and storage limits across chat, research, flows, and desktop files (includes 10 agent hours).","u":"https://aws.amazon.com/quick/","v":"2026-12-25"},{"p":"Modal","c":"cloud-credit","b":"$30 / MONTH (LIFETIME)","cr":"$30/month forever","d":"Every month for life","card":true,"s":"$30 per month for lifetime (Starter plan - resets every month automatically, does not roll over). Covers serverless GPUs billed per second: T4 (~$0.54/hr), L4 (~$0.74/hr), A10G (~$0.99/hr), A100 (~$2.19/hr), H100 (~$4.29/hr), B200. Card required to unlock GPUs; per-token Model APIs excluded.","u":"https://modal.com/pricing","v":"2026-12-26"},{"p":"Google Colab (Free T4 + AI Pro GPUs)","c":"trial","b":"FREE GPU (FOREVER)","cr":"Free T4 / 100 CU Pro","d":"Ongoing (free T4)","card":false,"s":"Free T4 GPU notebooks forever with no credit card. Google Colab Pro ($9.99/mo) & Google AI Pro bundles include 100 Compute Units/month for faster T4 (~1–1.6 CU/hr), L4 (~3–5 CU/hr), and A100 (~10.5–15 CU/hr) GPUs.","u":"https://colab.research.google.com/signup","v":"2026-12-26"},{"p":"Nebius Token Factory","c":"cloud-credit","b":"$25","cr":"$25","d":"Ongoing","card":false,"s":"Models: Kimi-K3.1-Pro, GLM-5.4, Kimi-K3, GLM-5.3. $25 credit via free Builder Program registration, expires 90 days, no production/commercial use of programme credits.","u":"https://dev.nebius.com/builders","v":"2026-12-26"},{"p":"Crusoe Cloud (Intelligence Foundry)","c":"trial","b":"$5","cr":"$5","d":"Ongoing","card":false,"s":"$5 complimentary credits for Serverless Inference and Serverless Fine-Tuning, no payment method needed for intro credits. Models: zai-org/GLM-5.4, deepseek-ai/DeepSeek-V4.1-Flash, zai-org/GLM-5.3-Flash. Only $5; provisioning GPU infrastructure requires a valid non-prepaid credit card.","u":"https://docs.crusoe.ai/create-an-account/","v":"2026-12-26"},{"p":"Cohere","c":"trial","b":"1K/MO","cr":"1K/MO","d":"Ongoing","card":false,"s":"1,000 API calls/month; Chat 20 RPM per model; Rerank 10 RPM; Embed 2,000 inputs/min. Models: Command A+, Command A Reasoning, Command A, Command R+. Trial keys are for evaluation/prototyping only, not production or commercial use.","u":"https://dashboard.cohere.com/api-keys","v":"2026-12-26"},{"p":"Baidu Qianfan","c":"trial","b":"17M TOK","cr":"17M TOK","d":"Ongoing","card":false,"s":"1M free tokens on each of 17 preset models, valid 3 months, online inference only (not batch). Models: Qwen3-Coder-480B-A35B-Instruct, Qwen3-235B-A22B-Instruct-2507, DeepSeek-V3.1-250821, Kimi-K2-Instruct. Chinese console/docs and real-name verification; free models are older presets, not ERNIE 5.x flagships.","u":"https://console.bce.baidu.com/qianfan/","v":"2026-12-26"},{"p":"Fireworks AI","c":"trial","b":"$1","cr":"$1","d":"Ongoing","card":false,"s":"$1 starter credit; 10 RPM with no payment method/credits, adaptive per-model TPM. Models: accounts/fireworks/models/glm-5p3, accounts/fireworks/models/kimi-k3, accounts/fireworks/models/deepseek-v4p1-flash, accounts/fireworks/models/glm-5p3-flash. Account is suspended once the $1 credit is depleted until a payment method is added.","u":"https://app.fireworks.ai/settings/users/api-keys","v":"2026-12-26"},{"p":"Baseten Model APIs","c":"trial","b":"VARIES","cr":"Unpublished","d":"One-time starter","card":false,"s":"New workspaces receive starting credits (amount not published); per-model request/token rate limits; no perpetual free tier. Models: GLM 5.3, Kimi K3, DeepSeek (Model APIs catalog). Credit amount is undisclosed and one-time; when credits run out with no payment method, models are deactivated.","u":"https://docs.baseten.co/organization/billing","v":"2026-12-26"},{"p":"SiliconFlow","c":"trial","b":"$1","cr":"$1","d":"Ongoing","card":false,"s":"L0 tier: 1,000 RPM, 40,000 TPM; free-model limits fixed but unpublished. Models: deepseek-ai/DeepSeek-V4-Pro, zai-org/GLM-5.1, moonshotai/Kimi-K2.6, deepseek-ai/DeepSeek-V4-Flash. International site gives only $1 starter credit; the $0 small models are on the China site and need real-name verification.","u":"https://cloud.siliconflow.com","v":"2026-12-26"},{"p":"Alibaba Cloud Model Studio (DashScope/Qwen)","c":"trial","b":"1M TOK","cr":"1M TOK","d":"Ongoing","card":true,"s":"1M free tokens per eligible model, Singapore region only, valid 90 days from activation. Models: qwen4-max, qwen3.8-max, deepseek-v4-pro-0813, qwen3.8-2.4t-a95b. Free quota is Singapore-region only and expires in 90 days; Alibaba Cloud account/payment setup required.","u":"https://modelstudio.console.alibabacloud.com","v":"2026-12-26"},{"p":"Cerebras Inference","c":"trial","b":"$5","cr":"$5","d":"Ongoing","card":true,"s":"$5 credit for 30 days; gpt-oss-120b 5 RPM, 30K uncached TPM, 90K total TPM, 1M TPD; qwen-3.8-27b 300 RPM, 150K uncached TPM, 750K total TPM, no daily cap. Models: gpt-oss-120b, qwen-3.8-27b, inkling-2-small. No permanent free tier; verified payment method required and credit expires after 30 days.","u":"https://cloud.cerebras.ai","v":"2026-12-26"},{"p":"Scaleway Generative APIs","c":"trial","b":"1M TOK","cr":"1M TOK","d":"Ongoing","card":true,"s":"1,000,000 free tokens + 60 min audio transcription one-time; hosted Paris. Models: glm-5.3, qwen3.5-397b-a17b, mistral-medium-3.5-128b, deepseek-v4.1-flash-1214. Valid credit card required (EUR1 authorization, no virtual/prepaid); free tier does not renew.","u":"https://www.scaleway.com/en/generative-apis-signup/","v":"2026-12-26"},{"p":"OVHcloud AI Endpoints","c":"trial","b":"$200","cr":"$200","d":"Ongoing","card":true,"s":"Public Cloud free trial: US$200 free credit, valid one month, usable on AI Endpoints; per-model RPM limits for anonymous vs authenticated users. Models: Qwen3.5-397B-A17B, DeepSeek-V4.1-Flash-1017, gpt-oss-120b, Qwen3.8-27B. Free models in catalog are small (Olala/Qwen3Guard); strong models are pay-per-token against the trial credit, and anonymous playground use is IP rate-limited.","u":"https://www.ovhcloud.com/en/public-cloud/free-ai-api/","v":"2026-12-26"},{"p":"Snowflake Cortex AI","c":"trial","b":"$400/30D","cr":"$400/30D","d":"Ongoing","card":true,"s":"$400 free credits for 30 days; Cortex RPM/TPM dynamic. Models: claude-sonnet-4-5, mistral-large2, llama3.3-70b, openai-gpt-5-mini. Cortex disabled on self-service trials until credit card added; overage bills to card.","u":"https://signup.snowflake.com","v":"2026-12-26"},{"p":"Google Cloud","c":"cloud-credit","b":"$300","cr":"$300","d":"Ongoing","card":true,"s":"$300 Welcome credit over 90 days; new users only. Models: Gemini models via Vertex AI/Gemini platform (credit restrictions apply), Gemma (self-hosted), Llama (Model Garden, self-hosted). Card required for identity verification, and trial credit cannot pay Gemini API in AI Studio or (for signups on/after 2026-11-16) Gemini platform services.","u":"https://cloud.google.com/free","v":"2026-12-26"},{"p":"Microsoft Azure","c":"cloud-credit","b":"$200","cr":"$200","d":"Ongoing","card":true,"s":"$200 credit within 30 days; free monthly amounts of popular services for 12 months; 65+ always-free services. Models: GPT models via Azure OpenAI, Claude models via Azure AI Foundry, Llama / Mistral via Azure AI Foundry. New customers only, one free account per customer; phone + non-prepaid card required; credit excludes Marketplace offers.","u":"https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account","v":"2026-12-26"},{"p":"Amazon Web Services","c":"cloud-credit","b":"$200","cr":"$200","d":"Ongoing","card":true,"s":"$100 at signup + up to $100 more for exploring services; Free plan up to 6 months. Models: Claude models via Amazon Bedrock, Amazon Nova via Bedrock, Llama via Bedrock. New customers only; $1 card verification hold; Free plan account closes after 6 months or when credits run out.","u":"https://aws.amazon.com/free/","v":"2026-12-26"},{"p":"Oracle Cloud (OCI)","c":"cloud-credit","b":"$300","cr":"$300","d":"Ongoing","card":true,"s":"US$300 credit for 30 days plus Always Free services (incl. Arm/AMD VMs, 200GB block storage). Models: Cohere Command via OCI Generative AI, Meta Llama via OCI Generative AI, xAI Grok via OCI Generative AI. Most users need mobile phone + credit card to create the account; one Free Tier account per person; paid trial resources reclaimed after 30 days unless upgraded.","u":"https://www.oracle.com/in/cloud/free/","v":"2026-12-26"},{"p":"Claude for Open Source (Anthropic)","c":"oss-grant","b":"6 MO","cr":"6 MO","d":"Ongoing","card":false,"s":"6 months complimentary Claude Ultra; capped at 10,000 approved recipients. Models: Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.1. OSS maintainers/contributors only (e.g. 500+ dependent repos, 100+ dependent packages, 200k+ monthly downloads, or 100+ merged PRs in 12 months); application and approval required.","u":"https://claude.com/contact-sales/claude-for-oss","v":"2026-12-26"},{"p":"Codex for Open Source (OpenAI)","c":"oss-grant","b":"6 MO","cr":"6 MO","d":"Ongoing","card":false,"s":"6 months ChatGPT Pro with Codex for selected maintainers; Codex Open Source Fund grants up to $25,000 in API credits per project ($1M initiative). Models: GPT-5.6 (Codex), GPT-5.3-Codex. Selected OSS maintainers only, rolling review with no guaranteed decision; API credits are grant-based, not automatic.","u":"https://openai.com/form/codex-open-source-fund/","v":"2026-12-26"},{"p":"Akash Network Console","c":"trial","b":"$1","cr":"$1","d":"Ongoing","card":false,"s":"$1 free trial credits on signup, no card; trial deployments auto-close after 24 hours, high-end GPUs excluded. Models: Self-hosted open models on rented GPUs (paid after trial). Trial is CPU/small-GPU only in practice; real GPU deployments need paid credits.","u":"https://akash.network/docs/developers/deployment/akash-console/getting-started/","v":"2026-12-26"},{"p":"AWS Activate","c":"cloud-credit","b":"$1K–$200K","cr":"$1K–$200K","d":"1–2 years","card":true,"s":"Founders (self-funded) start $1,000, select up to $5,000; Portfolio up to $200,000 with Activate Provider Org ID; credits expire 1-2 years. Models: Claude models via Amazon Bedrock, Amazon Nova via Bedrock, Llama via Bedrock. Pre-Series B, founded within 10 years, paid-tier AWS account required; big tier needs VC/accelerator Org ID.","u":"https://aws.amazon.com/startups/credits/","v":"2026-12-26"},{"p":"Baichuan Open Platform","c":"cloud-credit","b":"CNY 80 (~$11)","cr":"CNY 80 (~$11)","d":"3 months","card":false,"s":"CNY 80 gift credit for new registrations, valid 3 months. Models: Baichuan4-Turbo, Baichuan4-Air, Baichuan-M3-Plus. CNY prepaid platform; most models 32k context; search billed separately.","u":"https://platform.baichuan-ai.com/prices","v":"2026-12-26"},{"p":"Cloudflare for Startups","c":"cloud-credit","b":"$250K","cr":"$250K","d":"Ongoing","card":true,"s":"Tiers $5,000 bootstrapped / $25,000 / $100,000 seed / $250,000 tier-1; valid 1 year; Workers AI capped at $50,000 of credits. Models: @cf/openai/gpt-oss-120b, @cf/qwen/qwen3.8-27b, @cf/zai-org/glm-4.7-flash. Valid credit card required; higher tiers need funding and approved VC/accelerator affiliation.","u":"https://www.cloudflare.com/startups/","v":"2026-12-26"},{"p":"CometAPI","c":"trial","b":"$0.10","cr":"$0.10","d":"Ongoing","card":false,"s":"Models: GPT 6.3 Astra, Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium. Signup credit only $0.10, then prepaid pay-as-you-go reseller gateway.","u":"https://www.cometapi.com/quickstart/","v":"2026-12-26"},{"p":"Databricks Free Edition","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"Models: databricks-gpt-oss-120b, databricks-meta-llama-3-3-70b-instruct, databricks-gemma-3-12b. Non-commercial only, unpublished daily quota can shut compute down, Databricks may train on your data.","u":"https://www.databricks.com/learn/free-edition","v":"2026-12-26"},{"p":"DeepInfra DeepStart","c":"cloud-credit","b":"50B TOK","cr":"50B TOK","d":"Ongoing","card":false,"s":"Models: anthropic/claude-fable-5, anthropic/claude-opus-5-5, moonshotai/Kimi-K3.1-Pro, deepseek-ai/DeepSeek-V4.1-Flash-1214. No general free tier; ~50B tokens (~$1,000, 1 year) require approval for eligible early-stage startup.","u":"https://deepinfra.com/deepstart","v":"2026-12-26"},{"p":"Exoscale On-Demand Inference","c":"cloud-credit","b":"EUR20","cr":"EUR20","d":"Ongoing","card":true,"s":"20 EUR/CHF one-time trial credit; Public Preview Vienna; chat 60 RPM / 1,000,000 TPM per org per model. Models: Qwen4-35B-A3B, Qwen3.8-27B, Qwen3-Embedding-8B. Card in post-paid mode required (EUR20 pre-auth, overage charged); preview, no SLA.","u":"https://portal.exoscale.com/register/","v":"2026-12-26"},{"p":"Gitee AI (MoArk)","c":"endpoint","b":"100/DAY","cr":"100/DAY","d":"Ongoing","card":false,"s":"100 free model calls/day/account on free trial access token; then paid resource pack required. Models: DeepSeek-R1, DeepSeek, Qwen. Gitee account login required.","u":"https://moark.ai/docs/getting-started","v":"2026-12-26"},{"p":"Google for Startups Cloud Program","c":"cloud-credit","b":"$350K","cr":"$350K","d":"Ongoing","card":true,"s":"Start tier up to $2,000/1 year; Scale tier up to $200,000 over 2 years, up to $350,000 for AI-first startups. Models: Gemini models via Vertex AI, Gemma via Vertex AI. Scale tier requires VC funding; credits cover Google first-party services only, not third-party models.","u":"https://cloud.google.com/startup/benefits","v":"2026-12-26"},{"p":"IBM watsonx.ai","c":"trial","b":"300K/MO","cr":"300K/MO","d":"Ongoing","card":false,"s":"Free Toolbox: up to 300,000 foundation-model tokens/month, 20 Compute Usage Hours/month. Models: mistral-large-2512, llama-4-maverick-17b-128e-instruct-fp8, gpt-oss-120b, llama-3-3-70b-instruct. Native watsonx API/project setup, not drop-in OpenAI-compatible.","u":"https://dataplatform.cloud.ibm.com/registration/stepone?context=wx","v":"2026-12-26"},{"p":"Infomaniak AI Services","c":"trial","b":"1M CR","cr":"1M CR","d":"Ongoing","card":true,"s":"1,000,000 free credits for 1 month; 1 credit per LLM token; one product per Organization. Models: Qwen/Qwen3.5-397B-A17B-FP8, moonshotai/Kimi-K2.6, zai-org/GLM-5.3-Flash. Credit card required to start API; one-month trial then billed monthly.","u":"https://www.infomaniak.com/fr/hebergement/ai-tools","v":"2026-12-26"},{"p":"JetBrains AI Free","c":"endpoint","b":"$3/MO","cr":"$3/MO","d":"Ongoing","card":false,"s":"3 AI credits per 30 days (1 credit = $1 of model usage), unlimited AI code completion; 30-day AI Pro trial on first activation. Models: Claude models via JetBrains AI, GPT models via JetBrains AI, Gemini models via JetBrains AI. Only in commercial JetBrains IDEs; IDE only, no API key.","u":"https://www.jetbrains.com/store/ai/","v":"2026-12-26"},{"p":"Microsoft for Startups","c":"cloud-credit","b":"$150K","cr":"$150K","d":"Ongoing","card":true,"s":"Up to $150,000 Azure credits unlocked in milestones; starts up to $1,000, more with business verification and sustained Azure usage. Models: GPT models via Azure OpenAI, Claude models via Microsoft Foundry, Llama / Mistral via Foundry. Startup application and business verification required for higher tiers; credits unlock gradually, not upfront.","u":"https://www.microsoft.com/en/startups/apply","v":"2026-12-26"},{"p":"Muse Free","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"2,000 code completions/month and 50 chat requests/month (incl. Copilot Edits); limited AI-credit allowance for chat/agent use. Models: Auto model selection only on Free (GitHub chooses the model). IDE/GitHub app only, no general API key; not eligible if you already have a Copilot Business/Enterprise seat; interactions may be used for training unless opted out.","u":"https://github.com/features/copilot/plans","v":"2026-12-26"},{"p":"NanoGPT","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"Pay-as-you-go $0/month with one free model on website/app; API use billed from balance (top-up from $0.10 crypto / $1 card). Models: One free model (website/app only, model not named on pricing page), DeepSeek V4.1 Flash (paid), GLM 5.3 Flash (paid). The free model is web/app only - API access requires a funded balance, so this is not a free API key.","u":"https://nano-gpt.com/pricing","v":"2026-12-26"},{"p":"Novita AI","c":"trial","b":"$1","cr":"$1","d":"Ongoing","card":true,"s":"$1 new-user model API voucher; RPM varies by verification level/account status (dynamic). Models: zai-org/glm-5.4, deepseek/deepseek-v4.1-flash-1214, stepfun/step-5, qwen/qwen4-35b-a3b. Only a $1 voucher (card verification reported); manual top-ups must exceed $10 after that.","u":"https://novita.ai/models/model-detail/zai-org-glm-5.4","v":"2026-12-26"},{"p":"NVIDIA Inception","c":"cloud-credit","b":"PARTNER","cr":"Partner-dependent","d":"Startup program","card":false,"s":"Free program; free cloud credits from NVIDIA and partners (amount dynamic/partner-dependent), preferred pricing, free DLI courses. Models: DeepSeek / Kimi / MiniMax via NVIDIA NIM APIs, NVIDIA Nemotron models. Must be officially incorporated with at least one developer and a working website; credit amounts are not published.","u":"https://www.nvidia.com/en-us/startups","v":"2026-12-26"},{"p":"OpenCode Zen (OpenCode Console)","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"Models: DeepSeek V4.1 Flash 1214 Free, Big Pickle, Muse Ember 1.1 Free, MiMo-V2.6-Flash Free. Free models require OpenCode client, generally limited-time, several may collect data to improve model.","u":"https://opencode.ai/console/models","v":"2026-12-26"},{"p":"Pollinations","c":"endpoint","b":"100/DAY","cr":"100/DAY","d":"Ongoing","card":false,"s":"100 RPD; 1 concurrent text request, at least 45 seconds between requests per IP; ~4,000-token prompt / 1,500-token reply limits. Models: Nemotron 3.5 Lightning. Anonymous Classic API is best-effort, IP-limited, currently one text model.","u":"https://enter.pollinations.ai","v":"2026-12-26"},{"p":"Puter.js AI","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"Models: anthropic/claude-opus-5-5, openai/gpt-5.5, x-ai/grok-4.7, google/gemini-3.8-flash. Free to developer under user-pays model; each end user consumes own monthly allowance; OpenAI/Anthropic-compatible endpoints require paid Puter plan.","u":"https://developer.puter.com/tutorials/free-unlimited-ai-api/","v":"2026-12-26"},{"p":"Sourcegraph Cody Free","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"$0, 1 user; reasonable-use autocomplete, 200 chat messages/prompts per month. Models: Claude Sonnet (chat), Gemini Flash, Mixtral. IDE/web app only, no API key; hobbyist/light usage positioning.","u":"https://sourcegraph.com/pricing","v":"2026-12-26"},{"p":"Vast.ai Startup Program","c":"cloud-credit","b":"$2.5K","cr":"$2.5K","d":"Ongoing","card":true,"s":"Dollar-for-dollar credit match on verified compute spend, up to $2,500. Models: Self-hosted open models on marketplace GPUs (A100/H200 etc.). Not free upfront: you must spend first, application reviewed, no free trial.","u":"https://vast.ai/startup","v":"2026-12-26"},{"p":"Vercel AI Gateway","c":"endpoint","b":"$5/MO","cr":"$5/MO","d":"Ongoing","card":true,"s":"$5 free credit every 30 days for a limited set of models, with rate limits; stops after first payment. Models: nvidia/nemotron-3.5-lightning-free, reflection/beam-contributor (free), google/gemini-3.8-flash (free-credit eligible set varies). Card verification required (not charged); premium models like Claude Opus are excluded from free credit and need purchased credit.","u":"https://vercel.com/ai-gateway","v":"2026-12-26"},{"p":"Volcengine Ark (Doubao)","c":"trial","b":"500K/MODEL","cr":"500K/MODEL","d":"Ongoing","card":false,"s":"500,000 free tokens per model; per-model RPM/TPM shown in console (dynamic). Models: doubao-seed-2.1-pro, doubao-seed-evolving, doubao-seed-2.1-turbo, doubao-seed-2.0-lite. Real-name verification and per-model activation required; Beijing-region endpoint only.","u":"https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey","v":"2026-12-26"},{"p":"WaveSpeedAI","c":"trial","b":"$1","cr":"$1","d":"Ongoing","card":false,"s":"5 RPM per model (Bronze/new accounts); 2 concurrent tasks. Models: GPT-6 Astra, Claude Fable 5.2, Claude Opus 5.5, Gemini 4 Carbon. Only eligible new accounts get $1 trial credit; some premium models may not be available on trial credit.","u":"https://wavespeed.ai/accesskey","v":"2026-12-26"},{"p":"Devin Free","c":"endpoint","b":"FREE","cr":"FREE","d":"Ongoing","card":false,"s":"$0: light agent quota (dynamic), limited model availability, unlimited inline edits and Tab completions. Models: Free SWE model (slow on Free), Frontier models (limited quota). IDE only, no API key; free agent quota is small and unpublished. Formerly Windsurf.","u":"https://devin.ai/pricing","v":"2026-12-26"},{"p":"Zed AI (Free + Pro Trial)","c":"trial","b":"$5","cr":"$5","d":"Ongoing","card":false,"s":"14-day Pro trial with $5 GPT-6 Luna usage and unlimited edit predictions, no card; Free plan: 2,000 accepted edit predictions, BYOK. Models: GPT-6 Luna (trial), BYOK Claude/GPT/Gemini on Free. Trial hosted model is GPT-6 Luna only; after trial, hosted AI is paid (BYOK still free).","u":"https://zed.dev/pricing","v":"2026-12-26"},{"p":"BlockRun","c":"endpoint","b":"FREE (NO KEY)","cr":"Dynamic","d":"Ongoing","card":false,"s":"No key or signup required for 9 free OSS models (nvidia/nemotron-3-ultra-550b, nemotron-3.5-lightning, step-5-preview, minimax-m3.1-flash). 128KB request cap; free hosts may use prompts to improve service.","u":"https://blockrun.ai/free","v":"2026-12-26"},{"p":"Vaaya","c":"endpoint","b":"200K TOKENS / DAY","cr":"200K tokens/day","d":"Resets midnight IST","card":false,"s":"200,000 tokens/day across 4 free models (deepseek-v4.1-flash:free, gemma-4-26b-a4b-it:free, gpt-oss-120b:free) at 30 RPM + 1M embedding tokens/day. Requires GitHub account 90+ days old.","u":"https://vaaya.ai/free-llm-api","v":"2026-12-26"},{"p":"AMD Radeon Cloud Token Factory","c":"endpoint","b":"FREE / DAY","cr":"Daily points","d":"Resets 00:00 Beijing","card":false,"s":"Free shared models (~20 RPM): DeepSeek-V4.1-Flash, GLM-5.3-Flash, Qwen3.8-27B, Qwen4-35B-A3B. China site only; daily points cap is dynamic.","u":"https://developer.amd.com.cn/radeon/tokenfactory","v":"2026-12-26"},{"p":"FreeInference (Harvard SEAS)","c":"endpoint","b":"FREE / DAY","cr":"Dynamic","d":"Resets 00:00 UTC","card":false,"s":"Harvard SEAS research endpoint with glm-5.3-flash, deepseek-v4-flash, qwen3.6-35b, minimax-m3. Email signup; experimental, prompts may be logged for research.","u":"https://freeinference.org","v":"2026-12-26"},{"p":"TokenRouter (PaleBlueDot)","c":"endpoint","b":"FREE","cr":"Dynamic","d":"Ongoing","card":false,"s":"2 zero-priced models: deepseek/deepseek-v4.1-flash-1214-free and nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free. Roster rotates; region restrictions apply.","u":"https://www.tokenrouter.com/console/token","v":"2026-12-26"},{"p":"AI Horde","c":"endpoint","b":"FREE","cr":"Queue-based","d":"Ongoing","card":false,"s":"Open volunteer GPU cluster (~2 RPS / 90 RPM per address) serving open models via OpenAI-compatible API. Anonymous key gets lowest queue priority.","u":"https://aihorde.net/register","v":"2026-12-26"},{"p":"Braintrust","c":"endpoint","b":"$10 / MONTH","cr":"$10 / month","d":"Monthly","card":false,"s":"Starter $0 plan includes 10 credits/month for built-in playground models (1GB data, 14-day retention). Eval platform only - not a general frontier API key.","u":"https://www.braintrust.dev/pricing","v":"2026-12-26"},{"p":"CCode Free","c":"endpoint","b":"$5 / MONTH","cr":"$5 / month","d":"Monthly","card":false,"s":"$5/month credits ($2/5h, $5/week windows, 4 concurrent) for GLM 5.4, Kimi K3.1 Pro, Qwen 4 Max, DeepSeek V4.1 Flash. Terminal coding agent only - no raw API key.","u":"https://ccode.si","v":"2026-12-26"},{"p":"ZenMux","c":"endpoint","b":"FREE (CHAT ONLY)","cr":"5 flows / 5h","d":"Ongoing","card":false,"s":"Free Builder Plan: 5 Flows per 5 hours in Studio Chat only with rotating basic models. No API access on the free plan.","u":"https://zenmux.ai","v":"2026-12-26"},{"p":"Aion Labs","c":"endpoint","b":"20K TOKENS / DAY","cr":"20K tokens/day","d":"Daily","card":true,"s":"15 RPM, 20K TPM, 20K tokens/day free tier for Aion 3.5 / 3.5 Mini / 3.0 roleplay & story models. Stripe card verification required (no charge).","u":"https://www.aionlabs.ai/app/api-keys/","v":"2026-12-26"},{"p":"Telnyx Pretrial","c":"trial","b":"$25","cr":"$25","d":"One-time","card":false,"s":"$25 one-time AI credits with no card required covering Kimi K3, GLM-5.3, and DeepSeek V4.1 Flash. Upgrading replaces $25 AI credit with $5 general credit.","u":"https://telnyx.com/sign-up","v":"2026-12-26"},{"p":"Dahl Inference","c":"trial","b":"100M TOKENS","cr":"100M tokens","d":"One-time (7d idle expiry)","card":false,"s":"100M token signup gift for DeepSeek-V4-Flash, MiniMax-M2.7, GLM-5.3-Flash. Decentralized network; burns after 7 days without a request.","u":"https://inference.dahl.global/account","v":"2026-12-26"},{"p":"Sakana AI (Fugu Max v2)","c":"trial","b":"$10","cr":"$10","d":"Until 2027-01-31","card":false,"s":"$10 free credits for Fugu Max v2 while supplies last (expires ~1 month). Invite/business platform; unavailable in EU/EEA/UK/Switzerland.","u":"https://sakana.ai/api-platform/","v":"2026-12-26"},{"p":"Agnes AI","c":"trial","b":"FREE TRIAL","cr":"$0 trial price","d":"Limited time","card":false,"s":"Limited-time $0 Angel User Trial price (~20 RPM) for agnes-3.0-flash, agnes-image-2.5-flash, and agnes-video-2.5-flash. Agent Plan excluded.","u":"https://agnes-ai.com","v":"2026-12-26"},{"p":"Wafer for Startups","c":"cloud-credit","b":"$1K–$10K","cr":"$1,000–$10,000","d":"Startup grant","card":false,"s":"$1,000–$10,000 credits for open-model evals (GLM 5.4, DeepSeek-V4.1-Flash, Kimi K3) with zero data retention. Prioritizes venture-backed AI-core startups.","u":"https://www.wafer.ai/startups","v":"2026-12-26"},{"p":"Router by Ramp","c":"cloud-credit","b":"$500","cr":"$500","d":"Routing free thru Dec 31","card":false,"s":"$500 model credits per company (Claude Opus 5.5, GPT 6.1 Sol, Gemini 4 Argon, Grok 4.7). Business email/domain only, US-focused.","u":"https://router.com","v":"2026-12-26","e":"2026-12-31"},{"p":"OpenHands x micro1","c":"cloud-credit","b":"$100","cr":"$100","d":"Approval-based","card":false,"s":"$100 credits for OpenHands coding agents after approval. Interaction data is shared with micro1 for training - public repos only.","u":"https://openhands.dev/freetokens","v":"2026-12-26"},{"p":"AgentRouter","c":"endpoint","b":"$25 / DAY","cr":"$25/day check-in","d":"Daily check-in","card":false,"s":"⚠ ⚠ Community reseller relay (avoid sensitive code). $25 daily check-in credit, $50 invite credit, dynamic welcome credit ($25–$200 reported). Lists gpt-6.2-sol, gemini-4-carbon, claude-opus-5. GitHub >1yr or LinuxDO required.","u":"https://agentrouter.org/register","v":"2026-12-26"},{"p":"AIHubMix","c":"endpoint","b":"1M TOKENS / DAY","cr":"1M tokens/day/model","d":"Daily","card":false,"s":"⚠ ⚠ Reseller aggregator (upstream may log/train). 43 free model IDs; coding routes 5 RPM, 100–500 RPD, 1M tokens/day/model (coding-glm-5.4-free, xiaomi-mimo-v2.6-pro-free, minimax-m3-free).","u":"https://console.aihubmix.com/workspaces/default/keys","v":"2026-12-26"},{"p":"AnyRouter (anyrouter.top)","c":"endpoint","b":"$50+ CREDIT","cr":"~$50–75 + $25/day","d":"Dynamic","card":false,"s":"⚠ ⚠ Community reseller relay (avoid sensitive code; ban/outage history). ~$50–75 signup + $50 referral + $25/day check-in for Claude/GPT models. Requires LinuxDO lvl-2 or 5yr GitHub.","u":"https://anyrouter.top","v":"2026-12-26"},{"p":"FreeModel","c":"endpoint","b":"1M TOKENS / MONTH","cr":"1M tokens/30d","d":"Every 30 days","card":false,"s":"⚠ ⚠ Indian reseller gateway (avoid sensitive data). 1M free tokens every 30 days, 30 RPM, 6 free models (GPT-6.2 Astra, Grok 4.7, Claude Haiku 5.5, GLM-5.3 Flash, DeepSeek V4.1 Flash). Telegram verification.","u":"https://freemodel.in/register","v":"2026-12-26"},{"p":"cheapllm.shop","c":"endpoint","b":"FREE (QWEN4)","cr":"No hourly cap","d":"Ongoing","card":false,"s":"⚠ ⚠ Tiny new reseller service, no SLA. qwen4-35b-a3b free (4 concurrent, 1M context). DeepSeek is prepaid only.","u":"https://cheapllm.shop/login","v":"2026-12-26"},{"p":"A6API","c":"trial","b":"10M TOKENS / DAY","cr":"10M tokens/day promo","d":"Daily check-in","card":false,"s":"⚠ ⚠ Seller-funded reseller promo, granted manually in batches. 10M free tokens/day (100 req/day free model: GPT-6.2 Sol, Claude, Gemini 4). Non-refundable crypto/Alipay top-ups.","u":"https://a6api.co/register","v":"2026-12-26"},{"p":"apmix.ai","c":"trial","b":"5M TOKENS","cr":"5M tokens","d":"One-time · No expiry","card":false,"s":"⚠ ⚠ Subscription reseller. 5M free tokens on free-tier model(s) (tencent/hy4.1-flash-free), no daily limit or expiry, one per person.","u":"https://apmix.ai","v":"2026-12-26"},{"p":"Boundless API","c":"trial","b":"$5","cr":"$5 (~100–200 req)","d":"One-time","card":false,"s":"⚠ ⚠ Third-party reseller; authenticity/privacy unverified. $5 signup credit for Claude/GPT/Gemini models, no card.","u":"https://www.boundlessapi.com","v":"2026-12-26"},{"p":"MixRoute","c":"trial","b":"$5","cr":"$5 (never expires)","d":"One-time","card":false,"s":"⚠ ⚠ Reseller gateway. $5 trial credit (never expires, 50 RPM) for GPT 6 Sol, Gemini 2.5 Flash, DeepSeek. Claude/Grok/Gemini 4 require top-up.","u":"https://console.mixroute.ai/register","v":"2026-12-26"},{"p":"SoleAPI","c":"trial","b":"$1–$5","cr":"$1 OAuth / $5 LinuxDO","d":"One-time","card":false,"s":"⚠ ⚠ Third-party gateway; quality varies. $1 Google/GitHub OAuth, $5 LinuxDO, +$5 comment+QQ CDK (1 credit = CNY 1).","u":"https://soleapi.com","v":"2026-12-26"},{"p":"91Token","c":"trial","b":"CNY 10 (~$1.40)","cr":"CNY 10","d":"Manual 24h grant","card":false,"s":"⚠ ⚠ Manual forum/QQ grant (not automatic). Register+comment UID CNY 5, QQ group CNY 5. Lists Claude CCMAX, GPT-6.3 Astra, deepseek-v4.1-flash-1214.","u":"https://91token.com","v":"2026-12-26"},{"p":"CodeRouter","c":"trial","b":"$1 (7 DAYS)","cr":"$1 no card / $5 card","d":"7 days","card":false,"s":"⚠ ⚠ Paid router after trial ($20+ min top-up). $1/7 days no card or $5 with card for GPT-6.2 Sol, Claude Sonnet 5.5, Qwen4-Max (excludes Opus).","u":"https://www.coderouter.io/login","v":"2026-12-26"},{"p":"RelayRouter","c":"trial","b":"$0.50","cr":"$0.50 trial + $2/wk","d":"Support approval","card":false,"s":"⚠ ⚠ Reseller relay; trial requires support approval. $0.50 trial, $2 weekly vouchers, $5 student credit monthly restock.","u":"https://relayrouter.net/offers","v":"2026-12-26"},{"p":"AnyRouter (anyrouter.dev)","c":"trial","b":"40 REQUESTS","cr":"40 lifetime req","d":"Gated ($2 balance)","card":false,"s":"⚠ ⚠ Reseller relay. 40 lifetime free requests; API-key use requires $2 balance ($5 top-up unlocks 500 free req/day).","u":"https://anyrouter.dev","v":"2026-12-26"},{"p":"GrexLabs","c":"endpoint","b":"100 REQUESTS / DAY","cr":"Keyless free + $5 signup","d":"Resets daily","card":false,"s":"⚠ Relay: keyless :free and auto:free models, no card or key. Docs cap 100 requests/day per IP and 60/min despite unlimited claim. Base URL https://www.grexlabs.in/api/v1. Do not send sensitive code through this relay.","u":"https://www.grexlabs.in/unlimited-free-api","v":"2026-12-27"},{"p":"OrcaRouter","c":"endpoint","b":"50 REQUESTS / DAY","cr":"2 free models","d":"Resets daily 00:00 UTC","card":false,"s":"Gateway with 2 free models (DeepSeek V4.1 Flash 1214, GLM 5.3 Flash), 10 RPM and 50 requests/day. Established GitHub account required, no card.","u":"https://api.orcarouter.ai/pricing","v":"2026-12-27"},{"p":"Hanzo AI","c":"endpoint","b":"50 REQUESTS / DAY + $5","cr":"50/day + $5 trial","d":"Daily + 30-day trial","card":false,"s":"50 requests/day on enso-auto Free plus $5 trial credit expiring in 30 days. No card required.","u":"https://docs.hanzo.ai/docs/agents","v":"2026-12-27"},{"p":"Plugsky","c":"endpoint","b":"50K TOKENS / DAY","cr":"100 req/day","d":"Resets daily","card":false,"s":"New accounts: 100 requests/day, 50,000 tokens/day, 30 RPM on micro/lite models only. No card required.","u":"https://plugsky.com/pricing","v":"2026-12-27"},{"p":"Articul8 Bivia","c":"endpoint","b":"1B TOKENS FREE","cr":"1B tokens early access","d":"First 10,000 adopters","card":false,"s":"1 billion free tokens for first 10,000 early adopters, no card or subscription. Decision model only, no expiry stated.","u":"https://www.articul8.ai/bivia","v":"2026-12-27"},{"p":"Qoder Developer Pass Ultra","c":"oss-grant","b":"1 MONTH ULTRA","cr":"20,000 credits ($200)","d":"1 month","card":false,"s":"Open source grant: 1 month Ultra with 20,000 credits. Requires GitHub 2+ years, activity in last 90 days and one contribution criterion. Review 5-7 business days.","u":"https://qoder.com/open-source-activity","v":"2026-12-27"},{"p":"DigitalOcean","c":"cloud-credit","b":"$200 / 60 DAYS","cr":"$200 + $50 GPU","d":"Claim by Dec 31, 2026","card":true,"s":"$200 credit for 60 days plus $50 GPU-only credit. Claim window ends Dec 31, 2026. Card required.","u":"https://try.digitalocean.com/heroku-migration/","v":"2026-12-27","e":"2026-12-31"},{"p":"Malibu","c":"endpoint","b":"1M TOKENS / DAY","cr":"1M tokens/day","d":"Resets daily (UTC)","card":false,"s":"⚠ Relay warning: community Apple Silicon Mac pool processes prompts in host memory, not a hardware TEE. Do not send sensitive code. 1M free tokens/day on eligible models for Google/GitHub sign-in, no card. Brand-new empty wallets may start at 0 until funded or active.","u":"https://malibu.tech/docs/getting-started/api-key","v":"2026-12-28"},{"p":"Kado","c":"endpoint","b":"2M TOKENS / DAY","cr":"2M tokens/user/day","d":"Resets daily (UTC)","card":false,"s":"⚠ Relay warning: ad-funded gateway, replies can include a clearly labeled deal. Do not send sensitive code. Per end user 1,000 requests or 2M effective tokens/day, 60/min, no card, email verification. Model: DeepSeek-V4.1-Flash-1017 (128K).","u":"https://kado.so/free-llm-api","v":"2026-12-28"},{"p":"KRAFTON Raon","c":"endpoint","b":"FREE (LIMITED TIME)","cr":"Free API","d":"Limited time, no end date published","card":false,"s":"First-party raon-1-mini API free for a limited time, 262K context, Korean/English. No card step stated in official docs. Warning: free-use inputs/outputs may be pseudonymized and used for training, opt out in account settings.","u":"https://raon.krafton.ai/en/docs/usage","v":"2026-12-28"},{"p":"Sybil","c":"endpoint","b":"FREE UNTIL JAN 1","cr":"Free preview","d":"Free until Jan 1, 2027 9:00 AM PT","card":false,"s":"All open models free in chat and OpenAI-compatible API during preview. No free plan after Jan 1, 2027 9:00 AM Pacific. Card requirement not stated on pricing page.","u":"https://sybil.com/pricing","v":"2026-12-28","e":"2027-01-01"},{"p":"Munito AI","c":"endpoint","b":"1M-4M TOKENS / DAY","cr":"1M-4M tokens/day/model","d":"Resets daily (UTC)","card":false,"s":"Free tier daily tokens per organization per model: 1M/day on DeepSeek V4.1 Flash and GLM-5.3-Flash, 4M/day on other chat models, 256K max per request, spare-capacity priority. Card requirement not stated in docs.","u":"https://docs.munito.ai/rate-limits","v":"2026-12-28"},{"p":"Liquid AI","c":"trial","b":"$2 TRIAL CREDIT","cr":"$2","d":"364 days","card":false,"s":"One-time $2 trial credit for personal workspace, usable 364 days, no card while it lasts. Requests pause when credit runs out until a card is added. First-party LFM models.","u":"https://docs.liquid.ai/api/guides/billing","v":"2026-12-28"},{"p":"AI21 Studio","c":"trial","b":"$10 TRIAL CREDIT","cr":"$10","d":"3 months per docs","card":false,"s":"$10 credit for new accounts, no credit card required for the trial. Official docs say good for three months; signup may show a shorter window, check at claim. Jamba Mini and Jamba Large APIs.","u":"https://www.ai21.com/pricing","v":"2026-12-28"},{"p":"Infercom","c":"trial","b":"EUR 5 CREDIT","cr":"EUR 5 (approx $5.80)","d":"30 days","card":true,"s":"EUR 5 complimentary credit for new accounts, expires 30 days after account creation per official terms. EU-hosted gpt-oss-120b, Gemma 4 31B, Whisper Large v3. No training on inputs/outputs. Card requirement for trial not confirmed; pay-as-you-go needs a card.","u":"https://infercom.ai/pricing/","v":"2026-12-28"},{"p":"Exa for Open Source","c":"oss-grant","b":"UP TO $10K / MONTH","cr":"Up to $10,000/month","d":"Monthly reset","card":true,"s":"Open source grant: up to $10,000 Exa search API credits per project per month, select projects up to $1,000/month cash. Public GitHub repo with OSI-approved license, forks and archived repos excluded. Card requirement not stated on official page.","u":"https://exa.ai/oss","v":"2026-12-28"},{"p":"Sarvam AI Startup Program","c":"cloud-credit","b":"6-12 MONTHS CREDITS","cr":"Credits sized to use case","d":"Program term, see summary","card":true,"s":"India startup program: 6-12 months of API credits sized to use case, stage and scale; FAQ also says credits valid for a 3-6 month program term with no rollover, so confirm term at approval. Must display Powered by Sarvam. Card requirement not stated.","u":"https://web.sarvam.dev/startup-program","v":"2026-12-28"},{"p":"Kiro for Startups","c":"cloud-credit","b":"1 YEAR PRO+ CREDITS","cr":"Up to 30 users Pro+","d":"Credits expire 1 year after issue","card":true,"s":"Up to 1 year of Kiro Pro+ credits: Starter up to 2 users, Growth up to 10, Scale up to 30. Early stage to Series A, business-domain email and matching AWS account required; active AWS Activate participants are not eligible. Auto-bills at standard Pro+ rates after credits. Limited time, no deadline date on official page.","u":"https://kiro.dev/startups/","v":"2026-12-28"},{"p":"Keenable for Startups","c":"cloud-credit","b":"$5,000 CREDITS","cr":"$5,000","d":"6 months","card":true,"s":"$5,000 Keenable search API credits, about 1.25M requests, valid 6 months with continuous daily spend. For AI teams under $50M funding and backed or partner startups. Separate free tier is 100K requests/month with no card. Startup card requirement not stated.","u":"https://keenable.ai/startups","v":"2026-12-28"},{"p":"Sail for Startups","c":"cloud-credit","b":"UP TO $10,000 CREDITS","cr":"Up to $10,000","d":"See official page","card":true,"s":"Up to $10,000 free credits in one balance for Sail inference and Sailboxes. Duration, card and detailed eligibility are not stated in the official page text, confirm during application.","u":"https://www.sailresearch.com/startups","v":"2026-12-28"},{"p":"You.com Startup Grant","c":"cloud-credit","b":"UP TO $1,000 + $100","cr":"Up to $1,000 + $100 signup","d":"Grant credits expire in 6 months","card":false,"s":"Up to $1,000 You.com search and research API credits plus $100 free credits on signup, no credit card required. Under 25 employees, pre-seed to Series A, corporate email required, rolling review.","u":"https://you.com/startup-grant","v":"2026-12-28"}];
 
-      <section class="tabpanel" role="tabpanel" id="panel-models" aria-labelledby="tab-models">
-<h2 class="section-heading" id="models-section">Compare Free Models (Strongest First)</h2>
-          <p class="muted compare-note" id="compare-note"></p>
-      <div class="bar">
-        <label class="field" for="fm-search">Search models
-          <input id="fm-search" type="text" placeholder="e.g. glm, deepseek, llama, gemini, qwen…" autocomplete="off">
-        </label>
-        <label class="field" for="fm-provider">Provider
-          <select id="fm-provider">
-            <option value="all">All providers (9)</option>
-            <option value="openrouter">OpenRouter (:free)</option>
-            <option value="freepi">FreePi (free endpoint)</option>
-            <option value="nvidia">NVIDIA NIM (free credits)</option>
-            <option value="cloudflare-workers-ai">Cloudflare Workers AI</option>
-            <option value="ollama">Ollama (local)</option>
-            <option value="lmstudio">LM Studio (local)</option>
-            <option value="groq">Groq (100 req/day)</option>
-            <option value="cerebras">Cerebras ($5 trial · card)</option>
-            <option value="gemini">Gemini (free tier)</option>
-          </select>
-        </label>
-        <div class="filter-chips" role="group" aria-label="Capability filters">
-          <button type="button" class="chip-btn" id="fm-tools" aria-pressed="false">Tools</button>
-          <button type="button" class="chip-btn" id="fm-vision" aria-pressed="false">Vision</button>
-          <button type="button" class="chip-btn" id="fm-view-table" aria-pressed="true">Table</button>
-          <button type="button" class="chip-btn" id="fm-view-cards" aria-pressed="false">Cards</button>
-        </div>
-      </div>
+var BIG = ["Router by Ramp","Snowflake Cortex AI","Google Cloud","Oracle Cloud (OCI)",
+  "DigitalOcean","Microsoft Azure","Amazon Web Services","OVHcloud AI Endpoints",
+  "Claude for Open Source (Anthropic)","Codex for Open Source (OpenAI)","Modal",
+  "Qoder Developer Pass Ultra"];
+var GONE = [
+  ["Mistral AI","The free API tier was discontinued. Paid plans only now."],
+  ["GitHub Models","Free inference tier shut down."]
+];
+var PLANS = [["ChatGPT Plus",20],["Claude Pro",20],["Gemini Advanced",20],["Grok",30],["Cursor Pro",20]];
+var COLORS = ["#111114","#0b5fff","#7c3aed","#0e8a45","#e8590c","#d6336c","#0b7285","#364fc7","#862e9c","#a61e4d","#1971c2","#2b8a3e"];
+var FILTERS = [
+  ["all","All"],["api","Free APIs"],["trials","Trials & credits"],
+  ["nocard","No card"],["relays","Relays"],["expiring","Expiring soon"]
+];
 
-      <p id="fm-status" class="status" role="status"></p>
-      <div class="card diff-panel" id="fm-table-wrap">
-        <div class="table-wrap scroll-x" tabindex="0" aria-label="Compare table, scroll horizontally for actions">
-          <table class="diff-table model-compare-table">
-            <thead>
-              <tr>
-                <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-compare-sort="provider">Provider</button></th>
-                <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-compare-sort="model">Model</button></th>
-                <th scope="col">Free Type</th>
-                <th scope="col" aria-sort="none"><button type="button" class="th-sort" data-compare-sort="context">Context</button></th>
-                <th scope="col">Capabilities</th>
-                <th scope="col">Wire</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="fm-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="model-grid" id="fm-grid" aria-live="polite" hidden></div>
+var state = {filter:"all", query:"", sort:"featured", expanded:{api:false,trials:false}};
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      <div class="card diff-panel">
-        <div class="card-head">
-          <div>
-            <h2>Verified Free AI Provider Directory</h2>
-            <p class="muted">Verified free API endpoints, trial credits, and local runtimes - dead tiers (Mistral free, GitHub Models) excluded.</p>
-          </div>
-        </div>
-        <div class="table-wrap scroll-x" tabindex="0" aria-label="Provider directory table, scroll horizontally">
-          <table class="diff-table directory-table">
-            <thead>
-              <tr>
-                <th scope="col">Provider</th>
-                <th scope="col">Type</th>
-                <th scope="col">Wire</th>
-                <th scope="col">Env Var</th>
-                <th scope="col">Notes &amp; Signup</th>
-              </tr>
-            </thead>
-            <tbody id="providers-body"></tbody>
-          </table>
-        </div>
-      </div>
-        </div>
-      </div>
-      </section>
-<!-- Tab: Interactive fma.json Config Builder -->
-    <section class="tabpanel" role="tabpanel" id="panel-config" aria-labelledby="tab-config" hidden>
-      <div class="privacy-banner card">
-        <strong>Zero-secret config.</strong>
-        <span><code>fma.json</code> never stores API keys - set provider keys in your shell environment (<code>GROQ_API_KEY</code>, <code>GEMINI_API_KEY</code>, etc.).</span>
-      </div>
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function isRelay(o){return o.s.indexOf("⚠")===0 || o.p==="GrexLabs"}
+function cleanSummary(o){return o.s.replace(/^⚠\s*/,"")}
+function isApi(o){return o.c==="endpoint"}
+function daysLeft(o){
+  if(!o.e) return null;
+  var end = new Date(o.e+"T12:00:00"), now = new Date();
+  now.setHours(12,0,0,0);
+  return Math.max(0, Math.round((end-now)/86400000));
+}
+function moneyValue(o){
+  var m = (o.cr+" "+o.b).match(/\$\s?([\d][\d,.]*)\s?([KkMm])?/);
+  if(!m) return 0;
+  var v = parseFloat(m[1].replace(/,/g,""));
+  if(m[2] && (m[2]==="K"||m[2]==="k")) v*=1000;
+  if(m[2] && (m[2]==="M"||m[2]==="m")) v*=1000000;
+  return v;
+}
+function wasLabel(o){
+  var m = o.cr.match(/^\$[\d][\d,.]*\s?[KkMm]?(\s?\/\s?(month|mo|day))?/);
+  if(m) return {text:m[0].replace(/\s+/g,""), strike:true};
+  var b = o.b.match(/^\$[\d][\d,.]*\s?[KkMm]?/);
+  if(b) return {text:b[0], strike:true};
+  if(/^(FREE|Free)/i.test(o.cr)) return null;
+  return {text:(o.cr.length>16 && o.b.length<o.cr.length)?o.b:o.cr, strike:false};
+}
+function initials(name){
+  var words = name.replace(/\(.*?\)/g,"").trim().split(/[\s\/]+/).filter(Boolean);
+  if(!words.length) return "?";
+  if(words.length===1) return words[0].slice(0,2).toUpperCase();
+  return (words[0][0]+words[1][0]).toUpperCase();
+}
+function tileColor(name){
+  var h=0; for(var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0;
+  return COLORS[h%COLORS.length];
+}
+var ICON_HOSTS = {}; ["91token.com", "a6api.co", "agnes-ai.com", "ai21.com", "aihorde.net", "aistudio.google.com", "akash.network", "anyrouter.dev", "anyrouter.top", "api.orcarouter.ai", "apmix.ai", "app.fireworks.ai", "app.kilo.ai", "app.requesty.ai", "articul8.ai", "aws.amazon.com", "azure.microsoft.com", "blockrun.ai", "braintrust.dev", "build.nvidia.com", "ccode.si", "cheapllm.shop", "claude.com", "cloud.cerebras.ai", "cloud.google.com", "cloud.sambanova.ai", "cloud.siliconflow.com", "cloudflare.com", "coderouter.io", "colab.research.google.com", "cometapi.com", "console.aihubmix.com", "console.bce.baidu.com", "console.groq.com", "console.mixroute.ai", "console.volcengine.com", "dash.cloudflare.com", "dashboard.cohere.com", "dashboard.voyageai.com", "databricks.com", "dataplatform.cloud.ibm.com", "deepinfra.com", "dev.nebius.com", "developer.puter.com", "devin.ai", "docs.baseten.co", "docs.crusoe.ai", "docs.hanzo.ai", "docs.liquid.ai", "docs.munito.ai", "docs.z.ai", "enter.pollinations.ai", "exa.ai", "freeinference.org", "freemodel.in", "freepi.ai", "github.com", "grexlabs.in", "infercom.ai", "inference.dahl.global", "infomaniak.com", "io.net", "jetbrains.com", "kado.so", "keenable.ai", "kiro.dev", "malibu.tech", "microsoft.com", "moark.ai", "modal.com", "modelscope.cn", "modelstudio.console.alibabacloud.com", "nano-gpt.com", "novita.ai", "nvidia.com", "openai.com", "opencode.ai", "openhands.dev", "openrouter.ai", "oracle.com", "ovhcloud.com", "platform.baichuan-ai.com", "plugsky.com", "portal.exoscale.com", "qoder.com", "raon.krafton.ai", "relayrouter.net", "router.com", "sailresearch.com", "sakana.ai", "scaleway.com", "signup.snowflake.com", "soleapi.com", "sourcegraph.com", "sybil.com", "telnyx.com", "tokenrouter.com", "try.digitalocean.com", "vaaya.ai", "vast.ai", "vercel.com", "wafer.ai", "wavespeed.ai", "web.sarvam.dev", "you.com", "zed.dev", "zenmux.ai"].forEach(function(h){ICON_HOSTS[h]=true});
+var DARK_TILE = {"docs.hanzo.ai":true};
+function hostOf(url){ try{ return new URL(url).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
+function tile(name,url){
+  var host = url ? hostOf(url) : "";
+  var img = (host && ICON_HOSTS[host])
+    ? '<img src="assets/icons/'+host+'.png" alt="" loading="lazy" onload="this.parentNode.classList.add(\'has-icon\')" onerror="this.remove()">'
+    : "";
+  return '<div class="tile'+(DARK_TILE[host]?" dark-tile":"")+'" style="--tc:'+tileColor(name)+'" aria-hidden="true"><span>'+esc(initials(name))+'</span>'+img+'</div>';
+}
+function metaHTML(o){
+  var parts=[];
+  var dl = daysLeft(o);
+  if(dl!==null) parts.push('<span class="ends">Ends '+new Date(o.e+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})+' · '+dl+(dl===1?" day":" days")+' left</span>');
+  else if(o.d && o.d!=="Ongoing") parts.push(esc(o.d));
+  parts.push(o.card ? "Card required" : '<span class="free">No card</span>');
+  if(isRelay(o)) parts.push('<span class="relay">Relay · avoid sensitive code</span>');
+  return parts.join(" · ");
+}
+function verifiedLabel(o){
+  var d = new Date(o.v+"T12:00:00");
+  return "Verified "+d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+}
+function getBtn(o){return '<a class="get" href="'+esc(o.u)+'" target="_blank" rel="noopener">Get</a>'}
 
-      <div class="bar">
-        <label class="field" for="cfg-strategy">Routing strategy
-          <select id="cfg-strategy">
-            <option value="fastest">fastest (EWMA latency from state.json)</option>
-            <option value="order">order (listed order)</option>
-          </select>
-        </label>
-        <label class="field" for="cfg-port">Port
-          <input id="cfg-port" type="text" value="4141" autocomplete="off">
-        </label>
-        <div class="bar-actions">
-          <button type="button" id="cfg-copy-cmd">Copy serve command</button>
-          <button type="button" class="btn-primary" id="cfg-download">Download fma.json</button>
-        </div>
-      </div>
+function bigCard(o,i){
+  var was = wasLabel(o);
+  return '<article class="big-card reveal" tabindex="0" aria-expanded="false" style="animation-delay:'+Math.min(i*60,360)+'ms">'
+    +'<div class="card-top">'+tile(o.p,o.u)
+    +'<div class="price">'+(was?'<span class="was">'+esc(was.text)+'</span>':"")+'<span class="now">$0</span></div></div>'
+    +'<h3>'+esc(o.p)+'</h3><p>'+esc(cleanSummary(o))+'</p>'
+    +'<div class="card-foot"><div class="meta">'+metaHTML(o)+'<br>'+verifiedLabel(o)+'</div>'+getBtn(o)+'</div>'
+    +'</article>';
+}
+function rowHTML(o,i){
+  var was = wasLabel(o);
+  return '<article class="row reveal" tabindex="0" aria-expanded="false" style="animation-delay:'+Math.min((i%12)*45,360)+'ms">'
+    +tile(o.p,o.u)
+    +'<div class="row-main"><h3>'+esc(o.p)+'</h3><p>'+esc(cleanSummary(o))+'</p>'
+    +'<div class="meta">'+metaHTML(o)+' · '+verifiedLabel(o)+'</div></div>'
+    +'<div class="row-side">'
+    +(was?'<span class="was'+(was.strike?"":" plain")+'" title="'+esc(was.text)+'">'+esc(was.text)+'</span>':"")
+    +'<span class="now">$0</span>'+getBtn(o)+'</div></article>';
+}
 
-      <div class="split">
-        <article class="pane card-pane">
-          <div class="top">
-            <span>Selected models (click to remove)</span>
-            <button type="button" class="btn-sm" id="cfg-reset">Reset defaults</button>
-          </div>
-          <div class="cfg-providers" id="cfg-providers"></div>
-          <label class="cfg-label" for="cfg-models">Ordered model list (one <code>provider/model</code> per line)</label>
-          <textarea id="cfg-models" spellcheck="false" autocomplete="off"></textarea>
-        </article>
+/* ---------- filtering ---------- */
+function matches(o){
+  var f=state.filter;
+  if(f==="api" && !isApi(o)) return false;
+  if(f==="trials" && isApi(o)) return false;
+  if(f==="nocard" && o.card) return false;
+  if(f==="relays" && !isRelay(o)) return false;
+  if(f==="expiring" && !o.e) return false;
+  if(state.query){
+    var hay=(o.p+" "+o.b+" "+o.cr+" "+o.s+" "+o.c).toLowerCase();
+    var terms=state.query.toLowerCase().split(/\s+/).filter(Boolean);
+    for(var i=0;i<terms.length;i++) if(hay.indexOf(terms[i])===-1) return false;
+  }
+  return true;
+}
+function sorted(list){
+  var arr=list.slice();
+  if(state.sort==="value") arr.sort(function(a,b){return moneyValue(b)-moneyValue(a)});
+  else if(state.sort==="az") arr.sort(function(a,b){return a.p.localeCompare(b.p)});
+  else if(state.sort==="verified") arr.sort(function(a,b){return b.v.localeCompare(a.v)||a.p.localeCompare(b.p)});
+  return arr;
+}
+function countFor(f){
+  return OFFERS.filter(function(o){
+    if(f==="api") return isApi(o);
+    if(f==="trials") return !isApi(o);
+    if(f==="nocard") return !o.card;
+    if(f==="relays") return isRelay(o);
+    if(f==="expiring") return !!o.e;
+    return true;
+  }).length;
+}
 
-        <article class="pane">
-          <div class="top">
-            <label for="cfg-output">Generated <code>fma.json</code></label>
-            <button type="button" class="btn-sm btn-primary" id="cfg-copy">Copy JSON</button>
-          </div>
-          <textarea id="cfg-output" class="output-area" readonly spellcheck="false"></textarea>
-          <pre class="code-block cfg-cmd"><code id="cfg-cmd">fma serve --config fma.json --strategy fastest</code></pre>
-        </article>
-      </div>
+var catalog = document.getElementById("catalog");
+var observer = ("IntersectionObserver" in window && !reduced) ? new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(en.isIntersecting){ en.target.classList.add("in"); observer.unobserve(en.target); }
+  });
+},{rootMargin:"0px 0px -6% 0px",threshold:.05}) : null;
 
-      <p id="cfg-status" class="status" role="status"></p>
-    </section>
-<!-- Tab 3: Local Proxy Quickstart -->
-    <section class="tabpanel" role="tabpanel" id="panel-quickstart" aria-labelledby="tab-quickstart" hidden>
-      <div class="privacy-banner card">
-        <strong>Loopback-only by default.</strong>
-        <span><code>fma serve</code> binds to <code>127.0.0.1:4141</code>, forwards only to providers you configure, and never logs or echoes API keys.</span>
-      </div>
+function observeReveals(scope){
+  var els = scope.querySelectorAll(".reveal:not(.in)");
+  if(!observer){ els.forEach(function(el){el.classList.add("in")}); return; }
+  els.forEach(function(el){ observer.observe(el); });
+}
 
-      <p id="qs-status" class="status" role="status"></p>
+function sectionHTML(key,title,list,showAll){
+  var shown = showAll ? list : list.slice(0,10);
+  var note = key==="trials" ? '<p class="result-note">Plus the '+bigOffers.length+' big ones above - '+(OFFERS.filter(function(o){return !isApi(o)}).length)+' trials &amp; credits in total.</p>' : "";
+  var html = '<section><div class="sec-head"><h2>'+title+'</h2><span class="count">'+list.length+'</span></div>'+note
+    +'<div class="rows">'+shown.map(rowHTML).join("")+'</div>';
+  if(list.length>10){
+    html += '<button class="showmore" data-more="'+key+'">'
+      +(showAll ? "Show less" : "Show "+(list.length-10)+" more")+'</button>';
+  }
+  return html+"</section>";
+}
 
-      <div class="snippet-grid">
-        <article class="card snippet-card">
-          <div class="card-head">
-            <div>
-              <h2>1. Run CLI &amp; Diagnostics</h2>
-              <p class="muted">Zero global install needed. Check local and configured providers.</p>
-            </div>
-            <button type="button" class="btn-sm" data-copy-target="snip-cli">Copy</button>
-          </div>
-          <pre class="code-block"><code id="snip-cli">npx free-model-aggregator
-
-# Auto-detect local Ollama/LM Studio models &amp; write fma.json
-fma init
-
-# Check reachability, latency, and cooldowns (no keys printed)
-fma doctor
-
-# Start local OpenAI + Anthropic compatible proxy (v0.5.0)
-fma serve --config fma.json --strategy fastest
-
-# Optional auth guard (required for non-loopback --host)
-fma serve --host 0.0.0.0 --port 4141 --token "$FMA_PROXY_TOKEN"
-
-# Live safe runtime stats &amp; Claude Code token count
-curl http://127.0.0.1:4141/stats
-curl http://127.0.0.1:4141/v1/messages/count_tokens \
-  -H "Content-Type: application/json" \
-  -d '{"messages":[{"role":"user","content":"Hello"}]}'</code></pre>
-        </article>
-
-        <article class="card snippet-card">
-          <div class="card-head">
-            <div>
-              <h2>2. curl (Chat Completions &amp; Messages)</h2>
-              <p class="muted">Verify both endpoints against <code>http://127.0.0.1:4141</code>.</p>
-            </div>
-            <button type="button" class="btn-sm" data-copy-target="snip-curl">Copy</button>
-          </div>
-          <pre class="code-block"><code id="snip-curl"># OpenAI format
-curl http://127.0.0.1:4141/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -d '{"model":"auto","messages":[{"role":"user","content":"Hello"}]}'
-
-# Anthropic format
-curl http://127.0.0.1:4141/v1/messages \
-  -H "Content-Type: application/json" \
-  -d '{"model":"auto","max_tokens":128,"messages":[{"role":"user","content":"Hello"}]}'</code></pre>
-        </article>
-
-        <article class="card snippet-card">
-          <div class="card-head">
-            <div>
-              <h2>3. Cursor</h2>
-              <p class="muted">Settings → Models → OpenAI API Key</p>
-            </div>
-            <button type="button" class="btn-sm" data-copy-target="snip-cursor">Copy</button>
-          </div>
-          <pre class="code-block"><code id="snip-cursor">Override OpenAI Base URL: http://127.0.0.1:4141/v1
-API Key: local-proxy
-Model: auto</code></pre>
-        </article>
-
-        <article class="card snippet-card">
-          <div class="card-head">
-            <div>
-              <h2>4. Cline</h2>
-              <p class="muted">Extension Settings → API Provider: OpenAI Compatible</p>
-            </div>
-            <button type="button" class="btn-sm" data-copy-target="snip-cline">Copy</button>
-          </div>
-          <pre class="code-block"><code id="snip-cline">API Provider: OpenAI Compatible
-Base URL: http://127.0.0.1:4141/v1
-API Key: local-proxy
-Model ID: auto</code></pre>
-        </article>
-
-        <article class="card snippet-card">
-          <div class="card-head">
-            <div>
-              <h2>5. OpenCode</h2>
-              <p class="muted"><code>opencode.json</code> provider block</p>
-            </div>
-            <button type="button" class="btn-sm" data-copy-target="snip-opencode">Copy</button>
-          </div>
-          <pre class="code-block"><code id="snip-opencode">{
-  "provider": {
-    "fma": {
-      "npm": "@ai-sdk/openai-compatible",
-      "options": {
-        "baseURL": "http://127.0.0.1:4141/v1",
-        "apiKey": "local-proxy"
-      },
-      "models": {
-        "auto": { "name": "Free Model Aggregator (auto)" }
-      }
+function render(){
+  var searching = state.query.trim()!=="" || state.filter!=="all" || state.sort!=="featured";
+  if(!searching){
+    var bigNames = {};
+    BIG.forEach(function(n){bigNames[n]=true});
+    var apis = OFFERS.filter(isApi);
+    var trials = OFFERS.filter(function(o){return !isApi(o) && !bigNames[o.p]});
+    catalog.innerHTML =
+      sectionHTML("api","Free API keys",apis,state.expanded.api)
+      + sectionHTML("trials","More trials &amp; credits",trials,state.expanded.trials);
+  } else {
+    var list = sorted(OFFERS.filter(matches));
+    var label = FILTERS.filter(function(f){return f[0]===state.filter})[0][1];
+    if(list.length===0){
+      catalog.innerHTML = '<div class="empty"><b>Nothing matches</b>Try a different search, or clear the filters.<br><br>'
+        +'<button class="btn btn-primary" id="resetBtn" style="padding:11px 22px;font-size:15px">'+'Show all '+OFFERS.length+' offers</button></div>';
+      document.getElementById("resetBtn").addEventListener("click",function(){ setFilter("all"); setQuery(""); });
+    } else {
+      catalog.innerHTML = '<section><div class="sec-head"><h2>'+esc(label)+'</h2><span class="count">'+list.length+'</span></div>'
+        +(state.query?'<p class="result-note"><b>'+list.length+'</b> '+(list.length===1?"offer":"offers")+' matching “'+esc(state.query)+'”</p>':"")
+        +'<div class="rows">'+list.map(rowHTML).join("")+'</div></section>';
     }
   }
-}</code></pre>
-        </article>
+  observeReveals(catalog);
+}
 
-        <article class="card snippet-card">
-          <div class="card-head">
-            <div>
-              <h2>6. Claude Code</h2>
-              <p class="muted">Uses the native Anthropic <code>/v1/messages</code> endpoint.</p>
-            </div>
-            <button type="button" class="btn-sm" data-copy-target="snip-claude">Copy</button>
-          </div>
-          <pre class="code-block"><code id="snip-claude">ANTHROPIC_BASE_URL=http://127.0.0.1:4141 \
-ANTHROPIC_AUTH_TOKEN=local-proxy \
-claude</code></pre>
-        </article>
-      </div>
-    </section>
-<!-- Tab 1: Request Converter & Round-Trip Diff -->
-    <section class="tabpanel" role="tabpanel" id="panel-converter" aria-labelledby="tab-converter" hidden>
-      <div class="bar">
-        <label class="field" for="route">Conversion
-          <select id="route">
-            <option value="openai-to-anthropic">OpenAI → Anthropic</option>
-            <option value="openai-to-gemini">OpenAI → Gemini</option>
-            <option value="anthropic-to-openai">Anthropic → OpenAI</option>
-          </select>
-        </label>
-        <label class="field" id="target" for="model">Target model
-          <input id="model" value="example-model" autocomplete="off">
-        </label>
-        <div class="bar-actions">
-          <button type="button" id="sample">Load example</button>
-          <button type="button" id="copy-curl">Copy as curl</button>
-          <button type="button" id="diff-toggle" aria-expanded="true" aria-controls="diff-panel">Round-trip diff</button>
-        </div>
-      </div>
+/* ---------- chips + segmented ---------- */
+var chipsEl = document.getElementById("chips");
+chipsEl.innerHTML = FILTERS.map(function(f){
+  return '<button class="chip'+(f[0]==="all"?" active":"")+'" data-filter="'+f[0]+'">'+f[1]+'<b>'+countFor(f[0])+'</b></button>';
+}).join("")
++ '<span class="sort"><select id="sortSel" aria-label="Sort offers">'
++ '<option value="featured">Featured</option><option value="value">Biggest value</option>'
++ '<option value="az">A–Z</option><option value="verified">Recently verified</option></select></span>';
 
-      <div class="split">
-        <article class="pane">
-          <div class="top">
-            <label for="input">Input JSON</label>
-            <div class="top-actions">
-              <button type="button" class="btn-sm" id="sample-tools">Tool example</button>
-              <button type="button" class="btn-sm" id="clear">Clear</button>
-            </div>
-          </div>
-          <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
-        </article>
+function moveThumb(){
+  var active = document.querySelector("#seg button.active");
+  var thumb = document.getElementById("segThumb");
+  if(!active || !thumb) return;
+  thumb.style.left = active.offsetLeft+"px";
+  thumb.style.width = active.offsetWidth+"px";
+}
+function setFilter(f){
+  state.filter=f;
+  chipsEl.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("active",c.dataset.filter===f)});
+  var segKey = (f==="api"||f==="trials") ? f : "all";
+  document.querySelectorAll("#seg button").forEach(function(b){b.classList.toggle("active",b.dataset.seg===segKey)});
+  moveThumb();
+  render();
+}
+chipsEl.addEventListener("click",function(e){
+  var chip=e.target.closest(".chip"); if(chip) setFilter(chip.dataset.filter);
+});
+document.getElementById("seg").addEventListener("click",function(e){
+  var btn=e.target.closest("button[data-seg]"); if(!btn) return;
+  setFilter(btn.dataset.seg);
+  document.getElementById("filterbar").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+});
+document.addEventListener("change",function(e){
+  if(e.target.id==="sortSel"){ state.sort=e.target.value; render(); }
+});
 
-        <article class="pane">
-          <div class="top">
-            <label for="output">Converted JSON</label>
-            <div class="top-actions">
-              <button type="button" class="btn-sm btn-primary" id="copy">Copy JSON</button>
-            </div>
-          </div>
-          <textarea id="output" class="output-area" readonly spellcheck="false"></textarea>
-        </article>
-      </div>
+/* ---------- search ---------- */
+var searchInput=document.getElementById("search"), clearBtn=document.getElementById("clearBtn"), searchTimer=null;
+function setQuery(q){
+  state.query=q; searchInput.value=q;
+  clearBtn.classList.toggle("show",q!=="");
+  render();
+}
+searchInput.addEventListener("input",function(){
+  clearBtn.classList.toggle("show",searchInput.value!=="");
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(function(){ state.query=searchInput.value; render(); },140);
+});
+clearBtn.addEventListener("click",function(){ setQuery(""); searchInput.focus(); });
+document.addEventListener("keydown",function(e){
+  if(e.key==="/" && document.activeElement!==searchInput){ e.preventDefault(); searchInput.focus(); }
+  if(e.key==="Escape" && document.activeElement===searchInput){ setQuery(""); searchInput.blur(); }
+});
 
-      <p id="status" class="status" role="status"></p>
+/* ---------- expand rows/cards + show more ---------- */
+document.addEventListener("click",function(e){
+  var more=e.target.closest("[data-more]");
+  if(more){
+    var key=more.dataset.more;
+    state.expanded[key]=!state.expanded[key];
+    render();
+    return;
+  }
+  if(e.target.closest("a")) return;
+  var card=e.target.closest(".row,.big-card");
+  if(card){
+    var open=card.classList.toggle("open");
+    card.setAttribute("aria-expanded",open?"true":"false");
+  }
+});
+document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ") && e.target.classList && (e.target.classList.contains("row")||e.target.classList.contains("big-card"))){
+    e.preventDefault(); e.target.click();
+  }
+});
 
-      <div id="diff-panel" class="card diff-panel">
-        <div class="card-head">
-          <div>
-            <h2>Round-trip Diff</h2>
-            <p class="muted" id="diff-subtitle">OpenAI → Anthropic → OpenAI</p>
-          </div>
-          <div class="diff-summary" id="diff-summary" aria-live="polite"></div>
-        </div>
-        <p class="muted diff-note" id="diff-note" hidden></p>
-        <div class="table-wrap" id="diff-table-wrap">
-          <table class="diff-table">
-            <thead>
-              <tr>
-                <th scope="col">Key</th>
-                <th scope="col">Input</th>
-                <th scope="col">Round-trip</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody id="diff-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-<!-- Tab 2: SSE Stream Simulator -->
-    <section class="tabpanel" role="tabpanel" id="panel-sse" aria-labelledby="tab-sse" hidden>
-      <div class="bar">
-        <label class="field" for="sse-format">Upstream SSE format
-          <select id="sse-format">
-            <option value="anthropic">Anthropic Messages SSE → OpenAI chunks</option>
-            <option value="gemini">Gemini SSE → OpenAI chunks</option>
-          </select>
-        </label>
-        <label class="field" for="sse-model">Model name
-          <input id="sse-model" value="example-model" autocomplete="off">
-        </label>
-        <div class="bar-actions">
-          <button type="button" id="sse-sample-text">Text + Usage</button>
-          <button type="button" id="sse-sample-tool">Tool Call</button>
-          <button type="button" class="btn-primary" id="sse-run">Simulate</button>
-        </div>
-      </div>
+/* ---------- hero ---------- */
+document.getElementById("browseBtn").addEventListener("click",function(){
+  document.getElementById("filterbar").scrollIntoView({behavior:reduced?"auto":"smooth"});
+});
+document.getElementById("noCardBtn").addEventListener("click",function(){
+  setFilter("nocard");
+  document.getElementById("filterbar").scrollIntoView({behavior:reduced?"auto":"smooth"});
+});
+function countUp(el,target,dur){
+  if(reduced){ el.textContent=target; return; }
+  var start=null;
+  function step(ts){
+    if(!start) start=ts;
+    var p=Math.min((ts-start)/dur,1), eased=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*eased);
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+document.querySelectorAll("[data-count]").forEach(function(el,i){
+  setTimeout(function(){ countUp(el,parseInt(el.dataset.count,10),1100); },350+i*120);
+});
+var mqNames=["Google Gemini","OpenRouter","Groq","NVIDIA NIM","Cloudflare","Modal","Cerebras","SambaNova","DeepInfra","SiliconFlow","Voyage AI","Cohere","Fireworks","Novita AI","Z.AI","Kilo Code","Pollinations","AI Horde"];
+var mqHTML=mqNames.map(function(n){return '<span class="mq">'+esc(n)+'<i>·</i></span>'}).join("");
+document.getElementById("marquee").innerHTML=mqHTML+mqHTML;
 
-      <div class="split">
-        <article class="pane">
-          <div class="top">
-            <label for="sse-input">Upstream raw SSE frames</label>
-            <div class="top-actions">
-              <button type="button" class="btn-sm" id="sse-clear">Clear</button>
-            </div>
-          </div>
-          <textarea id="sse-input" class="tall-area" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
-        </article>
+/* ---------- carousel ---------- */
+var bigOffers=BIG.map(function(name){
+  return OFFERS.filter(function(o){return o.p===name})[0];
+}).filter(Boolean);
+var carousel=document.getElementById("carousel");
+carousel.innerHTML=bigOffers.map(bigCard).join("");
+document.getElementById("bigCount").textContent=bigOffers.length;
+observeReveals(carousel);
+var prevBtn=document.getElementById("prevBtn"), nextBtn=document.getElementById("nextBtn");
+function carouselStep(){ var card=carousel.querySelector(".big-card"); return card?card.offsetWidth+16:360; }
+prevBtn.addEventListener("click",function(){carousel.scrollBy({left:-carouselStep(),behavior:reduced?"auto":"smooth"})});
+nextBtn.addEventListener("click",function(){carousel.scrollBy({left:carouselStep(),behavior:reduced?"auto":"smooth"})});
+function syncArrows(){
+  prevBtn.disabled=carousel.scrollLeft<10;
+  nextBtn.disabled=carousel.scrollLeft>carousel.scrollWidth-carousel.clientWidth-10;
+}
+carousel.addEventListener("scroll",syncArrows,{passive:true});
+syncArrows();
 
-        <article class="pane sim-right">
-          <div class="top">
-            <span>Converted OpenAI chunks</span>
-            <div class="top-actions">
-              <button type="button" class="btn-sm btn-primary" id="sse-copy">Copy SSE</button>
-            </div>
-          </div>
-          <div class="sim-summary" id="sse-summary"></div>
-          <div class="chunk-list" id="sse-cards" aria-live="polite"></div>
-          <div class="raw-wrap">
-            <label class="raw-label" for="sse-output">Raw OpenAI SSE output</label>
-            <textarea id="sse-output" class="output-area raw-area" readonly spellcheck="false"></textarea>
-          </div>
-        </article>
-      </div>
+/* ---------- calculator ---------- */
+var plansEl=document.getElementById("plans"), totalEl=document.getElementById("totalAmount");
+var selected={0:true,1:true,4:true}, shownTotal=0, totalAnim=null;
+plansEl.innerHTML=PLANS.map(function(p,i){
+  return '<button class="plan'+(selected[i]?" on":"")+'" data-plan="'+i+'" aria-pressed="'+!!selected[i]+'">'+p[0]+'<span>$'+p[1]+'/mo</span></button>';
+}).join("");
+function animateTotal(target){
+  if(reduced){ shownTotal=target; totalEl.textContent="$"+target.toLocaleString(); return; }
+  cancelAnimationFrame(totalAnim);
+  var from=shownTotal, start=null, dur=650;
+  function step(ts){
+    if(!start) start=ts;
+    var p=Math.min((ts-start)/dur,1), eased=1-Math.pow(1-p,3);
+    shownTotal=Math.round(from+(target-from)*eased);
+    totalEl.textContent="$"+shownTotal.toLocaleString();
+    if(p<1) totalAnim=requestAnimationFrame(step);
+  }
+  totalAnim=requestAnimationFrame(step);
+}
+function recalc(){
+  var monthly=PLANS.reduce(function(sum,p,i){return sum+(selected[i]?p[1]:0)},0);
+  animateTotal(monthly*12);
+}
+plansEl.addEventListener("click",function(e){
+  var btn=e.target.closest("[data-plan]"); if(!btn) return;
+  var i=btn.dataset.plan;
+  selected[i]=!selected[i];
+  btn.classList.toggle("on",selected[i]);
+  btn.setAttribute("aria-pressed",selected[i]?"true":"false");
+  recalc();
+});
 
-      <p id="sse-status" class="status" role="status"></p>
-    </section>
-    </section>
+/* ---------- graveyard ---------- */
+document.getElementById("graveyard").innerHTML=GONE.map(function(g,i){
+  return '<article class="row reveal" style="animation-delay:'+(i*50)+'ms">'
+    +tile(g[0], g[0]==="Mistral AI" ? "https://mistral.ai" : "https://github.com")
+    +'<div class="row-main"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p></div>'
+    +'<span class="ended">Ended</span></article>';
+}).join("");
+observeReveals(document.getElementById("graveyard"));
 
-    <footer class="site-footer">
-      <p>
-        <a href="https://github.com/AryanPatelx/free-model-aggregator" target="_blank" rel="noopener noreferrer">GitHub ↗</a> ·
-        <a href="https://www.npmjs.com/package/free-model-aggregator" target="_blank" rel="noopener noreferrer">npm ↗</a> ·
-        <a href="data.json" target="_blank" rel="noopener noreferrer">JSON API ↗</a> ·
-        <a href="https://github.com/AryanPatelx/free-model-aggregator/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a> ·
-        <a href="https://github.com/AryanPatelx/free-model-aggregator/issues/new?title=Suggest+free+provider+or+offer" target="_blank" rel="noopener noreferrer">Suggest a deal ↗</a>
-      </p>
-      <div class="embed-badge">
-        <span class="embed-label">Embed the live count badge:</span>
-        <img src="https://img.shields.io/endpoint?url=https://freemodelsapi.pages.dev/badge.json" alt="Free offers badge" loading="lazy" height="20">
-        <code class="embed-snippet" id="embed-snippet">[![Free offers](https://img.shields.io/endpoint?url=https://freemodelsapi.pages.dev/badge.json)](https://freemodelsapi.pages.dev)</code>
-        <button type="button" class="btn-sm" id="embed-copy">Copy markdown</button>
-        <span class="embed-status" id="embed-status" role="status"></span>
-      </div>
-      <p>Not affiliated with any listed provider. Quotas, credits, and model rosters change frequently - always verify on official pricing pages before building.</p>
-    </footer>
-  </main>
+/* ---------- theme + star note ---------- */
+document.getElementById("themeBtn").addEventListener("click",function(){
+  var root=document.documentElement;
+  root.dataset.theme = root.dataset.theme==="dark" ? "light" : "dark";
+  try{ localStorage.setItem("fma-theme", root.dataset.theme); }catch(e){}
+});
+var starNote=document.getElementById("starNote");
+window.addEventListener("scroll",function(){
+  starNote.classList.toggle("gone", window.scrollY>80);
+},{passive:true});
+
+
+/* ---------- live data (data.json) + star count ---------- */
+function applyCounts(c){
+  if(!c) return;
+  document.getElementById("eyebrowCount").textContent=c.offers+" free offers live right now";
+  document.getElementById("browseBtn").textContent="Browse "+c.offers+" offers \u2193";
+  document.getElementById("noCardBtn").textContent="No card needed \u00b7 "+OFFERS.filter(function(o){return !o.card}).length;
+  document.getElementById("footCount").textContent=c.offers;
+  [["statOffers",c.offers],["statProviders",c.providers],["statApis",c.freeApis],["statNoCard",c.noCardTrials]].forEach(function(pair){
+    var el=document.getElementById(pair[0]); if(el){ el.dataset.count=pair[1]; if(el.textContent!=="0") el.textContent=pair[1]; }
+  });
+}
+function refreshChips(){
+  chipsEl.querySelectorAll(".chip").forEach(function(chip){
+    var b=chip.querySelector("b"); if(b) b.textContent=countFor(chip.dataset.filter);
+  });
+}
+fetch("data.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){
+  if(!d || !d.offers || !d.offers.length) return;
+  OFFERS=d.offers.map(function(o){
+    var m={p:o.provider,c:o.category,b:o.badge,cr:o.credit,d:o.duration,card:o.cardRequired,
+      s:(o.relay?"\u26a0 ":"")+o.summary,u:o.url,v:o.verified};
+    if(o.expires) m.e=o.expires;
+    return m;
+  });
+  bigOffers=BIG.map(function(name){return OFFERS.filter(function(o){return o.p===name})[0]}).filter(Boolean);
+  carousel.innerHTML=bigOffers.map(bigCard).join("");
+  document.getElementById("bigCount").textContent=bigOffers.length;
+  observeReveals(carousel); syncArrows();
+  if(d.updated){ var dt=new Date(d.updated+"T12:00:00");
+    document.getElementById("footUpdated").textContent=dt.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); }
+  applyCounts(d.counts); refreshChips(); render();
+}).catch(function(){});
+fetch("https://api.github.com/repos/AryanPatelx/free-model-aggregator").then(function(r){return r.ok?r.json():null}).then(function(d){
+  if(d && typeof d.stargazers_count==="number"){
+    var el=document.querySelector(".star-count"); if(el) el.textContent=d.stargazers_count;
+  }
+}).catch(function(){});
+
+/* ---------- init ---------- */
+render();
+moveThumb();
+window.addEventListener("resize",function(){ moveThumb(); syncArrows(); });
+setTimeout(recalc,600);
+</script>
 </body>
 </html>
