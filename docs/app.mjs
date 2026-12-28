@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261227-24';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261228-26';
 
 const $ = (id) => document.getElementById(id);
 let currentBookPage = 'trials';
@@ -43,7 +43,7 @@ function activateTab(tab, moveFocus = false, updateHash = true) {
   if (moveFocus) tab.focus();
   if (updateHash) {
     const panelId = tab.getAttribute('aria-controls');
-    setHash(panelId === 'panel-models' ? `#page-${currentBookPage}` : `#${panelId}`);
+    setHash(`#${panelId}`);
   }
 }
 
@@ -794,11 +794,10 @@ function expiryBadgeText(o) {
   if (!Number.isFinite(end)) return null;
   const ms = end + 86400000 - Date.now();
   if (ms < 0) return null;
-  const days = Math.floor(ms / 86400000);
-  const hours = Math.floor((ms % 86400000) / 3600000);
-  const mins = Math.floor((ms % 3600000) / 60000);
-  if (days === 0) return `ENDS IN ${hours}H ${mins}M`;
-  return `ENDS IN ${days}D ${hours}H`;
+  const days = Math.ceil((end - today) / 86400000);
+  const label = new Date(end).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  if (days <= 0) return `Ends ${label} · last day`;
+  return `Ends ${label} · ${days} day${days === 1 ? '' : 's'} left`;
 }
 
 function claimSteps(o) {
@@ -824,6 +823,35 @@ function claimSteps(o) {
   return steps;
 }
 
+const ICON_HUES = [262, 222, 190, 160, 24, 340, 200, 280];
+function buildOfferIcon(o) {
+  const tile = document.createElement('span');
+  tile.className = 'offer-icon';
+  tile.setAttribute('aria-hidden', 'true');
+  let hash = 0;
+  for (const ch of o.provider) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  tile.style.background = `linear-gradient(140deg, hsl(${ICON_HUES[hash % ICON_HUES.length]} 72% 52%), hsl(${(ICON_HUES[hash % ICON_HUES.length] + 42) % 360} 72% 42%))`;
+  tile.textContent = (o.provider.replace(/[^A-Za-z0-9]/g, '')[0] || 'F').toUpperCase();
+  try {
+    const host = new URL(o.url).hostname;
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 8) { tile.textContent = ''; tile.style.background = '#f4f4f8'; tile.append(img); }
+    });
+    img.addEventListener('error', () => {
+      const fb = document.createElement('img');
+      fb.alt = ''; fb.loading = 'lazy'; fb.referrerPolicy = 'no-referrer';
+      fb.src = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`;
+      fb.addEventListener('load', () => { if (fb.naturalWidth > 8) { tile.textContent = ''; tile.style.background = '#f4f4f8'; tile.append(fb); } });
+    });
+  } catch { /* letter tile fallback */ }
+  return tile;
+}
+
 function buildOfferCard(o) {
   const row = document.createElement('article');
   row.className = 'linear-row offer-card';
@@ -831,9 +859,7 @@ function buildOfferCard(o) {
   const top = document.createElement('div');
   top.className = 'row-main-grid';
 
-  const dot = document.createElement('span');
-  dot.className = `row-dot ${o.category === 'cloud-credit' ? 'dot-credit' : o.category === 'oss-grant' ? 'dot-grant' : 'dot-free'}`;
-  dot.setAttribute('aria-hidden', 'true');
+  const dot = buildOfferIcon(o);
 
   const body = document.createElement('div');
   body.className = 'row-body';
@@ -885,17 +911,24 @@ function buildOfferCard(o) {
     right.append(cardBadge);
   }
 
+  const priceBlock = document.createElement('span');
+  priceBlock.className = 'price-block';
   const stamp = document.createElement('span');
-  stamp.className = `offer-stamp ${o.category === 'cloud-credit' ? 'stamp-credit' : o.category === 'oss-grant' ? 'stamp-grant' : 'stamp-free'}`;
+  stamp.className = 'offer-stamp';
   stamp.textContent = offerStampText(o);
-  right.append(stamp);
+  const zero = document.createElement('span');
+  zero.className = 'price-zero';
+  zero.textContent = '$0 to claim';
+  priceBlock.append(stamp, zero);
+  right.append(priceBlock);
 
   const a = document.createElement('a');
   a.href = o.url;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
-  a.className = 'row-action';
-  a.textContent = o.category === 'endpoint' ? 'API key ↗' : 'Claim ↗';
+  a.className = 'get-btn';
+  a.textContent = 'Get';
+  a.setAttribute('aria-label', `Get ${o.provider} free offer`);
   a.addEventListener('click', (e) => e.stopPropagation());
   right.append(a);
 
@@ -1021,20 +1054,11 @@ const MOON_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 const themeToggle = $('theme-toggle');
 function applyTheme(next) {
   document.documentElement.classList.add('theme-switching');
-  if (next === 'light') {
-    document.documentElement.setAttribute('data-theme', 'light');
-    if (themeToggle) {
-      themeToggle.innerHTML = MOON_ICON;
-      themeToggle.setAttribute('aria-label', 'Switch to dark theme');
-      themeToggle.setAttribute('title', 'Switch to dark theme');
-    }
-  } else {
-    document.documentElement.removeAttribute('data-theme');
-    if (themeToggle) {
-      themeToggle.innerHTML = SUN_ICON;
-      themeToggle.setAttribute('aria-label', 'Switch to light theme');
-      themeToggle.setAttribute('title', 'Switch to light theme');
-    }
+  document.documentElement.setAttribute('data-theme', next);
+  if (themeToggle) {
+    themeToggle.innerHTML = next === 'light' ? MOON_ICON : SUN_ICON;
+    themeToggle.setAttribute('aria-label', next === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    themeToggle.setAttribute('title', next === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
   }
   try { localStorage.setItem('fma-theme', next); } catch { /* ignore */ }
   requestAnimationFrame(() => {
@@ -1043,13 +1067,10 @@ function applyTheme(next) {
     });
   });
 }
-try {
-  const saved = localStorage.getItem('fma-theme');
-  if (saved === 'light') applyTheme('light');
-} catch { /* ignore */ }
+applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const isLight = document.documentElement.getAttribute('data-theme') !== 'dark';
     applyTheme(isLight ? 'dark' : 'light');
   });
 }
@@ -1060,7 +1081,14 @@ function attachCardMotion() {}
 // Show exact stat numbers immediately on first paint (no misleading mid-animation values)
 function countUpStat(el, target) {
   if (!el) return;
-  el.textContent = String(target);
+  if (REDUCED_MOTION || !Number.isFinite(target)) { el.textContent = String(target); return; }
+  const start = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - start) / 900);
+    el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 const ENDPOINT_TOP_ORDER = [
@@ -1102,11 +1130,14 @@ const CODING_RE = /(deepseek|glm|kimi|qwen|claude|codex|copilot|cody|devin|zed)/
 
 function matchesDealFilter(o, filter) {
   if (filter === 'all') return true;
+  if (filter === 'api') return o.category === 'endpoint';
+  if (filter === 'trials') return o.category !== 'endpoint';
+  if (filter === 'nocard') return o.cardRequired === false;
+  if (filter === 'relay') return o.relay === true;
+  if (filter === 'expiring') { const d = daysUntilExpiry(o); return d !== null && d >= 0 && d <= 30; }
   if (filter === 'best') return BEST_PICKS_RE.test(o.provider);
   if (filter === 'coding') return CODING_RE.test(`${o.provider} ${o.summary}`);
-  if (filter === 'nocard') return o.cardRequired === false;
   if (filter === 'official') return !o.relay;
-  if (filter === 'relay') return o.relay === true;
   return o.category === filter;
 }
 
@@ -1121,12 +1152,12 @@ function updateSidebarCounts() {
     const f = btn.dataset.offerFilter || 'all';
     const baseLabel = btn.dataset.label || btn.textContent.trim();
     btn.dataset.label = baseLabel;
-    const count = DEAL_OFFERS.filter((o) => matchesDealFilter(o, f)).length;
+    const count = FREE_OFFERS.filter((o) => matchesDealFilter(o, f)).length;
     btn.replaceChildren();
     const t = document.createElement('span');
     t.textContent = baseLabel;
     const c = document.createElement('span');
-    c.className = 'sidebar-count';
+    c.className = 'chip-count';
     c.textContent = String(count);
     btn.append(t, c);
   }
@@ -1200,20 +1231,15 @@ function sortOffers(list, mode) {
 }
 
 function jumpToOffer(o) {
-  const isApi = o.category === 'endpoint';
-  if (typeof openBookPage === 'function') openBookPage(isApi ? 'api' : 'trials');
-  const searchEl = isApi ? endpointSearchEl : offerSearchEl;
-  if (searchEl) searchEl.value = o.provider;
-  if (isApi) renderEndpoints();
-  else renderDeals('all');
-  const grid = isApi ? endpointsGrid : offersGrid;
-  const card = [...grid.querySelectorAll('.offer-card')].find(
+  if (offerSearchEl) offerSearchEl.value = o.provider;
+  renderDeals('all', true);
+  const card = [...offersGrid.querySelectorAll('.offer-card')].find(
     (c) => c.querySelector('h3')?.textContent === o.provider
   );
   if (card) {
     const toggle = card.querySelector('.row-toggle');
     if (toggle && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
   }
 }
 
@@ -1253,18 +1279,24 @@ function renderFreshStrip() {
   strip.hidden = strip.children.length === 0;
 }
 
-function renderDeals(filter = activeDealFilter) {
+let catalogShown = 24;
+function renderDeals(filter = activeDealFilter, keepShown = false) {
   if (!offersGrid) return;
+  if (!keepShown && filter !== activeDealFilter) catalogShown = 24;
   activeDealFilter = filter;
   const q = (offerSearchEl?.value || '').trim().toLowerCase();
   offersGrid.replaceChildren();
-  const list = sortOffers(DEAL_OFFERS.filter((o) => {
+  const list = sortOffers(FREE_OFFERS.filter((o) => {
     if (!matchesDealFilter(o, filter)) return false;
     if (!q) return true;
     return `${o.provider} ${o.summary} ${o.badge || ''} ${o.credit || ''}`.toLowerCase().includes(q);
   }), dealSortEl?.value || 'value');
   if (offerCountEl) offerCountEl.textContent = `${list.length} shown`;
+  const headCount = $('catalog-count');
+  if (headCount) headCount.textContent = `· ${FREE_OFFERS.length}`;
+  const showMore = $('show-more');
   if (list.length === 0) {
+    if (showMore) showMore.hidden = true;
     const empty = document.createElement('div');
     empty.className = 'empty-state';
     const msg = document.createElement('p');
@@ -1284,7 +1316,7 @@ function renderDeals(filter = activeDealFilter) {
     offersGrid.append(empty);
     return;
   }
-  list.forEach((o, idx) => {
+  list.slice(0, catalogShown).forEach((o, idx) => {
     const c = buildOfferCard(o);
     attachCardMotion(c);
     if (!REDUCED_MOTION && idx < 10) {
@@ -1293,6 +1325,11 @@ function renderDeals(filter = activeDealFilter) {
     }
     offersGrid.append(c);
   });
+  if (showMore) {
+    const remaining = list.length - catalogShown;
+    showMore.hidden = remaining <= 0;
+    if (remaining > 0) showMore.textContent = `Show ${remaining} more`;
+  }
 }
 
 function renderEndpoints() {
@@ -1337,7 +1374,7 @@ const relayCountNote = $('relay-count-note');
 if (relayCountNote) {
   const trialRelays = DEAL_OFFERS.filter((o) => o.relay).length;
   const apiRelays = ENDPOINT_OFFERS.filter((o) => o.relay).length;
-  relayCountNote.textContent = `${trialRelays + apiRelays} relays total: ${trialRelays} in trials + ${apiRelays} in Free API.`;
+  relayCountNote.textContent = `${trialRelays + apiRelays} relays are labeled with an amber warning. Relays are community resellers, not official providers. Never send sensitive code or keys through them.`;
 }
 renderFreshStrip();
 renderDeals('all');
@@ -1345,7 +1382,7 @@ renderEndpoints();
 if (dealSortEl) dealSortEl.addEventListener('change', () => renderDeals(activeDealFilter));
 if (endpointSortEl) endpointSortEl.addEventListener('change', renderEndpoints);
 
-if (offerSearchEl) offerSearchEl.addEventListener('input', () => renderDeals(activeDealFilter));
+if (offerSearchEl) offerSearchEl.addEventListener('input', () => { catalogShown = 24; renderDeals(activeDealFilter, true); });
 if (endpointSearchEl) endpointSearchEl.addEventListener('input', renderEndpoints);
 
 // '/' shortcut focuses active search bar
@@ -1353,7 +1390,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-  const target = (currentBookPage === 'api' ? endpointSearchEl : offerSearchEl);
+  const target = offerSearchEl;
   if (target) {
     e.preventDefault();
     target.focus();
@@ -1366,15 +1403,23 @@ for (const btn of document.querySelectorAll('[data-offer-filter]')) {
     for (const b of document.querySelectorAll('[data-offer-filter]')) {
       b.setAttribute('aria-pressed', String(b === btn));
     }
-    renderDeals(f);
+    catalogShown = 24;
+    renderDeals(f, true);
   });
 }
 
 const ACTIVE_PROVIDERS = REGISTRY_PROVIDERS.filter((p) => p.id !== 'mistral' && p.id !== 'github-models');
-countUpStat(statOffers, DEAL_OFFERS.length);
+countUpStat(statOffers, FREE_OFFERS.length);
 countUpStat(statModels, ENDPOINT_OFFERS.length);
-countUpStat(statProviders, ACTIVE_PROVIDERS.length);
 countUpStat(statNoCard, DEAL_OFFERS.filter((o) => o.cardRequired === false).length);
+// Provider count comes from data.json counts (71); embedded fallback stays until it loads.
+fetch('data.json').then((r) => r.ok ? r.json() : null).then((d) => {
+  if (d?.counts?.providers) countUpStat(statProviders, d.counts.providers);
+  if (d?.counts?.offers) {
+    const live = $('hero-live');
+    if (live) live.textContent = `${d.counts.offers} verified offers · updated daily · MIT`;
+  }
+}).catch(() => {});
 
 // Book-page switcher (Free Trials <-> Free API) with page-turn animation + traveling indicator
 const bookSwitcher = document.querySelector('.book-switcher');
@@ -1478,7 +1523,7 @@ if (compareNote) {
 }
 
 if (fmMeta) {
-  fmMeta.textContent = `Updated ${FREE_MODELS_UPDATED} · ${ACTIVE_PROVIDERS.length} verified providers, ${FREE_MODELS.length} OpenRouter :free models, ${FREE_OFFERS.length} active trials/offers. Zero network calls in this tab.`;
+  fmMeta.textContent = `Updated ${FREE_MODELS_UPDATED} · ${FREE_OFFERS.length} active offers · ${FREE_MODELS.length} OpenRouter :free models tracked.`;
 }
 
 function fmtCtx(n) {
@@ -1906,3 +1951,77 @@ setInterval(() => {
     if (t) el.textContent = t;
   });
 }, 60000);
+
+// ---- Redesign additions: show-more, big ones carousel, calculator, star count ----
+const showMoreBtn = $('show-more');
+if (showMoreBtn) showMoreBtn.addEventListener('click', () => { catalogShown += 40; renderDeals(activeDealFilter, true); });
+
+function dollarValue(o) {
+  const m = `${o.badge || ''}`.match(/\$\s?([\d,.]+)\s?([kKmM])?/);
+  if (!m) return 0;
+  return parseScaledNumber(m[1], m[2]);
+}
+const bigOnesEl = $('big-ones');
+if (bigOnesEl) {
+  const big = [...FREE_OFFERS].filter((o) => dollarValue(o) >= 200)
+    .sort((a, b) => dollarValue(b) - dollarValue(a)).slice(0, 10);
+  for (const o of big) {
+    const card = document.createElement('article');
+    card.className = 'big-card';
+    const h = document.createElement('h3'); h.textContent = o.provider;
+    const p = document.createElement('p'); p.textContent = o.summary;
+    const price = document.createElement('div'); price.className = 'big-price';
+    const was = document.createElement('s'); was.textContent = offerStampText(o);
+    const zero = document.createElement('span'); zero.className = 'zero'; zero.textContent = '$0';
+    price.append(was, zero);
+    const get = document.createElement('a');
+    get.className = 'get-btn'; get.href = o.url; get.target = '_blank'; get.rel = 'noopener noreferrer';
+    get.textContent = 'Get'; get.setAttribute('aria-label', `Get ${o.provider} free offer`);
+    card.append(buildOfferIcon(o), h, p, price, get);
+    bigOnesEl.append(card);
+  }
+}
+const calcChipsEl = $('calc-chips');
+const calcAmountEl = $('calc-amount');
+if (calcChipsEl && calcAmountEl) {
+  const picks = [...FREE_OFFERS].filter((o) => dollarValue(o) >= 100 && dollarValue(o) <= 5000)
+    .sort((a, b) => dollarValue(b) - dollarValue(a)).slice(0, 12);
+  let total = 0;
+  const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const animateTotal = () => {
+    if (REDUCED_MOTION) { calcAmountEl.textContent = fmt(total); return; }
+    const from = Number(calcAmountEl.dataset.value || 0);
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / 550);
+      calcAmountEl.textContent = fmt(from + (total - from) * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    calcAmountEl.dataset.value = String(total);
+    requestAnimationFrame(tick);
+  };
+  for (const o of picks) {
+    const chip = document.createElement('button');
+    chip.type = 'button'; chip.className = 'calc-chip'; chip.setAttribute('aria-pressed', 'false');
+    chip.textContent = `${o.provider} · ${fmt(dollarValue(o))}`;
+    chip.addEventListener('click', () => {
+      const on = chip.getAttribute('aria-pressed') === 'true';
+      chip.setAttribute('aria-pressed', String(!on));
+      total += on ? -dollarValue(o) : dollarValue(o);
+      animateTotal();
+    });
+    calcChipsEl.append(chip);
+  }
+}
+fetch('https://api.github.com/repos/AryanPatelx/free-model-aggregator')
+  .then((r) => r.ok ? r.json() : null)
+  .then((d) => {
+    const el = $('star-count');
+    if (el && Number.isFinite(d?.stargazers_count)) el.textContent = String(d.stargazers_count);
+  }).catch(() => {});
+const starNote = $('star-note');
+if (starNote) {
+  const onScroll = () => starNote.classList.toggle('gone', window.scrollY > 140);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
