@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261228-26';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20261228-27';
 
 const $ = (id) => document.getElementById(id);
 let currentBookPage = 'trials';
@@ -1412,7 +1412,7 @@ const ACTIVE_PROVIDERS = REGISTRY_PROVIDERS.filter((p) => p.id !== 'mistral' && 
 countUpStat(statOffers, FREE_OFFERS.length);
 countUpStat(statModels, ENDPOINT_OFFERS.length);
 countUpStat(statNoCard, DEAL_OFFERS.filter((o) => o.cardRequired === false).length);
-// Provider count comes from data.json counts (71); embedded fallback stays until it loads.
+// Provider count comes from data.json counts (79); embedded fallback stays until it loads.
 fetch('data.json').then((r) => r.ok ? r.json() : null).then((d) => {
   if (d?.counts?.providers) countUpStat(statProviders, d.counts.providers);
   if (d?.counts?.offers) {

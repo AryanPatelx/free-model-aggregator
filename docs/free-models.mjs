@@ -1,6 +1,6 @@
 // Auto-generated daily from OpenRouter public :free catalog + registry/providers.json
 // Keeps docs/index.html strictly offline (default-src 'self'; connect-src 'none').
-export const FREE_MODELS_UPDATED = "2026-12-27";
+export const FREE_MODELS_UPDATED = "2026-12-28";
 export const FREE_MODELS_DIFF = {
   "added": [],
   "removed": []
@@ -922,6 +922,94 @@ export const REGISTRY_PROVIDERS = [
   "fmaBuiltIn": false,
   "signupUrl": "https://try.digitalocean.com/heroku-migration/",
   "notes": "$200/60 days claim by Dec 31, 2026, card required."
+},
+{
+  "id": "malibu",
+  "name": "Malibu",
+  "type": "cloud",
+  "wire": "openai",
+  "base": "https://malibu.tech/docs/getting-started/api-key",
+  "keyEnv": "MALIBU_API_KEY",
+  "fmaBuiltIn": false,
+  "signupUrl": "https://malibu.tech/docs/getting-started/api-key",
+  "notes": "RELAY: 1M tokens/day, community Mac pool, do not send sensitive code. See docs for API base URL."
+},
+{
+  "id": "kado",
+  "name": "Kado",
+  "type": "cloud",
+  "wire": "openai",
+  "base": "https://api.kado.so/v1",
+  "keyEnv": "KADO_API_KEY",
+  "fmaBuiltIn": false,
+  "signupUrl": "https://kado.so/free-llm-api",
+  "notes": "RELAY: ad-funded, 2M tokens/user/day, replies may include labeled deals."
+},
+{
+  "id": "krafton-raon",
+  "name": "KRAFTON Raon",
+  "type": "cloud",
+  "wire": "openai",
+  "base": "https://raon.krafton.ai/en/docs/usage",
+  "keyEnv": "RAON_API_KEY",
+  "fmaBuiltIn": false,
+  "signupUrl": "https://raon.krafton.ai/en/docs/usage",
+  "notes": "Free limited-time raon-1-mini API; free inputs may train, opt out in settings. See docs for API base URL."
+},
+{
+  "id": "sybil",
+  "name": "Sybil",
+  "type": "cloud",
+  "wire": "openai",
+  "base": "https://sybil.com/pricing",
+  "keyEnv": "SYBIL_API_KEY",
+  "fmaBuiltIn": false,
+  "signupUrl": "https://sybil.com/pricing",
+  "notes": "Free preview until Jan 1, 2027 9:00 AM PT, no free plan after. See pricing/docs for API base URL."
+},
+{
+  "id": "munito-ai",
+  "name": "Munito AI",
+  "type": "cloud",
+  "wire": "openai",
+  "base": "https://docs.munito.ai/rate-limits",
+  "keyEnv": "MUNITO_API_KEY",
+  "fmaBuiltIn": false,
+  "signupUrl": "https://docs.munito.ai/rate-limits",
+  "notes": "Free tier 1M-4M tokens/day/model, spare capacity. See docs for API base URL."
+},
+{
+  "id": "liquid-ai",
+  "name": "Liquid AI",
+  "type": "cloud",
+  "wire": "openai",
+  "base": "https://docs.liquid.ai/api/guides/billing",
+  "keyEnv": "LIQUID_API_KEY",
+  "fmaBuiltIn": false,
+  "signupUrl": "https://docs.liquid.ai/api/guides/billing",
+  "notes": "$2 trial credit, 364 days, no card while it lasts. See docs for API base URL."
+},
+{
+  "id": "ai21-studio",
+  "name": "AI21 Studio",
+  "type": "cloud",
+  "wire": "openai",
+  "base": "https://www.ai21.com/pricing",
+  "keyEnv": "AI21_API_KEY",
+  "fmaBuiltIn": false,
+  "signupUrl": "https://www.ai21.com/pricing",
+  "notes": "$10 new-account credit, no card for trial. See docs for API base URL."
+},
+{
+  "id": "infercom",
+  "name": "Infercom",
+  "type": "cloud",
+  "wire": "openai",
+  "base": "https://infercom.ai/pricing/",
+  "keyEnv": "INFERCOM_API_KEY",
+  "fmaBuiltIn": false,
+  "signupUrl": "https://infercom.ai/pricing/",
+  "notes": "EUR 5 credit, 30 days, EU-hosted models. See docs for API base URL."
 }
 ];
 export const FREE_OFFERS = [
@@ -2052,5 +2140,162 @@ export const FREE_OFFERS = [
     "url": "https://try.digitalocean.com/heroku-migration/",
     "verified": "2026-12-27",
     "expires": "2026-12-31"
+  },
+  {
+    "provider": "Malibu",
+    "category": "endpoint",
+    "badge": "1M TOKENS / DAY",
+    "credit": "1M tokens/day",
+    "duration": "Resets daily (UTC)",
+    "cardRequired": false,
+    "relay": true,
+    "summary": "Relay warning: community Apple Silicon Mac pool processes prompts in host memory, not a hardware TEE. Do not send sensitive code. 1M free tokens/day on eligible models for Google/GitHub sign-in, no card. Brand-new empty wallets may start at 0 until funded or active.",
+    "url": "https://malibu.tech/docs/getting-started/api-key",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "Kado",
+    "category": "endpoint",
+    "badge": "2M TOKENS / DAY",
+    "credit": "2M tokens/user/day",
+    "duration": "Resets daily (UTC)",
+    "cardRequired": false,
+    "relay": true,
+    "summary": "Relay warning: ad-funded gateway, replies can include a clearly labeled deal. Do not send sensitive code. Per end user 1,000 requests or 2M effective tokens/day, 60/min, no card, email verification. Model: DeepSeek-V4.1-Flash-1017 (128K).",
+    "url": "https://kado.so/free-llm-api",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "KRAFTON Raon",
+    "category": "endpoint",
+    "badge": "FREE (LIMITED TIME)",
+    "credit": "Free API",
+    "duration": "Limited time, no end date published",
+    "cardRequired": false,
+    "summary": "First-party raon-1-mini API free for a limited time, 262K context, Korean/English. No card step stated in official docs. Warning: free-use inputs/outputs may be pseudonymized and used for training, opt out in account settings.",
+    "url": "https://raon.krafton.ai/en/docs/usage",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "Sybil",
+    "category": "endpoint",
+    "badge": "FREE UNTIL JAN 1",
+    "credit": "Free preview",
+    "duration": "Free until Jan 1, 2027 9:00 AM PT",
+    "cardRequired": false,
+    "summary": "All open models free in chat and OpenAI-compatible API during preview. No free plan after Jan 1, 2027 9:00 AM Pacific. Card requirement not stated on pricing page.",
+    "url": "https://sybil.com/pricing",
+    "verified": "2026-12-28",
+    "expires": "2027-01-01"
+  },
+  {
+    "provider": "Munito AI",
+    "category": "endpoint",
+    "badge": "1M-4M TOKENS / DAY",
+    "credit": "1M-4M tokens/day/model",
+    "duration": "Resets daily (UTC)",
+    "cardRequired": false,
+    "summary": "Free tier daily tokens per organization per model: 1M/day on DeepSeek V4.1 Flash and GLM-5.3-Flash, 4M/day on other chat models, 256K max per request, spare-capacity priority. Card requirement not stated in docs.",
+    "url": "https://docs.munito.ai/rate-limits",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "Liquid AI",
+    "category": "trial",
+    "badge": "$2 TRIAL CREDIT",
+    "credit": "$2",
+    "duration": "364 days",
+    "cardRequired": false,
+    "summary": "One-time $2 trial credit for personal workspace, usable 364 days, no card while it lasts. Requests pause when credit runs out until a card is added. First-party LFM models.",
+    "url": "https://docs.liquid.ai/api/guides/billing",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "AI21 Studio",
+    "category": "trial",
+    "badge": "$10 TRIAL CREDIT",
+    "credit": "$10",
+    "duration": "3 months per docs",
+    "cardRequired": false,
+    "summary": "$10 credit for new accounts, no credit card required for the trial. Official docs say good for three months; signup may show a shorter window, check at claim. Jamba Mini and Jamba Large APIs.",
+    "url": "https://www.ai21.com/pricing",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "Infercom",
+    "category": "trial",
+    "badge": "EUR 5 CREDIT",
+    "credit": "EUR 5 (approx $5.80)",
+    "duration": "30 days",
+    "cardRequired": true,
+    "summary": "EUR 5 complimentary credit for new accounts, expires 30 days after account creation per official terms. EU-hosted gpt-oss-120b, Gemma 4 31B, Whisper Large v3. No training on inputs/outputs. Card requirement for trial not confirmed; pay-as-you-go needs a card.",
+    "url": "https://infercom.ai/pricing/",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "Exa for Open Source",
+    "category": "oss-grant",
+    "badge": "UP TO $10K / MONTH",
+    "credit": "Up to $10,000/month",
+    "duration": "Monthly reset",
+    "cardRequired": true,
+    "summary": "Open source grant: up to $10,000 Exa search API credits per project per month, select projects up to $1,000/month cash. Public GitHub repo with OSI-approved license, forks and archived repos excluded. Card requirement not stated on official page.",
+    "url": "https://exa.ai/oss",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "Sarvam AI Startup Program",
+    "category": "cloud-credit",
+    "badge": "6-12 MONTHS CREDITS",
+    "credit": "Credits sized to use case",
+    "duration": "Program term, see summary",
+    "cardRequired": true,
+    "summary": "India startup program: 6-12 months of API credits sized to use case, stage and scale; FAQ also says credits valid for a 3-6 month program term with no rollover, so confirm term at approval. Must display Powered by Sarvam. Card requirement not stated.",
+    "url": "https://web.sarvam.dev/startup-program",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "Kiro for Startups",
+    "category": "cloud-credit",
+    "badge": "1 YEAR PRO+ CREDITS",
+    "credit": "Up to 30 users Pro+",
+    "duration": "Credits expire 1 year after issue",
+    "cardRequired": true,
+    "summary": "Up to 1 year of Kiro Pro+ credits: Starter up to 2 users, Growth up to 10, Scale up to 30. Early stage to Series A, business-domain email and matching AWS account required; active AWS Activate participants are not eligible. Auto-bills at standard Pro+ rates after credits. Limited time, no deadline date on official page.",
+    "url": "https://kiro.dev/startups/",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "Keenable for Startups",
+    "category": "cloud-credit",
+    "badge": "$5,000 CREDITS",
+    "credit": "$5,000",
+    "duration": "6 months",
+    "cardRequired": true,
+    "summary": "$5,000 Keenable search API credits, about 1.25M requests, valid 6 months with continuous daily spend. For AI teams under $50M funding and backed or partner startups. Separate free tier is 100K requests/month with no card. Startup card requirement not stated.",
+    "url": "https://keenable.ai/startups",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "Sail for Startups",
+    "category": "cloud-credit",
+    "badge": "UP TO $10,000 CREDITS",
+    "credit": "Up to $10,000",
+    "duration": "See official page",
+    "cardRequired": true,
+    "summary": "Up to $10,000 free credits in one balance for Sail inference and Sailboxes. Duration, card and detailed eligibility are not stated in the official page text, confirm during application.",
+    "url": "https://www.sailresearch.com/startups",
+    "verified": "2026-12-28"
+  },
+  {
+    "provider": "You.com Startup Grant",
+    "category": "cloud-credit",
+    "badge": "UP TO $1,000 + $100",
+    "credit": "Up to $1,000 + $100 signup",
+    "duration": "Grant credits expire in 6 months",
+    "cardRequired": false,
+    "summary": "Up to $1,000 You.com search and research API credits plus $100 free credits on signup, no credit card required. Under 25 employees, pre-seed to Series A, corporate email required, rolling review.",
+    "url": "https://you.com/startup-grant",
+    "verified": "2026-12-28"
   }
 ];
