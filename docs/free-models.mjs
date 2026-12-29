@@ -1,4 +1,4 @@
-// Auto-generated daily from OpenRouter public :free catalog + registry/providers.json
+// Auto-generated daily from OpenRouter public :free catalog + docs/data.json
 // Keeps docs/index.html strictly offline (default-src 'self'; connect-src 'none').
 export const FREE_MODELS_UPDATED = "2026-12-29";
 export const FREE_MODELS_DIFF = {
@@ -185,28 +185,6 @@ export const REGISTRY_PROVIDERS = [
     "fmaBuiltIn": true,
     "signupUrl": "https://cloud.cerebras.ai/",
     "notes": "High-throughput OpenAI-compatible endpoint with a free tier."
-  },
-  {
-    "id": "mistral",
-    "name": "Mistral",
-    "type": "cloud",
-    "wire": "openai",
-    "base": "https://api.mistral.ai/v1",
-    "keyEnv": "MISTRAL_API_KEY",
-    "fmaBuiltIn": true,
-    "signupUrl": "https://console.mistral.ai/api-keys",
-    "notes": "Free experiment tier via La Plateforme (check current rate limits)."
-  },
-  {
-    "id": "github-models",
-    "name": "GitHub Models",
-    "type": "cloud",
-    "wire": "openai",
-    "base": "https://models.inference.ai.azure.com",
-    "keyEnv": "GITHUB_TOKEN",
-    "fmaBuiltIn": false,
-    "signupUrl": "https://github.com/marketplace/models",
-    "notes": "Free rate-limited prototyping using a GitHub account token. Add via customProviders in fma.json."
   },
   {
     "id": "cloudflare-workers-ai",

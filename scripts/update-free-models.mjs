@@ -60,12 +60,13 @@ const nextSet = new Set(models.map((m) => m.id));
 const added = models.map((m) => m.id).filter((id) => !prevSet.has(id));
 const removed = prevIds.filter((id) => !nextSet.has(id));
 
-// Load community/maintainer provider & offer registry.
-const registry = JSON.parse(readFileSync('registry/providers.json', 'utf8'));
+// Providers/offers source of truth is docs/data.json (daily maintenance).
+// registry/providers.json lags behind; reading it here reverted FREE_OFFERS.
+const registry = JSON.parse(readFileSync('docs/data.json', 'utf8'));
 
 const updated = new Date().toISOString().slice(0, 10);
 const out = [
-  '// Auto-generated daily from OpenRouter public :free catalog + registry/providers.json',
+  '// Auto-generated daily from OpenRouter public :free catalog + docs/data.json',
   '// Keeps docs/index.html strictly offline (default-src \'self\'; connect-src \'none\').',
   `export const FREE_MODELS_UPDATED = ${JSON.stringify(updated)};`,
   `export const FREE_MODELS_DIFF = ${JSON.stringify({ added, removed }, null, 2)};`,
