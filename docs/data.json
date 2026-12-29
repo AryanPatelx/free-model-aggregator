@@ -1,15 +1,15 @@
 {
   "name": "Free Model Aggregator (FMA)",
   "version": "0.5.0",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "license": "MIT",
   "counts": {
-    "offers": 115,
-    "trialsAndCredits": 66,
-    "freeApis": 49,
-    "providers": 79,
-    "noCardTrials": 40,
-    "relays": 17,
+    "offers": 121,
+    "trialsAndCredits": 69,
+    "freeApis": 52,
+    "providers": 85,
+    "noCardTrials": 41,
+    "relays": 18,
     "openRouterFreeModels": 14
   },
   "providers": [
@@ -881,6 +881,72 @@
       "fmaBuiltIn": false,
       "signupUrl": "https://infercom.ai/pricing/",
       "notes": "EUR 5 credit, 30 days, EU-hosted models. See docs for API base URL."
+    },
+    {
+      "id": "clod",
+      "name": "CLoD",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://api.clod.io/v1",
+      "keyEnv": "CLOD_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://clod.io/pricing",
+      "notes": "50 requests + 200K tokens/day free, plus 5 images and 3 videos a day, no card."
+    },
+    {
+      "id": "dl-new",
+      "name": "dl.new",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://api.dl.new/v1",
+      "keyEnv": "DL_NEW_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://dl.new/docs/limits",
+      "notes": "Relay router. 10M DeepSeek V4.1 Flash tokens/week free, GitHub sign-in, no card. Do not send sensitive code."
+    },
+    {
+      "id": "edgeone-makers",
+      "name": "Tencent EdgeOne Makers",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://ai-gateway.edgeone.link/v1",
+      "keyEnv": "EDGEONE_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://pages.edgeone.ai/use-cases/ai-deployment",
+      "notes": "500K built-in model tokens/month free, no card, limited-time quota."
+    },
+    {
+      "id": "berget-ai",
+      "name": "Berget AI",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://api.berget.ai/v1",
+      "keyEnv": "BERGET_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://berget.ai/en/pricing",
+      "notes": "EUR 5 trial starting credits, card required at signup, EU-hosted."
+    },
+    {
+      "id": "entrim",
+      "name": "Entrim",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://api.entrim.ai/v1",
+      "keyEnv": "ENTRIM_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://entrim.ai/pricing",
+      "notes": "$10 new-user credit, card hold to claim, expires 14 days after grant."
+    },
+    {
+      "id": "deepgram",
+      "name": "Deepgram",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://deepgram.com/pricing",
+      "keyEnv": "DEEPGRAM_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://deepgram.com/pricing",
+      "notes": "$200 signup credit for voice APIs, no card. See docs for API base URL."
     }
   ],
   "offers": [
@@ -2168,6 +2234,73 @@
       "summary": "Up to $1,000 You.com search and research API credits plus $100 free credits on signup, no credit card required. Under 25 employees, pre-seed to Series A, corporate email required, rolling review.",
       "url": "https://you.com/startup-grant",
       "verified": "2026-12-28"
+    },
+    {
+      "provider": "CLoD",
+      "category": "endpoint",
+      "badge": "200K TOKENS / DAY",
+      "credit": "50 requests + 200K tokens/day",
+      "duration": "Resets daily",
+      "cardRequired": false,
+      "summary": "Free tier on one OpenAI-compatible key: 50 text requests and 200K tokens a day on free models (up to 8K input / 2K output per request), plus 5 free images and 3 free videos a day. No credit card required; free requests are never charged.",
+      "url": "https://clod.io/pricing",
+      "verified": "2026-12-29"
+    },
+    {
+      "provider": "dl.new",
+      "category": "endpoint",
+      "badge": "10M TOKENS / WEEK",
+      "credit": "10M DeepSeek V4.1 Flash tokens/week",
+      "duration": "Resets Monday 00:00 UTC",
+      "cardRequired": false,
+      "relay": true,
+      "summary": "Warning: community router relay, do not send sensitive code. Free plan gives 10M DeepSeek V4.1 Flash tokens per week, GitHub sign-in, no card. Requests pause at the limit with no overage charge. OpenAI-compatible API.",
+      "url": "https://dl.new/docs/limits",
+      "verified": "2026-12-29"
+    },
+    {
+      "provider": "Tencent EdgeOne Makers",
+      "category": "endpoint",
+      "badge": "500K TOKENS / MONTH",
+      "credit": "500K built-in model tokens/month",
+      "duration": "Monthly, limited-time free quota",
+      "cardRequired": false,
+      "summary": "Tencent Cloud EdgeOne Makers free plan: 500K tokens a month on built-in models (DeepSeek, MiniMax, Hunyuan and more) via its OpenAI-compatible AI gateway, shared across projects. No credit card required. Limited-time quota, may change after general availability.",
+      "url": "https://pages.edgeone.ai/use-cases/ai-deployment",
+      "verified": "2026-12-29"
+    },
+    {
+      "provider": "Berget AI",
+      "category": "trial",
+      "badge": "EUR 5 CREDIT",
+      "credit": "EUR 5 (approx $5.80)",
+      "duration": "One-time starting credit",
+      "cardRequired": true,
+      "summary": "Trial plan at EUR 0/month with EUR 5 free starting credits for the serverless open-model API, EU-hosted in Sweden, standard rate limits. Card required at signup to prevent abuse, nothing charged on Trial. Continued access after credits needs a plan from EUR 25/month.",
+      "url": "https://berget.ai/en/pricing",
+      "verified": "2026-12-29"
+    },
+    {
+      "provider": "Entrim",
+      "category": "trial",
+      "badge": "$10 CREDIT",
+      "credit": "$10",
+      "duration": "Claim within 7 days, expires 14 days after grant",
+      "cardRequired": true,
+      "summary": "$10 free credits for new users on the serverless open-model API, EU-hosted in Slovenia. Card authorization hold required to claim; credit must be claimed within 7 days of email verification and expires 14 days after grant unless a paid top-up is made. Not available in every country.",
+      "url": "https://entrim.ai/pricing",
+      "verified": "2026-12-29"
+    },
+    {
+      "provider": "Deepgram",
+      "category": "trial",
+      "badge": "$200 CREDIT",
+      "credit": "$200",
+      "duration": "No expiration per pricing page",
+      "cardRequired": false,
+      "summary": "$200 free credit on signup for speech-to-text, text-to-speech and Voice Agent APIs, roughly 43,000 minutes of Nova-3 transcription. No credit card required to start, no minimums. Developer docs mention promotional credits may expire one year from signup.",
+      "url": "https://deepgram.com/pricing",
+      "verified": "2026-12-29"
     }
   ],
   "openRouterFreeModels": [
