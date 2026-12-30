@@ -1,6 +1,6 @@
 // Auto-generated daily from OpenRouter public :free catalog + docs/data.json
 // Keeps docs/index.html strictly offline (default-src 'self'; connect-src 'none').
-export const FREE_MODELS_UPDATED = "2026-12-29";
+export const FREE_MODELS_UPDATED = "2026-12-30";
 export const FREE_MODELS_DIFF = {
   "added": [],
   "removed": []
@@ -2408,5 +2408,98 @@ export const FREE_OFFERS = [
     "summary": "$200 free credit on signup for speech-to-text, text-to-speech and Voice Agent APIs, roughly 43,000 minutes of Nova-3 transcription. No credit card required to start, no minimums. Developer docs mention promotional credits may expire one year from signup.",
     "url": "https://deepgram.com/pricing",
     "verified": "2026-12-29"
+  },
+  {
+    "provider": "Smallest.ai Startup Grants",
+    "category": "cloud-credit",
+    "badge": "$10,000 GRANT",
+    "credit": "$10,000",
+    "duration": "Up to 6 months, application required",
+    "cardRequired": true,
+    "summary": "Startup grant: selected voice startups with 20 or fewer employees get $10,000 in Voice Agent Platform credits for up to 6 months, from a $500K pool. Voice must be a core product capability, teams worldwide, bootstrapped welcome. Card requirement not stated on official page.",
+    "url": "https://smallest.ai/grants",
+    "verified": "2026-12-30"
+  },
+  {
+    "provider": "Speko Startup Program",
+    "category": "cloud-credit",
+    "badge": "$1,000 CREDITS",
+    "credit": "$1,000 + $5 signup",
+    "duration": "Batch 01, application required",
+    "cardRequired": true,
+    "relay": true,
+    "summary": "Warning: voice router relay across 37 speech and language providers, do not send sensitive code. Accepted Batch 01 startups get $1,000 in credits (about 185 voice hours), idea-stage welcome, demo optional. Every account also starts with $5 signup credit. Card requirement not stated on official pages.",
+    "url": "https://speko.ai/startups",
+    "verified": "2026-12-30"
+  },
+  {
+    "provider": "Bytez",
+    "category": "endpoint",
+    "badge": "$1 / 4 WEEKS",
+    "credit": "$1 every 4 weeks",
+    "duration": "Refreshes every 4 weeks",
+    "cardRequired": true,
+    "relay": true,
+    "summary": "Warning: aggregator relay for closed models, do not send sensitive code. Free plan gives $1 in credits refreshed every 4 weeks for open models up to 7B and closed providers, 1 concurrent open-model request. Each grant expires after 4 weeks. Card requirement not stated in official docs.",
+    "url": "https://docs.bytez.com/model-api/docs/billing",
+    "verified": "2026-12-30"
+  },
+  {
+    "provider": "Inpherio",
+    "category": "endpoint",
+    "badge": "25 CALLS / DAY",
+    "credit": "25 calls + 20K tokens/day",
+    "duration": "Daily reset, no end date stated",
+    "cardRequired": false,
+    "relay": true,
+    "summary": "Warning: marketplace relay, models run by third-party hosts who can read prompts, do not send sensitive code. Free open models at 25 calls and 20,000 tokens per day via OpenAI-compatible API, no card, verified email and 2FA required. VPN or hosting-network signups get no free models.",
+    "url": "https://www.inpherio.co.uk/free-models",
+    "verified": "2026-12-30"
+  },
+  {
+    "provider": "Xpectrum AI",
+    "category": "trial",
+    "badge": "$10 CREDIT",
+    "credit": "$10",
+    "duration": "One-time signup credit",
+    "cardRequired": false,
+    "summary": "$10 free credit on signup for an agentic app platform billed per app execution, no credit card to start. Third-party model and tool charges pass through at cost on top, so the credit covers platform usage first.",
+    "url": "https://xpectrum.dev/pricing",
+    "verified": "2026-12-30"
+  },
+  {
+    "provider": "GenMagic",
+    "category": "trial",
+    "badge": "$0.50 + 50 CALLS / DAY",
+    "credit": "$0.50 starter credit",
+    "duration": "50 free calls/day claimed",
+    "cardRequired": false,
+    "relay": true,
+    "summary": "Warning: multi-model aggregator relay, do not send sensitive code. $0.50 starter credit after email verification plus a claimed 50 free calls per day across 460+ video, image, audio and LLM models via one OpenAI-compatible key, no card. Which models the free calls cover is not specified.",
+    "url": "https://genmagic.co/developers",
+    "verified": "2026-12-30"
+  },
+  {
+    "provider": "NovAI",
+    "category": "trial",
+    "badge": "$2 + 10 CALLS / DAY",
+    "credit": "$2 welcome credit",
+    "duration": "10 free calls/day, resets 00:00 UTC+8",
+    "cardRequired": false,
+    "relay": true,
+    "summary": "Warning: Chinese-model gateway relay, do not send sensitive code. $2 welcome credit on email verification plus 10 free GLM flash-model calls per day (chat, image, video, max 5 videos/day), no card or phone. Never-topped-up accounts get a watermark on generated output.",
+    "url": "https://aiapi-pro.com/free/index.html",
+    "verified": "2026-12-30"
+  },
+  {
+    "provider": "Sakura AI Engine",
+    "category": "endpoint",
+    "badge": "3,000 REQ / MONTH",
+    "credit": "3,000 chat requests/month",
+    "duration": "Monthly reset, sign-up cap applies",
+    "cardRequired": true,
+    "summary": "Japanese cloud free plan: 3,000 chat requests per month across hosted open models (gpt-oss-120b, Kimi, GLM, DeepSeek, Qwen, Gemma) plus 10,000 embeddings, 50 transcription and 50 speech requests. Credit card registration and phone verification required to start, overage is rate-limited, never auto-billed.",
+    "url": "https://ai.sakura.ad.jp/sakura-ai/ai-engine/",
+    "verified": "2026-12-30"
   }
 ];
