@@ -1054,6 +1054,94 @@ export const REGISTRY_PROVIDERS = [
     "fmaBuiltIn": false,
     "signupUrl": "https://deepgram.com/pricing",
     "notes": "$200 signup credit for voice APIs, no card. See docs for API base URL."
+  },
+  {
+    "id": "smallest-ai-startup-grants",
+    "name": "Smallest.ai Startup Grants",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://smallest.ai/grants",
+    "keyEnv": "SMALLEST_AI_STARTUP_GRANTS_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://smallest.ai/grants",
+    "notes": "Startup grant: selected voice startups with 20 or fewer employees get $10,000 in Voice Agent Platform credits for up to 6 months, from a $50"
+  },
+  {
+    "id": "speko-startup-program",
+    "name": "Speko Startup Program",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://speko.ai/startups",
+    "keyEnv": "SPEKO_STARTUP_PROGRAM_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://speko.ai/startups",
+    "notes": "Warning: voice router relay across 37 speech and language providers, do not send sensitive code. Accepted Batch 01 startups get $1,000 in cr"
+  },
+  {
+    "id": "bytez",
+    "name": "Bytez",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://docs.bytez.com/model-api/docs/billing",
+    "keyEnv": "BYTEZ_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://docs.bytez.com/model-api/docs/billing",
+    "notes": "Warning: aggregator relay for closed models, do not send sensitive code. Free plan gives $1 in credits refreshed every 4 weeks for open mode"
+  },
+  {
+    "id": "inpherio",
+    "name": "Inpherio",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://www.inpherio.co.uk/free-models",
+    "keyEnv": "INPHERIO_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://www.inpherio.co.uk/free-models",
+    "notes": "Warning: marketplace relay, models run by third-party hosts who can read prompts, do not send sensitive code. Free open models at 25 calls a"
+  },
+  {
+    "id": "xpectrum-ai",
+    "name": "Xpectrum AI",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://xpectrum.dev/pricing",
+    "keyEnv": "XPECTRUM_AI_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://xpectrum.dev/pricing",
+    "notes": "$10 free credit on signup for an agentic app platform billed per app execution, no credit card to start. Third-party model and tool charges "
+  },
+  {
+    "id": "genmagic",
+    "name": "GenMagic",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://genmagic.co/developers",
+    "keyEnv": "GENMAGIC_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://genmagic.co/developers",
+    "notes": "Warning: multi-model aggregator relay, do not send sensitive code. $0.50 starter credit after email verification plus a claimed 50 free call"
+  },
+  {
+    "id": "novai",
+    "name": "NovAI",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://aiapi-pro.com/free/index.html",
+    "keyEnv": "NOVAI_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://aiapi-pro.com/free/index.html",
+    "notes": "Warning: Chinese-model gateway relay, do not send sensitive code. $2 welcome credit on email verification plus 10 free GLM flash-model calls"
+  },
+  {
+    "id": "sakura-ai-engine",
+    "name": "Sakura AI Engine",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://ai.sakura.ad.jp/sakura-ai/ai-engine/",
+    "keyEnv": "SAKURA_AI_ENGINE_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://ai.sakura.ad.jp/sakura-ai/ai-engine/",
+    "notes": "Japanese cloud free plan: 3,000 chat requests per month across hosted open models (gpt-oss-120b, Kimi, GLM, DeepSeek, Qwen, Gemma) plus 10,0"
   }
 ];
 export const FREE_OFFERS = [
