@@ -1186,6 +1186,17 @@ export const REGISTRY_PROVIDERS = [
     "fmaBuiltIn": false,
     "signupUrl": "https://langsearch.com/pricing",
     "notes": "Free web search API, daily token allowance (ceiling unpublished) resets 00:00 UTC, no card, 5 RPS new accounts."
+  },
+  {
+    "id": "system-duo",
+    "name": "System Duo (vLLM Semantic Router)",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://app.vllm-sr.ai",
+    "keyEnv": "SYSTEM_DUO_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://app.vllm-sr.ai",
+    "notes": "Warning: router relay, requests logged, do not send sensitive code. Free key no signup/card, 10B tokens/day, 2M req/day, 720 RPM, 30M TPM, vllm-sr/auto, 1M context. Research/evaluation only, no commercial use."
   }
 ];
 export const FREE_OFFERS = [
@@ -1199,17 +1210,6 @@ export const FREE_OFFERS = [
     "summary": "DeepSeek V4.1 Flash (live-verified via /v1/models) and GLM 5.3 (user-reported unlimited). Anthropic-compatible for Claude Code.",
     "url": "https://freepi.ai/",
     "verified": "2026-12-25"
-  },
-  {
-    "id": "system-duo",
-    "name": "System Duo (vLLM Semantic Router)",
-    "type": "cloud",
-    "wire": "openai",
-    "base": "https://app.vllm-sr.ai",
-    "keyEnv": "SYSTEM_DUO_API_KEY",
-    "fmaBuiltIn": false,
-    "signupUrl": "https://app.vllm-sr.ai",
-    "notes": "Warning: router relay, requests logged, do not send sensitive code. Free key no signup/card, 10B tokens/day, 2M req/day, 720 RPM, 30M TPM, vllm-sr/auto, 1M context. Research/evaluation only, no commercial use."
   },
   {
     "provider": "Google Gemini API / AI Studio",
@@ -2690,8 +2690,8 @@ export const FREE_OFFERS = [
     "summary": "Free web search API for agents: $0 plan, no card, daily token allowance (exact ceiling unpublished, shown in dashboard) resetting 00:00 UTC. All features included: snippets, full webpage text, date/domain filters, up to 50 results per request, MCP access. New accounts start at 5 requests/second.",
     "url": "https://langsearch.com/pricing",
     "verified": "2026-12-31"
-  }
-  ,{
+  },
+  {
     "provider": "System Duo (vLLM Semantic Router)",
     "category": "endpoint",
     "badge": "10B TOKENS / DAY",
