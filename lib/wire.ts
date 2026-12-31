@@ -959,12 +959,18 @@ export async function* anthropicEventsFromOpenAI(upstream: ReadableStream<Uint8A
       return out;
     }
     if (!isRecord(chunk)) return out;
+    const choices = Array.isArray(chunk.choices) ? chunk.choices : [];
+    const choice = isRecord(choices[0]) ? choices[0] : null;
+    // Once streaming has begun, an upstream failure cannot be retried as a
+    // normal answer. Do not expose provider diagnostics in the client error.
+    if (chunk.error || choice?.error || choice?.finish_reason === 'error') {
+      finished = true;
+      return [sseEvent('error', anthropicError('api_error', 'Upstream stream failed'))];
+    }
     if (isRecord(chunk.usage)) {
       inputTokens = numberOrZero(chunk.usage.prompt_tokens);
       outputTokens = numberOrZero(chunk.usage.completion_tokens);
     }
-    const choices = Array.isArray(chunk.choices) ? chunk.choices : [];
-    const choice = isRecord(choices[0]) ? choices[0] : null;
     if (choice === null) return out;
     const delta = isRecord(choice.delta) ? choice.delta : {};
     out.push(...startEvents());

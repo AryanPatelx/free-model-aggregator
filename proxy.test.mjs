@@ -1723,3 +1723,47 @@ test('half-open provider reservation also excludes speculative request to anothe
   await new Response(result.stream).text();
   assert.equal(store.circuitStatus('ollama'), 'closed');
 });
+
+test('synthetic Anthropic-translated stream reports postcommit SSE error and releases winner', {timeout: 3000}, async () => {
+  const primary = controlledSse();
+  let signal;
+  let calls = 0;
+  const route = createProxyRouter({
+    env: {}, timeout: 500,
+    request: async (_url, init) => {
+      calls += 1;
+      signal = init.signal;
+      primary.push(event('partial fixture response'));
+      return primary.response;
+    },
+  });
+  const result = await route(hedgeModels, hedgePayload, {clientApi: 'anthropic'});
+  primary.push('data: {"choices":[{"delta":{"content":""},"finish_reason":"error"}],"error":{"code":429,"message":"private fixture diagnostics"}}\n\n');
+  // Leave the provider stream open to prove the translator releases it, rather than waiting for EOF.
+  const output = await new Response(result.stream).text();
+  assert.match(output, /partial fixture response/);
+  assert.match(output, /event: error\ndata: {"type":"error","error":{"type":"api_error","message":"Upstream stream failed"}}/);
+  assert.doesNotMatch(output, /message_stop|message_delta|private fixture diagnostics/);
+  assert.equal(calls, 1);
+  assert.equal(signal.aborted, true);
+  assert.equal(primary.cancelled, 1);
+});
+
+test('synthetic Anthropic request still fails over before commitment on SSE error', {timeout: 3000}, async () => {
+  const calls = [];
+  const route = createProxyRouter({
+    env: {}, timeout: 500,
+    request: async (url) => {
+      calls.push(url);
+      if (calls.length === 1) return sseResponse(['data: {"error":{"code":503}}\n\n']);
+      return sseResponse([event('backup fixture response'), 'data: [DONE]\n\n']);
+    },
+  });
+  const result = await route(hedgeModels, hedgePayload, {clientApi: 'anthropic'});
+  const output = await new Response(result.stream).text();
+  assert.equal(result.source, 'lmstudio');
+  assert.equal(calls.length, 2);
+  assert.match(output, /backup fixture response/);
+  assert.match(output, /event: message_stop/);
+  assert.doesNotMatch(output, /event: error/);
+});
