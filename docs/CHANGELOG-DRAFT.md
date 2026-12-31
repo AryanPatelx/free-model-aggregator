@@ -1,6 +1,6 @@
 # Free Model Aggregator - changelog draft
 
-Generated from catalog data updated 2026-12-30. Counts: 129 offers (74 trials and credits + 55 free APIs), 93 verified providers, 44 no-card trials, 23 relays labelled.
+Generated from catalog data updated 2026-12-31. Counts: 133 offers (76 trials and credits + 57 free APIs), 97 verified providers, 46 no-card trials, 25 relays labelled.
 
 ## Expiring soon
 - Router by Ramp: ends 2026-12-31 - https://router.com
@@ -8,6 +8,10 @@ Generated from catalog data updated 2026-12-30. Counts: 129 offers (74 trials an
 - Sybil: free preview ends 2027-01-01 9:00 AM Pacific - https://sybil.com/pricing
 
 ## Recently verified
+- Nace AI (Drex): $5 + $5 / MONTH (no card) - verified 2026-12-31
+- Token Harbor: FREE ALLOWANCE / 7 DAYS (relay, no card) - verified 2026-12-31
+- Refusio: $2 + 30 REQ / DAY (relay, no card) - verified 2026-12-31
+- LangSearch: FREE DAILY ALLOWANCE (no card) - verified 2026-12-31
 - Smallest.ai Startup Grants: $10,000 GRANT - verified 2026-12-30
 - Speko Startup Program: $1,000 CREDITS (relay) - verified 2026-12-30
 - Bytez: $1 / 4 WEEKS (relay) - verified 2026-12-30
@@ -33,19 +37,22 @@ Generated from catalog data updated 2026-12-30. Counts: 129 offers (74 trials an
 
 ## X post draft
 
-Free AI APIs and credits, verified: 129 offers across 93 providers, 44 trials need no card. Relays are labelled, dead tiers removed. Catalog + JSON API: https://freemodelsapi.pages.dev
+Free AI APIs and credits, verified: 133 offers across 97 providers, 46 trials need no card. Relays are labelled, dead tiers removed. Catalog + JSON API: https://freemodelsapi.pages.dev
 
 ## Reddit post draft
 
-Title: I maintain a verified catalog of 129 free LLM API offers (55 free APIs, 74 trials and credits)
+Title: I maintain a verified catalog of 133 free LLM API offers (57 free APIs, 76 trials and credits)
 
 Body: Every offer is checked on the official signup or pricing page, with limits, card requirements, and expiry dates where they exist. Community relays are flagged so you do not send sensitive code through them. Dead tiers (GitHub Models, Mistral free API, xAI credits) are excluded. There is a public JSON API at https://freemodelsapi.pages.dev/data.json and the site is open source (MIT): https://github.com/AryanPatelx/free-model-aggregator
 
 ## linux.do post draft
 
-Title: 免费 LLM API 与额度目录: 129 个已验证优惠
+Title: 免费 LLM API 与额度目录: 133 个已验证优惠
 
-正文: 目录包含 55 个免费 API 与 74 个试用/额度优惠,共 93 个已验证服务商,其中 41 个试用无需绑卡。社区中转(relay)均有标注,请勿发送敏感代码。已失效的免费层(GitHub Models、Mistral free API、xAI credits)已移除。站点: https://freemodelsapi.pages.dev ,JSON API: https://freemodelsapi.pages.dev/data.json
+正文: 目录包含 57 个免费 API 与 76 个试用/额度优惠,共 97 个已验证服务商,其中 46 个试用无需绑卡。社区中转(relay)均有标注,请勿发送敏感代码。已失效的免费层(GitHub Models、Mistral free API、xAI credits)已移除。站点: https://freemodelsapi.pages.dev ,JSON API: https://freemodelsapi.pages.dev/data.json
+
+## Update 2026-12-31
+Added 4 verified offers (133 total, 97 providers): Nace AI (Drex) $5 signup + $5/month, Token Harbor free 7-day allowance (relay), Refusio $2 + 30 req/day (relay), LangSearch free daily search allowance. Audit of 129 existing offer URLs: no confirmed dead offers (bot blocks/timeouts only; cheapllm.shop and Fireworks console unreachable from checker, recheck next run). Router by Ramp and DigitalOcean expire today 2026-12-31, Sybil 2027-01-01 9:00 AM Pacific; removal notes below stand.
 
 ## Update 2026-12-30
 Added 8 verified offers (129 total, 93 providers): Smallest.ai $10,000 grant, Speko $1,000 startup credits (relay), Bytez $1/4 weeks (relay), Inpherio 25 calls/day (relay, no card), Xpectrum $10, GenMagic $0.50 + 50 calls/day (relay), NovAI $2 + 10 calls/day (relay), Sakura AI Engine 3,000 req/month (card required). Audit of 121 existing offer URLs: no confirmed dead offers (bot blocks/timeouts only).

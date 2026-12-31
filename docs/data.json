@@ -1,15 +1,15 @@
 {
   "name": "Free Model Aggregator (FMA)",
   "version": "0.5.0",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "license": "MIT",
   "counts": {
-    "offers": 129,
-    "trialsAndCredits": 74,
-    "freeApis": 55,
-    "providers": 93,
-    "noCardTrials": 44,
-    "relays": 23,
+    "offers": 133,
+    "trialsAndCredits": 76,
+    "freeApis": 57,
+    "providers": 97,
+    "noCardTrials": 46,
+    "relays": 25,
     "openRouterFreeModels": 14
   },
   "providers": [
@@ -1035,6 +1035,50 @@
       "fmaBuiltIn": false,
       "signupUrl": "https://ai.sakura.ad.jp/sakura-ai/ai-engine/",
       "notes": "Japanese cloud free plan: 3,000 chat requests per month across hosted open models (gpt-oss-120b, Kimi, GLM, DeepSeek, Qwen, Gemma) plus 10,0"
+    },
+    {
+      "id": "nace-drex",
+      "name": "Nace AI (Drex)",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://console.nace.ai",
+      "keyEnv": "NACE_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://console.nace.ai/docs/drex/reference/pricing",
+      "notes": "$5 signup balance (expires 3 months) + $5 monthly allowance from month 2, no card with Google/GitHub 30d+ sign-in. Input-token-only billing."
+    },
+    {
+      "id": "token-harbor",
+      "name": "Token Harbor",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://tokenharbor.ai/v1",
+      "keyEnv": "TOKEN_HARBOR_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://tokenharbor.ai/pricing",
+      "notes": "Warning: gateway relay, do not send sensitive code; free prompts may be retained. Free allowance resets rolling 7 days, DeepSeek/MiMo :free models, no card."
+    },
+    {
+      "id": "refusio",
+      "name": "Refusio",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://api.refusio.com/v1",
+      "keyEnv": "REFUSIO_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://www.refusio.com/pricing",
+      "notes": "Warning: hosted-model gateway, do not send sensitive code. $2 welcome credit no card + 30 free DeepSeek Flash requests/day capped per request."
+    },
+    {
+      "id": "langsearch",
+      "name": "LangSearch",
+      "type": "cloud",
+      "wire": "openai",
+      "base": "https://langsearch.com/pricing",
+      "keyEnv": "LANGSEARCH_API_KEY",
+      "fmaBuiltIn": false,
+      "signupUrl": "https://langsearch.com/pricing",
+      "notes": "Free web search API, daily token allowance (ceiling unpublished) resets 00:00 UTC, no card, 5 RPS new accounts."
     }
   ],
   "offers": [
@@ -2482,6 +2526,52 @@
       "summary": "Japanese cloud free plan: 3,000 chat requests per month across hosted open models (gpt-oss-120b, Kimi, GLM, DeepSeek, Qwen, Gemma) plus 10,000 embeddings, 50 transcription and 50 speech requests. Credit card registration and phone verification required to start, overage is rate-limited, never auto-billed.",
       "url": "https://ai.sakura.ad.jp/sakura-ai/ai-engine/",
       "verified": "2026-12-30"
+    },
+    {
+      "provider": "Nace AI (Drex)",
+      "category": "trial",
+      "badge": "$5 + $5 / MONTH",
+      "credit": "$5 signup balance + $5 monthly allowance",
+      "duration": "Signup balance expires in 3 months; monthly allowance from month 2",
+      "cardRequired": false,
+      "summary": "Decision-model API (Drex Max v2.5) billed per input token only ($0.035 per 1M input, output unbilled), so the $5 signup balance covers about 142M input tokens. Needs one proof of person: Google sign-in, GitHub account 30+ days old, or a verified card (no card needed with Google/GitHub). Monthly $5 allowance starts one month after sign-up and does not roll over.",
+      "url": "https://console.nace.ai/docs/drex/reference/pricing",
+      "verified": "2026-12-31"
+    },
+    {
+      "provider": "Token Harbor",
+      "category": "endpoint",
+      "badge": "FREE ALLOWANCE / 7 DAYS",
+      "credit": "Free allowance, resets rolling 7 days",
+      "duration": "Rolling 7-day reset",
+      "cardRequired": false,
+      "relay": true,
+      "summary": "Warning: multi-model gateway relay, do not send sensitive code; free-route prompts may be retained for diagnostics. $0 plan with a free allowance (exact size unpublished) resetting on a rolling 7-day period, covering DeepSeek V4.1 Flash and MiMo V2.6 Flash :free models via one OpenAI-compatible API, no card. Lineup rotates.",
+      "url": "https://tokenharbor.ai/pricing",
+      "verified": "2026-12-31"
+    },
+    {
+      "provider": "Refusio",
+      "category": "trial",
+      "badge": "$2 + 30 REQ / DAY",
+      "credit": "$2 welcome credit + free daily tier",
+      "duration": "Credit has no expiry stated; free tier resets daily",
+      "cardRequired": false,
+      "relay": true,
+      "summary": "Warning: hosted-model gateway, do not send sensitive code. New accounts get $2 prepaid credit, no card, plus a free DeepSeek V4.1 Flash tier of 30 requests/day (4,000 input / 256 output tokens per request, personal and evaluation use). Also lists abliterated Qwen and Muse Glimmer models billed per token.",
+      "url": "https://www.refusio.com/pricing",
+      "verified": "2026-12-31"
+    },
+    {
+      "provider": "LangSearch",
+      "category": "endpoint",
+      "badge": "FREE DAILY ALLOWANCE",
+      "credit": "Daily token allowance, $0 plan",
+      "duration": "Resets daily 00:00 UTC",
+      "cardRequired": false,
+      "summary": "Free web search API for agents: $0 plan, no card, daily token allowance (exact ceiling unpublished, shown in dashboard) resetting 00:00 UTC. All features included: snippets, full webpage text, date/domain filters, up to 50 results per request, MCP access. New accounts start at 5 requests/second.",
+      "url": "https://langsearch.com/pricing",
+      "verified": "2026-12-31"
     }
   ],
   "openRouterFreeModels": [
