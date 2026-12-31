@@ -1,6 +1,6 @@
 # Free Model Aggregator - changelog draft
 
-Generated from catalog data updated 2026-12-31. Counts: 133 offers (76 trials and credits + 57 free APIs), 97 verified providers, 46 no-card trials, 25 relays labelled.
+Generated from catalog data updated 2026-12-31. Counts: 134 offers (76 trials and credits + 58 free APIs), 98 verified providers, 46 no-card trials, 26 relays labelled.
 
 ## Expiring soon
 - Router by Ramp: ends 2026-12-31 - https://router.com
@@ -37,21 +37,22 @@ Generated from catalog data updated 2026-12-31. Counts: 133 offers (76 trials an
 
 ## X post draft
 
-Free AI APIs and credits, verified: 133 offers across 97 providers, 46 trials need no card. Relays are labelled, dead tiers removed. Catalog + JSON API: https://freemodelsapi.pages.dev
+Free AI APIs and credits, verified: 134 offers across 98 providers, 46 trials need no card. Relays are labelled, dead tiers removed. Catalog + JSON API: https://freemodelsapi.pages.dev
 
 ## Reddit post draft
 
-Title: I maintain a verified catalog of 133 free LLM API offers (57 free APIs, 76 trials and credits)
+Title: I maintain a verified catalog of 133 free LLM API offers (58 free APIs, 76 trials and credits)
 
 Body: Every offer is checked on the official signup or pricing page, with limits, card requirements, and expiry dates where they exist. Community relays are flagged so you do not send sensitive code through them. Dead tiers (GitHub Models, Mistral free API, xAI credits) are excluded. There is a public JSON API at https://freemodelsapi.pages.dev/data.json and the site is open source (MIT): https://github.com/AryanPatelx/free-model-aggregator
 
 ## linux.do post draft
 
-Title: 免费 LLM API 与额度目录: 133 个已验证优惠
+Title: 免费 LLM API 与额度目录: 134 个已验证优惠
 
-正文: 目录包含 57 个免费 API 与 76 个试用/额度优惠,共 97 个已验证服务商,其中 46 个试用无需绑卡。社区中转(relay)均有标注,请勿发送敏感代码。已失效的免费层(GitHub Models、Mistral free API、xAI credits)已移除。站点: https://freemodelsapi.pages.dev ,JSON API: https://freemodelsapi.pages.dev/data.json
+正文: 目录包含 58 个免费 API 与 76 个试用/额度优惠,共 98 个已验证服务商,其中 46 个试用无需绑卡。社区中转(relay)均有标注,请勿发送敏感代码。已失效的免费层(GitHub Models、Mistral free API、xAI credits)已移除。站点: https://freemodelsapi.pages.dev ,JSON API: https://freemodelsapi.pages.dev/data.json
 
 ## Update 2026-12-31
+Added System Duo (vLLM Semantic Router) free key, 10B tokens/day, no signup/card (relay, requests logged, research/evaluation only). Now 134 offers, 98 providers.
 Added 4 verified offers (133 total, 97 providers): Nace AI (Drex) $5 signup + $5/month, Token Harbor free 7-day allowance (relay), Refusio $2 + 30 req/day (relay), LangSearch free daily search allowance. Audit of 129 existing offer URLs: no confirmed dead offers (bot blocks/timeouts only; cheapllm.shop and Fireworks console unreachable from checker, recheck next run). Router by Ramp and DigitalOcean expire today 2026-12-31, Sybil 2027-01-01 9:00 AM Pacific; removal notes below stand.
 
 ## Update 2026-12-30

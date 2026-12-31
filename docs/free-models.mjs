@@ -1201,6 +1201,17 @@ export const FREE_OFFERS = [
     "verified": "2026-12-25"
   },
   {
+    "id": "system-duo",
+    "name": "System Duo (vLLM Semantic Router)",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://app.vllm-sr.ai",
+    "keyEnv": "SYSTEM_DUO_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://app.vllm-sr.ai",
+    "notes": "Warning: router relay, requests logged, do not send sensitive code. Free key no signup/card, 10B tokens/day, 2M req/day, 720 RPM, 30M TPM, vllm-sr/auto, 1M context. Research/evaluation only, no commercial use."
+  },
+  {
     "provider": "Google Gemini API / AI Studio",
     "category": "endpoint",
     "badge": "FREE",
@@ -2678,6 +2689,18 @@ export const FREE_OFFERS = [
     "cardRequired": false,
     "summary": "Free web search API for agents: $0 plan, no card, daily token allowance (exact ceiling unpublished, shown in dashboard) resetting 00:00 UTC. All features included: snippets, full webpage text, date/domain filters, up to 50 results per request, MCP access. New accounts start at 5 requests/second.",
     "url": "https://langsearch.com/pricing",
+    "verified": "2026-12-31"
+  }
+  ,{
+    "provider": "System Duo (vLLM Semantic Router)",
+    "category": "endpoint",
+    "badge": "10B TOKENS / DAY",
+    "credit": "10B tokens/day, free key, no signup",
+    "duration": "Resets daily; research and evaluation only",
+    "cardRequired": false,
+    "relay": true,
+    "summary": "Warning: router relay, requests are logged, do not send sensitive code. Free API key at app.vllm-sr.ai with no signup and no card: 10B tokens/day, 2M requests/day, 720 RPM, 30M TPM. Model vllm-sr/auto routes between Qwen4 35B A3B and Muse Glimmer 1.5 30B with 1M context. Research and evaluation use only, no commercial use.",
+    "url": "https://app.vllm-sr.ai",
     "verified": "2026-12-31"
   }
 ];
