@@ -385,7 +385,7 @@ export function anthropicToOpenAIResponse(body: Json, model: string): Json {
     if (!isRecord(block)) continue;
     if (block.type === 'text' && typeof block.text === 'string') text += block.text;
     if (block.type === 'tool_use') {
-      const id = typeof block.id === 'string' ? block.id : 'toolu_unknown';
+      const id = typeof block.id === 'string' && block.id.trim().length > 0 ? block.id : 'toolu_unknown';
       calls.push({
         id,
         type: 'function',
@@ -543,7 +543,7 @@ export async function* anthropicSSEToOpenAI(upstream: ReadableStream<Uint8Array>
         if (body.type === 'content_block_start' && isRecord(body.content_block) && body.content_block.type === 'tool_use') {
           const index = nextToolIndex++;
           toolIndexes.set(blockIndex, index);
-          out += first() + sseEvent(null, openAIChunk(model, { tool_calls: [{ index, id: typeof body.content_block.id === 'string' ? body.content_block.id : `toolu_${index}`, type: 'function', function: { name: typeof body.content_block.name === 'string' ? body.content_block.name : '', arguments: '' } }] }, null, null));
+          out += first() + sseEvent(null, openAIChunk(model, { tool_calls: [{ index, id: typeof body.content_block.id === 'string' && body.content_block.id.trim().length > 0 ? body.content_block.id : `toolu_${index}`, type: 'function', function: { name: typeof body.content_block.name === 'string' ? body.content_block.name : '', arguments: '' } }] }, null, null));
         }
         if (body.type === 'content_block_stop') toolIndexes.delete(blockIndex);
         if (body.type === 'message_delta') {

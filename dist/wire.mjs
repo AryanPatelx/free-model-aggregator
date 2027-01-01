@@ -445,7 +445,7 @@ export function anthropicToOpenAIResponse(body, model) {
         if (!isRecord(block)) continue;
         if (block.type === 'text' && typeof block.text === 'string') text += block.text;
         if (block.type === 'tool_use') {
-            const id = typeof block.id === 'string' ? block.id : 'toolu_unknown';
+            const id = typeof block.id === 'string' && block.id.trim().length > 0 ? block.id : 'toolu_unknown';
             calls.push({
                 id,
                 type: 'function',
@@ -624,7 +624,7 @@ export async function* anthropicSSEToOpenAI(upstream, model) {
                         tool_calls: [
                             {
                                 index,
-                                id: typeof body.content_block.id === 'string' ? body.content_block.id : `toolu_${index}`,
+                                id: typeof body.content_block.id === 'string' && body.content_block.id.trim().length > 0 ? body.content_block.id : `toolu_${index}`,
                                 type: 'function',
                                 function: {
                                     name: typeof body.content_block.name === 'string' ? body.content_block.name : '',

@@ -1260,6 +1260,36 @@ test('openAIToAnthropic falls back to toolu_unknown when tool_calls[].id is empt
   }
 });
 
+test('anthropicToOpenAIResponse falls back to toolu_unknown when tool_use id is empty or whitespace', async () => {
+  const { anthropicToOpenAIResponse } = await import('./lib/wire.ts');
+  for (const id of ['', '   ']) {
+    const out = anthropicToOpenAIResponse({
+      content: [{ type: 'tool_use', id, name: 'fn', input: {} }],
+      stop_reason: 'tool_use',
+    }, 'demo');
+    assert.equal(out.choices[0].message.tool_calls[0].id, 'toolu_unknown');
+  }
+});
+
+test('anthropicSSEToOpenAI falls back to a generated id when a streamed tool_use id is empty or whitespace', async () => {
+  const { anthropicSSEToOpenAI } = await import('./lib/wire.ts');
+  for (const id of ['', '  ']) {
+    const frames = [
+      {type: 'content_block_start', index: 0, content_block: {type: 'tool_use', id, name: 'fn', input: {}}},
+      {type: 'message_delta', delta: {stop_reason: 'tool_use'}},
+    ];
+    const stream = new Response(frames.map(body => 'data: ' + JSON.stringify(body) + '\n\n').join('')).body;
+    const chunks = [];
+    for await (const chunk of anthropicSSEToOpenAI(stream, 'demo')) chunks.push(chunk);
+    const events = chunks.join('').trim().split('\n\n')
+      .filter(event => event !== 'data: [DONE]')
+      .map(event => JSON.parse(event.slice('data: '.length)));
+    const toolChunk = events.find(event => event.choices?.[0]?.delta?.tool_calls);
+    assert.ok(toolChunk);
+    assert.equal(toolChunk.choices[0].delta.tool_calls[0].id, 'toolu_0');
+  }
+});
+
 test('anthropic-to-openai rejects empty content arrays except for assistant tool calls', async () => {
   const { convertRequest } = await import('./lib/convert.ts');
   const convert = messages => convertRequest('anthropic-to-openai', 'target', { messages });
