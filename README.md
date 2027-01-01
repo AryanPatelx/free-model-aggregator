@@ -61,7 +61,7 @@ Point any tool to `http://127.0.0.1:4141`:
 ## Live Free Models (Auto-Updated Daily)
 
 <!-- FREE_MODELS_TABLE_START -->
-*Snapshot updated `2026-12-31` (14 verified `:free` models on OpenRouter — [browse providers & offers on the live site](https://aryanpatelx.github.io/free-model-aggregator/)).*
+*Snapshot updated `2027-01-01` (14 verified `:free` models on OpenRouter — [browse providers & offers on the live site](https://aryanpatelx.github.io/free-model-aggregator/)).*
 
 | Model ID | Context | Capabilities |
 | --- | ---: | --- |
