@@ -739,6 +739,60 @@ test('SSE translators dispatch a final frame that has no blank-line terminator',
     assert.match(output, /kept/);
     assert.ok(output.endsWith('data: [DONE]\n\n'));
   });
+
+  await t.test('an unterminated provider error tail rejects instead of ending normally', async () => {
+    const cases = [
+      [anthropicSSEToOpenAI, [
+        {type:'content_block_delta', index:0, delta:{type:'text_delta', text:'partial'}},
+        {type:'error', error:{type:'overloaded_error', message:'Busy'}},
+      ], /overloaded_error.*Busy/, {error:{type:'api_error', code:'overloaded_error', message:'Busy'}}],
+      [geminiSSEToOpenAI, [
+        {candidates:[{content:{parts:[{text:'partial'}]}}]},
+        {error:{code:503, message:'Overloaded', status:'UNAVAILABLE'}},
+      ], /Overloaded/, {error:{message:'Overloaded', type:'api_error', code:'503'}}],
+    ];
+    for (const [translate, frames, pattern, failure] of cases) {
+      // The error frame is complete JSON but never gets its blank line.
+      const body = frames.map(frame).join('\n\n');
+      const chunks = [];
+      await assert.rejects(async () => {
+        for await (const chunk of translate(new Response(body).body, 'demo')) chunks.push(chunk);
+      }, pattern, translate.name);
+      const events = chunks.join('').trim().split('\n\n');
+      assert.ok(!events.includes('data: [DONE]'), translate.name);
+      assert.match(chunks.join(''), /partial/, translate.name);
+      assert.deepEqual(JSON.parse(events.at(-1).slice(6)), failure, translate.name);
+    }
+  });
+
+  await t.test('a Unicode tail survives one-byte reads splitting CRLF and UTF-8', async () => {
+    const cases = [
+      [anthropicSSEToOpenAI, [
+        {type:'content_block_delta', index:0, delta:{type:'text_delta', text:'hi'}},
+        {type:'content_block_delta', index:0, delta:{type:'text_delta', text:'雪🚦'}},
+      ]],
+      [geminiSSEToOpenAI, [
+        {candidates:[{content:{parts:[{text:'hi'}]}}]},
+        {candidates:[{content:{parts:[{text:'雪🚦'}]}, finishReason:'STOP'}]},
+      ]],
+    ];
+    for (const [translate, frames] of cases) {
+      // CRLF line endings, and the tail frame ends after its data line:
+      // no blank-line terminator before EOF.
+      const body = frames.map(frame).join('\r\n\r\n') + '\r\n';
+      const expected = await read(translate, body);
+      const text = chunksOf(expected).map(c => c.choices[0].delta.content ?? '').join('');
+      assert.equal(text, 'hi雪🚦', translate.name);
+      const bytes = new TextEncoder().encode(body);
+      const split = new ReadableStream({
+        start(controller) {
+          for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+          controller.close();
+        },
+      });
+      assert.equal((await Array.fromAsync(translate(split, 'demo'))).join(''), expected, translate.name);
+    }
+  });
 });
 
 
