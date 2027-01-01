@@ -1,13 +1,13 @@
 # Free Model Aggregator - changelog draft
 
-Generated from catalog data updated 2026-12-31. Counts: 134 offers (76 trials and credits + 58 free APIs), 98 verified providers, 46 no-card trials, 26 relays labelled.
+Generated from catalog data updated 2027-01-01. Counts: 134 offers (75 trials and credits + 59 free APIs), 99 verified providers, 46 no-card trials, 27 relays labelled.
 
 ## Expiring soon
-- Router by Ramp: ends 2026-12-31 - https://router.com
-- DigitalOcean: claim by 2026-12-31 - https://try.digitalocean.com/heroku-migration/
-- Sybil: free preview ends 2027-01-01 9:00 AM Pacific - https://sybil.com/pricing
+- Sybil: free preview ends 2027-01-01 9:00 AM Pacific (22:30 IST) - https://sybil.com/pricing - remove after expiry
 
 ## Recently verified
+- NexRoute: 100K TOKENS / DAY (relay, no card) - verified 2027-01-01
+- Adaption Labs: $1,000 CREDITS (no card) - verified 2027-01-01
 - Nace AI (Drex): $5 + $5 / MONTH (no card) - verified 2026-12-31
 - Token Harbor: FREE ALLOWANCE / 7 DAYS (relay, no card) - verified 2026-12-31
 - Refusio: $2 + 30 REQ / DAY (relay, no card) - verified 2026-12-31
@@ -37,11 +37,11 @@ Generated from catalog data updated 2026-12-31. Counts: 134 offers (76 trials an
 
 ## X post draft
 
-Free AI APIs and credits, verified: 134 offers across 98 providers, 46 trials need no card. Relays are labelled, dead tiers removed. Catalog + JSON API: https://freemodelsapi.pages.dev
+Free AI APIs and credits, verified: 134 offers across 99 providers, 46 trials need no card. Relays are labelled, dead tiers removed. Catalog + JSON API: https://freemodelsapi.pages.dev
 
 ## Reddit post draft
 
-Title: I maintain a verified catalog of 133 free LLM API offers (58 free APIs, 76 trials and credits)
+Title: I maintain a verified catalog of 134 free LLM API offers (59 free APIs, 75 trials and credits)
 
 Body: Every offer is checked on the official signup or pricing page, with limits, card requirements, and expiry dates where they exist. Community relays are flagged so you do not send sensitive code through them. Dead tiers (GitHub Models, Mistral free API, xAI credits) are excluded. There is a public JSON API at https://freemodelsapi.pages.dev/data.json and the site is open source (MIT): https://github.com/AryanPatelx/free-model-aggregator
 
@@ -49,7 +49,10 @@ Body: Every offer is checked on the official signup or pricing page, with limits
 
 Title: 免费 LLM API 与额度目录: 134 个已验证优惠
 
-正文: 目录包含 58 个免费 API 与 76 个试用/额度优惠,共 98 个已验证服务商,其中 46 个试用无需绑卡。社区中转(relay)均有标注,请勿发送敏感代码。已失效的免费层(GitHub Models、Mistral free API、xAI credits)已移除。站点: https://freemodelsapi.pages.dev ,JSON API: https://freemodelsapi.pages.dev/data.json
+正文: 目录包含 59 个免费 API 与 75 个试用/额度优惠,共 99 个已验证服务商,其中 46 个试用无需绑卡。社区中转(relay)均有标注,请勿发送敏感代码。已失效的免费层(GitHub Models、Mistral free API、xAI credits)已移除。站点: https://freemodelsapi.pages.dev ,JSON API: https://freemodelsapi.pages.dev/data.json
+
+## Update 2027-01-01
+Removed expired Router by Ramp (free through 2026-12-31) and DigitalOcean ($200 claim window ended 2026-12-31). Added NexRoute permanent free tier 100K tokens/day + 200 req/day, email signup, no card (relay) and Adaption Labs 1,000 credits ($1,000, no card, never expire, free outputs non-commercial). Sybil free preview still valid until 2027-01-01 9:00 AM Pacific (22:30 IST), remove after. Now 134 offers (75 trials and credits + 59 free APIs), 99 providers, 46 no-card trials, 27 relays.
 
 ## Update 2026-12-31
 Added System Duo (vLLM Semantic Router) free key, 10B tokens/day, no signup/card (relay, requests logged, research/evaluation only). Now 134 offers, 98 providers.

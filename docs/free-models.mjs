@@ -1,6 +1,6 @@
 // Auto-generated daily from OpenRouter public :free catalog + docs/data.json
 // Keeps docs/index.html strictly offline (default-src 'self'; connect-src 'none').
-export const FREE_MODELS_UPDATED = "2026-12-31";
+export const FREE_MODELS_UPDATED = "2027-01-01";
 export const FREE_MODELS_DIFF = {
   "added": [],
   "removed": []
@@ -891,17 +891,6 @@ export const REGISTRY_PROVIDERS = [
     "notes": "OSS Developer Pass Ultra grant, 1 month."
   },
   {
-    "id": "digitalocean",
-    "name": "DigitalOcean",
-    "type": "cloud",
-    "wire": "openai",
-    "base": "https://inference.do-ai.run/v1",
-    "keyEnv": "DIGITALOCEAN_API_KEY",
-    "fmaBuiltIn": false,
-    "signupUrl": "https://try.digitalocean.com/heroku-migration/",
-    "notes": "$200/60 days claim by Dec 31, 2026, card required."
-  },
-  {
     "id": "malibu",
     "name": "Malibu",
     "type": "cloud",
@@ -1197,6 +1186,28 @@ export const REGISTRY_PROVIDERS = [
     "fmaBuiltIn": false,
     "signupUrl": "https://app.vllm-sr.ai",
     "notes": "Warning: router relay, requests logged, do not send sensitive code. Free key no signup/card, 10B tokens/day, 2M req/day, 720 RPM, 30M TPM, vllm-sr/auto, 1M context. Research/evaluation only, no commercial use."
+  },
+  {
+    "id": "nexroute",
+    "name": "NexRoute",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://nexroute.run/v1",
+    "keyEnv": "NEXROUTE_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://nexroute.run/docs",
+    "notes": "Warning: gateway relay, do not send sensitive code. Free tier 100K tokens/day + 200 req/day after email signup, no card."
+  },
+  {
+    "id": "adaption-labs",
+    "name": "Adaption Labs",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://adaptionlabs.ai",
+    "keyEnv": "ADAPTION_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://adaptionlabs.ai",
+    "notes": "1,000 credits ($1,000) free plan, no card, never expire, free outputs non-commercial."
   }
 ];
 export const FREE_OFFERS = [
@@ -2059,18 +2070,6 @@ export const FREE_OFFERS = [
     "verified": "2026-12-26"
   },
   {
-    "provider": "Router by Ramp",
-    "category": "cloud-credit",
-    "badge": "$500",
-    "credit": "$500",
-    "duration": "Routing free thru Dec 31",
-    "cardRequired": false,
-    "summary": "$500 model credits per company (Claude Opus 5.5, GPT 6.1 Sol, Gemini 4 Argon, Grok 4.7). Business email/domain only, US-focused.",
-    "url": "https://router.com",
-    "verified": "2026-12-26",
-    "expires": "2026-12-31"
-  },
-  {
     "provider": "OpenHands x micro1",
     "category": "cloud-credit",
     "badge": "$100",
@@ -2315,18 +2314,6 @@ export const FREE_OFFERS = [
     "summary": "Open source grant: 1 month Ultra with 20,000 credits. Requires GitHub 2+ years, activity in last 90 days and one contribution criterion. Review 5-7 business days.",
     "url": "https://qoder.com/open-source-activity",
     "verified": "2026-12-27"
-  },
-  {
-    "provider": "DigitalOcean",
-    "category": "cloud-credit",
-    "badge": "$200 / 60 DAYS",
-    "credit": "$200 + $50 GPU",
-    "duration": "Claim by Dec 31, 2026",
-    "cardRequired": true,
-    "summary": "$200 credit for 60 days plus $50 GPU-only credit. Claim window ends Dec 31, 2026. Card required.",
-    "url": "https://try.digitalocean.com/heroku-migration/",
-    "verified": "2026-12-27",
-    "expires": "2026-12-31"
   },
   {
     "provider": "Malibu",
@@ -2702,5 +2689,28 @@ export const FREE_OFFERS = [
     "summary": "Warning: router relay, requests are logged, do not send sensitive code. Free API key at app.vllm-sr.ai with no signup and no card: 10B tokens/day, 2M requests/day, 720 RPM, 30M TPM. Model vllm-sr/auto routes between Qwen4 35B A3B and Muse Glimmer 1.5 30B with 1M context. Research and evaluation use only, no commercial use.",
     "url": "https://app.vllm-sr.ai",
     "verified": "2026-12-31"
+  },
+  {
+    "provider": "NexRoute",
+    "category": "endpoint",
+    "badge": "100K TOKENS / DAY",
+    "credit": "100K tokens/day + 200 req/day",
+    "duration": "Resets daily 00:00 UTC",
+    "cardRequired": false,
+    "relay": true,
+    "summary": "Warning: gateway relay, do not send sensitive code. Permanent free tier right after email signup, no card, no KYC: 100,000 tokens/day and 200 requests/day on free models (granite-4.0-h-micro, bge-base-en-v1.5), 1 req/sec, output capped 2,048 tokens. OpenAI-compatible at nexroute.run/v1.",
+    "url": "https://nexroute.run/docs",
+    "verified": "2027-01-01"
+  },
+  {
+    "provider": "Adaption Labs",
+    "category": "trial",
+    "badge": "$1,000 CREDITS",
+    "credit": "1,000 credits ($1,000)",
+    "duration": "Credits never expire",
+    "cardRequired": false,
+    "summary": "1,000 free credits on the Free plan, 1 credit = $1, no card required, credits never expire. Models include GLM and DeepSeek Flash variants. Free plan outputs are non-commercial use only.",
+    "url": "https://adaptionlabs.ai",
+    "verified": "2027-01-01"
   }
 ];
