@@ -696,6 +696,106 @@ test('SSE translators join all data lines within each event', async t => {
 });
 
 
+test('SSE translators dispatch a final frame that has no blank-line terminator', async t => {
+  const { anthropicSSEToOpenAI, geminiSSEToOpenAI } = await import('./lib/wire.ts');
+  const frame = value => 'data: ' + JSON.stringify(value);
+  const read = async (translate, body) => (await Array.fromAsync(translate(new Response(body).body, 'demo'))).join('');
+  const chunksOf = output => output.split('\n\n').filter(Boolean)
+    .filter(part => part !== 'data: [DONE]').map(part => JSON.parse(part.slice(6)));
+
+  await t.test('anthropic message_delta tail keeps finish reason, usage and [DONE]', async () => {
+    const body = [
+      frame({type:'message_start', message:{usage:{input_tokens:5}}}),
+      frame({type:'content_block_delta', index:0, delta:{type:'text_delta', text:'hi'}}),
+      // No trailing blank line (and no trailing newline) on the last frame.
+      frame({type:'message_delta', delta:{stop_reason:'max_tokens'}, usage:{output_tokens:2}}),
+    ].join('\n\n');
+    const output = await read(anthropicSSEToOpenAI, body);
+    assert.ok(output.endsWith('data: [DONE]\n\n'));
+    const last = chunksOf(output).at(-1);
+    assert.equal(last.choices[0].finish_reason, 'length');
+    assert.deepEqual(last.usage, {prompt_tokens:5, completion_tokens:2, total_tokens:7});
+    // The same stream with the terminator present converts identically.
+    assert.equal(await read(anthropicSSEToOpenAI, body + '\n\n'), output);
+  });
+
+  await t.test('gemini tail keeps its text, finish reason and usage', async () => {
+    const body = [
+      frame({candidates:[{content:{parts:[{text:'gemini-'}]}}]}),
+      frame({candidates:[{content:{parts:[{text:'tail'}]}, finishReason:'MAX_TOKENS'}],
+        usageMetadata:{promptTokenCount:2, candidatesTokenCount:1, totalTokenCount:3}}),
+    ].join('\n\n') + '\n';
+    const output = await read(geminiSSEToOpenAI, body);
+    const chunks = chunksOf(output);
+    assert.equal(chunks.map(c => c.choices[0].delta.content ?? '').join(''), 'gemini-tail');
+    assert.equal(chunks.at(-1).choices[0].finish_reason, 'length');
+    assert.deepEqual(chunks.at(-1).usage, {prompt_tokens:2, completion_tokens:1, total_tokens:3});
+    assert.equal(await read(geminiSSEToOpenAI, body + '\n'), output);
+  });
+
+  await t.test('a truncated final frame is still skipped, not invented', async () => {
+    const body = frame({candidates:[{content:{parts:[{text:'kept'}]}}]}) + '\n\ndata: {"candidates":[{"content"';
+    const output = await read(geminiSSEToOpenAI, body);
+    assert.match(output, /kept/);
+    assert.ok(output.endsWith('data: [DONE]\n\n'));
+  });
+
+  await t.test('an unterminated provider error tail rejects instead of ending normally', async () => {
+    const cases = [
+      [anthropicSSEToOpenAI, [
+        {type:'content_block_delta', index:0, delta:{type:'text_delta', text:'partial'}},
+        {type:'error', error:{type:'overloaded_error', message:'Busy'}},
+      ], /overloaded_error.*Busy/, {error:{type:'api_error', code:'overloaded_error', message:'Busy'}}],
+      [geminiSSEToOpenAI, [
+        {candidates:[{content:{parts:[{text:'partial'}]}}]},
+        {error:{code:503, message:'Overloaded', status:'UNAVAILABLE'}},
+      ], /Overloaded/, {error:{message:'Overloaded', type:'api_error', code:'503'}}],
+    ];
+    for (const [translate, frames, pattern, failure] of cases) {
+      // The error frame is complete JSON but never gets its blank line.
+      const body = frames.map(frame).join('\n\n');
+      const chunks = [];
+      await assert.rejects(async () => {
+        for await (const chunk of translate(new Response(body).body, 'demo')) chunks.push(chunk);
+      }, pattern, translate.name);
+      const events = chunks.join('').trim().split('\n\n');
+      assert.ok(!events.includes('data: [DONE]'), translate.name);
+      assert.match(chunks.join(''), /partial/, translate.name);
+      assert.deepEqual(JSON.parse(events.at(-1).slice(6)), failure, translate.name);
+    }
+  });
+
+  await t.test('a Unicode tail survives one-byte reads splitting CRLF and UTF-8', async () => {
+    const cases = [
+      [anthropicSSEToOpenAI, [
+        {type:'content_block_delta', index:0, delta:{type:'text_delta', text:'hi'}},
+        {type:'content_block_delta', index:0, delta:{type:'text_delta', text:'雪🚦'}},
+      ]],
+      [geminiSSEToOpenAI, [
+        {candidates:[{content:{parts:[{text:'hi'}]}}]},
+        {candidates:[{content:{parts:[{text:'雪🚦'}]}, finishReason:'STOP'}]},
+      ]],
+    ];
+    for (const [translate, frames] of cases) {
+      // CRLF line endings, and the tail frame ends after its data line:
+      // no blank-line terminator before EOF.
+      const body = frames.map(frame).join('\r\n\r\n') + '\r\n';
+      const expected = await read(translate, body);
+      const text = chunksOf(expected).map(c => c.choices[0].delta.content ?? '').join('');
+      assert.equal(text, 'hi雪🚦', translate.name);
+      const bytes = new TextEncoder().encode(body);
+      const split = new ReadableStream({
+        start(controller) {
+          for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+          controller.close();
+        },
+      });
+      assert.equal((await Array.fromAsync(translate(split, 'demo'))).join(''), expected, translate.name);
+    }
+  });
+});
+
+
 test('Anthropic stream reports the same token total as JSON just before [DONE]', async () => {
   const { anthropicSSEToOpenAI, anthropicToOpenAIResponse } = await import('./lib/wire.ts');
   for (const [input_tokens, output_tokens, total_tokens] of [[12, 5, 17], [12, 0, 12], [undefined, 5, 5]]) {

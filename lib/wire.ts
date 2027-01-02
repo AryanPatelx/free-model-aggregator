@@ -483,10 +483,20 @@ export async function* anthropicSSEToOpenAI(upstream: ReadableStream<Uint8Array>
   };
 
   try {
+    let eof = false;
     for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decode(value);
+      if (!eof) {
+        const { value, done } = await reader.read();
+        if (done) {
+          eof = true;
+          // Flush the decoder and dispatch a final frame that arrived without
+          // its blank-line terminator, instead of silently dropping it.
+          buffer += decode();
+          if (buffer.trim() !== '') buffer += '\n\n';
+        } else {
+          buffer += decode(value);
+        }
+      }
       let at = buffer.indexOf('\n\n');
       while (at !== -1) {
         const frame = buffer.slice(0, at);
@@ -558,6 +568,7 @@ export async function* anthropicSSEToOpenAI(upstream: ReadableStream<Uint8Array>
         if (out !== '') yield out;
         at = buffer.indexOf('\n\n');
       }
+      if (eof) break;
     }
   } finally {
     reader.releaseLock();
@@ -792,10 +803,20 @@ export async function* geminiSSEToOpenAI(upstream: ReadableStream<Uint8Array>, m
     return sseEvent(null, openAIChunk(model, {}, finish, usage && geminiUsage(usage))) + 'data: [DONE]\n\n';
   };
   try {
+    let eof = false;
     for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decode(value);
+      if (!eof) {
+        const { value, done } = await reader.read();
+        if (done) {
+          eof = true;
+          // Flush the decoder and dispatch a final frame that arrived without
+          // its blank-line terminator, instead of silently dropping it.
+          buffer += decode();
+          if (buffer.trim() !== '') buffer += '\n\n';
+        } else {
+          buffer += decode(value);
+        }
+      }
       let at = buffer.indexOf('\n\n');
       while (at !== -1) {
         const frame = buffer.slice(0, at);
@@ -872,6 +893,7 @@ export async function* geminiSSEToOpenAI(upstream: ReadableStream<Uint8Array>, m
         if (out !== '') yield out;
         at = buffer.indexOf('\n\n');
       }
+      if (eof) break;
     }
   } finally {
     reader.releaseLock();
