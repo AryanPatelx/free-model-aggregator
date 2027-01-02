@@ -1272,3 +1272,61 @@ test('anthropic-to-openai rejects empty content arrays except for assistant tool
   const blocks = [{type:'text', text:'Hello'}];
   assert.deepEqual(convert([{role:'user', content:blocks}]).messages, [{role:'user', content:blocks}]);
 });
+
+test('OpenAI stream errors become terminal Anthropic error events, not successful replies', async t => {
+  const { anthropicEventsFromOpenAI } = await import('./lib/wire.ts');
+  const frame = value => 'data: ' + (typeof value === 'string' ? value : JSON.stringify(value)) + '\n\n';
+  const begin = { choices: [{ delta: { role: 'assistant' }, finish_reason: null }] };
+  const text = { choices: [{ delta: { content: 'partial 🌍' }, finish_reason: null }] };
+  const providerError = { code: 429, message: 'private fixture detail', metadata: { diagnostic: 'private fixture metadata' } };
+  const errors = [
+    { error: providerError, choices: [{ delta: { content: '' }, finish_reason: 'error' }] },
+    { error: providerError },
+    { choices: [{ error: providerError }] },
+    { choices: [{ finish_reason: 'error' }] },
+    ...['private fixture string', [], ['private fixture array'], true, 429].flatMap(error => [
+      { error }, { choices: [{ error }] },
+    ]),
+  ];
+  const expectedError = 'event: error\ndata: {"type":"error","error":{"type":"api_error","message":"Upstream stream failed"}}\n\n';
+  const encode = value => new TextEncoder().encode(value);
+  async function translate(chunks) {
+    const stream = new ReadableStream({pull(controller) {
+      if (chunks.length) controller.enqueue(chunks.shift());
+      else controller.close();
+    }}, {highWaterMark:0});
+    const out = [];
+    for await (const event of anthropicEventsFromOpenAI(stream, 'demo')) out.push(event);
+    assert.equal(stream.locked, false);
+    return out;
+  }
+  for (const [i, error] of errors.entries()) {
+    await t.test(`error shape ${i + 1}`, async () => {
+      const prefix = frame(begin) + frame(text);
+      const body = prefix + frame(error);
+      const trailing = frame({ choices: [{ delta: { content: 'must not appear' }, finish_reason: 'stop' }] }) + frame('[DONE]');
+      for (const chunks of [[encode(prefix), encode(frame(error)), encode(trailing)],
+        Array.from(encode((body + trailing).replaceAll('\n', '\r\n')), byte => Uint8Array.of(byte)),
+        [encode(body.trimEnd())]]) {
+        const events = await translate(chunks);
+        assert.match(events.join(''), /partial 🌍/);
+        assert.equal(events.at(-1), expectedError);
+        assert.equal(events.filter(event => event.startsWith('event: error\n')).length, 1);
+        assert.doesNotMatch(events.join(''), /message_stop|message_delta|must not appear|private fixture/);
+      }
+      assert.deepEqual(await translate([encode(frame(error))]), [expectedError]);
+    });
+  }
+  const success = frame(begin) + frame(text) + frame({ error: null, choices: [{ error: null, delta: {}, finish_reason: 'stop' }] }) + frame('[DONE]');
+  const successful = await translate([encode(success)]);
+  assert.match(successful.join(''), /partial 🌍/);
+  assert.match(successful.join(''), /"stop_reason":"end_turn"/);
+  assert.equal(successful.at(-1), 'event: message_stop\ndata: {"type":"message_stop"}\n\n');
+  assert.doesNotMatch(successful.join(''), /event: error/);
+  assert.deepEqual(await translate([encode(success + frame(errors[0]))]), successful);
+  for (const error of [null, false, '', 0]) {
+    const valid = frame(begin) + frame(text) + frame({ error, choices: [{ error, delta: {}, finish_reason: 'stop' }] }) + frame('[DONE]');
+    assert.deepEqual(await translate([encode(valid)]), successful);
+  }
+  assert.deepEqual(await translate([encode(frame('malformed {') + frame('null') + frame('[]') + success)]), successful);
+});
