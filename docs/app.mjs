@@ -5,7 +5,7 @@ import {
   anthropicSSEToOpenAI,
   geminiSSEToOpenAI,
 } from './wire.mjs';
-import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20270101-1';
+import { FREE_MODELS, FREE_MODELS_UPDATED, REGISTRY_PROVIDERS, FREE_OFFERS } from './free-models.mjs?v=20270102-1';
 
 const $ = (id) => document.getElementById(id);
 let currentBookPage = 'trials';

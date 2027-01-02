@@ -1,11 +1,31 @@
 # Free Model Aggregator - changelog draft
 
-Generated from catalog data updated 2027-01-01. Counts: 134 offers (75 trials and credits + 59 free APIs), 99 verified providers, 46 no-card trials, 27 relays labelled.
+Generated from catalog data updated 2027-01-02. Counts: 146 offers (82 trials and credits + 64 free APIs), 111 verified providers, 51 no-card trials, 29 relays labelled.
 
 ## Expiring soon
-- Sybil: free preview ends 2027-01-01 9:00 AM Pacific (22:30 IST) - https://sybil.com/pricing - remove after expiry
+- CodeRouter free TokenWatt Qwen models (100 req/day shared) end 2027-01-06 00:00 UTC - https://www.coderouter.io/changelog - trial offer itself continues, update summary after
+
+## Removed
+- Sybil: free preview ended 2027-01-01 9:00 AM Pacific, pricing page now states there is no free plan (credits from $10) - removed 2027-01-02
+- SambaNova Cloud: free tier closed, official docs require a linked payment method and purchased credits (HTTP 402 otherwise) - removed 2027-01-02, do not re-add
 
 ## Recently verified
+- WowRouter: FREE MODELS (relay, no card) - verified 2027-01-02
+- iToken (India): 14 FREE MODELS (relay, no card, training use) - verified 2027-01-02
+- TensorNet: 200 REQ / DAY (no account, shared cap) - verified 2027-01-02
+- AMD Token Lab: 5 POINTS / 30 DAYS (no card) - verified 2027-01-02
+- Public AI Inference Utility: $2 CREDIT (no card) - verified 2027-01-02
+- Cerebellum Cloud: $5 CREDITS (no card, never expire) - verified 2027-01-02
+- Nipux: $5 CREDIT - verified 2027-01-02
+- Bolna: $5 CREDITS - verified 2027-01-02
+- Nutrient API: $5 / MONTH (no card) - verified 2027-01-02
+- SpeechifyAI API: 500K CHARS / MONTH (no card) - verified 2027-01-02
+- Outcrawl: 1,000 CREDITS / MONTH (no card) - verified 2027-01-02
+- cloro: 500 CREDITS / MONTH (no card) - verified 2027-01-02
+- CrakSEO: 1,000 CREDITS (no card, never expire) - verified 2027-01-02
+- Sapling: 50K CHARS / DAY (no card, 30-day trial) - verified 2027-01-02
+- Kilo Code Gateway: anonymous free models re-verified (no account, per-IP limit) - verified 2027-01-02
+- System Duo (vLLM Semantic Router): still live, 10B tokens/day, no end date - re-verified 2027-01-02
 - NexRoute: 100K TOKENS / DAY (relay, no card) - verified 2027-01-01
 - Adaption Labs: $1,000 CREDITS (no card) - verified 2027-01-01
 - Nace AI (Drex): $5 + $5 / MONTH (no card) - verified 2026-12-31
@@ -37,7 +57,7 @@ Generated from catalog data updated 2027-01-01. Counts: 134 offers (75 trials an
 
 ## X post draft
 
-Free AI APIs and credits, verified: 134 offers across 99 providers, 46 trials need no card. Relays are labelled, dead tiers removed. Catalog + JSON API: https://freemodelsapi.pages.dev
+Free AI APIs and credits, verified: 146 offers across 111 providers, 51 trials need no card. Relays are labelled, dead tiers removed. Catalog + JSON API: https://freemodelsapi.pages.dev
 
 ## Reddit post draft
 

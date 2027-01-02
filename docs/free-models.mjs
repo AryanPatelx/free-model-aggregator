@@ -1,6 +1,6 @@
 // Auto-generated daily from OpenRouter public :free catalog + docs/data.json
 // Keeps docs/index.html strictly offline (default-src 'self'; connect-src 'none').
-export const FREE_MODELS_UPDATED = "2027-01-01";
+export const FREE_MODELS_UPDATED = "2027-01-02";
 export const FREE_MODELS_DIFF = {
   "added": [],
   "removed": []
@@ -261,7 +261,7 @@ export const REGISTRY_PROVIDERS = [
     "keyEnv": "KILO_CODE_GATEWAY_API_KEY",
     "fmaBuiltIn": false,
     "signupUrl": "https://app.kilo.ai/profile",
-    "notes": "FREE · No card. Free models share undisclosed allowance per account/IP, rotate; Auto Free may route to providers that log prompts."
+    "notes": "FREE · No account or card. Anonymous :free models rate-limited per IP; Auto Free may route to providers that log prompts."
   },
   {
     "id": "modelscope",
@@ -306,17 +306,6 @@ export const REGISTRY_PROVIDERS = [
     "fmaBuiltIn": false,
     "signupUrl": "https://app.requesty.ai/sign-up",
     "notes": "200/DAY · No card. Free lineup small and explicitly temporary; some free providers may retain prompts/train."
-  },
-  {
-    "id": "sambanova",
-    "name": "SambaNova Cloud",
-    "type": "cloud",
-    "wire": "openai",
-    "base": "https://api.sambanova.ai/v1",
-    "keyEnv": "SAMBANOVA_API_KEY",
-    "fmaBuiltIn": false,
-    "signupUrl": "https://cloud.sambanova.ai/apis",
-    "notes": "20/DAY · No card. All models are Preview/evaluation-only and may be removed at short notice; linking payment moves account to paid Developer tier."
   },
   {
     "id": "voyage-ai",
@@ -924,17 +913,6 @@ export const REGISTRY_PROVIDERS = [
     "notes": "Free limited-time raon-1-mini API; free inputs may train, opt out in settings. See docs for API base URL."
   },
   {
-    "id": "sybil",
-    "name": "Sybil",
-    "type": "cloud",
-    "wire": "openai",
-    "base": "https://sybil.com/pricing",
-    "keyEnv": "SYBIL_API_KEY",
-    "fmaBuiltIn": false,
-    "signupUrl": "https://sybil.com/pricing",
-    "notes": "Free preview until Jan 1, 2027 9:00 AM PT, no free plan after. See pricing/docs for API base URL."
-  },
-  {
     "id": "munito-ai",
     "name": "Munito AI",
     "type": "cloud",
@@ -1208,6 +1186,160 @@ export const REGISTRY_PROVIDERS = [
     "fmaBuiltIn": false,
     "signupUrl": "https://adaptionlabs.ai",
     "notes": "1,000 credits ($1,000) free plan, no card, never expire, free outputs non-commercial."
+  },
+  {
+    "id": "publicai",
+    "name": "Public AI Inference Utility",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://platform.publicai.co/plans",
+    "keyEnv": "PUBLICAI_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://platform.publicai.co/settings/api-keys",
+    "notes": "$2 CREDIT · No card. Nonprofit open-model inference, 100 req/min free tier."
+  },
+  {
+    "id": "speechifyai",
+    "name": "SpeechifyAI API",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://speechify.ai/pricing",
+    "keyEnv": "SPEECHIFYAI_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://speechify.ai/pricing",
+    "notes": "500K CHARS/MO · No card. TTS API, 333K/mo on Simba 3.5."
+  },
+  {
+    "id": "outcrawl",
+    "name": "Outcrawl",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://outcrawl.ai/pricing",
+    "keyEnv": "OUTCRAWL_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://outcrawl.ai/console",
+    "notes": "1,000 CREDITS/MO · No card. Search/scrape/browser API."
+  },
+  {
+    "id": "cerebellum-cloud",
+    "name": "Cerebellum Cloud",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://www.cerebellumlabs.ai/",
+    "keyEnv": "CEREBELLUM_CLOUD_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://www.cerebellumlabs.ai/",
+    "notes": "$5 CREDITS · No card. Deploy-first open-model hosting, credits never expire."
+  },
+  {
+    "id": "amd-token-lab",
+    "name": "AMD Token Lab",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://api.tokenlab.amd.com/v1",
+    "keyEnv": "AMD_TOKEN_LAB_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://notebooks.amd.com/tokenlab",
+    "notes": "5 POINTS/30 DAYS · No card. AMD developer sandbox, 30 RPM."
+  },
+  {
+    "id": "tensornet",
+    "name": "TensorNet",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://api.tensornet.app/",
+    "keyEnv": "TENSORNET_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://api.tensornet.app/",
+    "notes": "200 REQ/DAY · No account or card. Shared 3,000/day cap, experimental."
+  },
+  {
+    "id": "cloro",
+    "name": "cloro",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://cloro.com/pricing/",
+    "keyEnv": "CLORO_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://cloro.com/pricing/",
+    "notes": "500 CREDITS/MO · No card. Search/AI-answer data API."
+  },
+  {
+    "id": "nipux",
+    "name": "Nipux",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://app.nipux.com/docs",
+    "keyEnv": "NIPUX_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://app.nipux.com/signup",
+    "notes": "$5 CREDIT · Card not stated. Blitz-1 model, once per person."
+  },
+  {
+    "id": "wowrouter",
+    "name": "WowRouter",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://wowrouter.org/free",
+    "keyEnv": "WOWROUTER_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://wowrouter.org/register",
+    "notes": "FREE MODELS · No card. Relay, rotating :free lineup."
+  },
+  {
+    "id": "itoken-india",
+    "name": "iToken (India)",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://itokenai.in/docs",
+    "keyEnv": "ITOKEN_INDIA_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://itokenai.in/dashboard",
+    "notes": "14 FREE MODELS · No card. Relay, task-gated allowance, training use."
+  },
+  {
+    "id": "crakseo",
+    "name": "CrakSEO",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://crakseo.com/pricing",
+    "keyEnv": "CRAKSEO_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://crakseo.com/pricing",
+    "notes": "1,000 CREDITS · No card. SEO data API, credits never expire."
+  },
+  {
+    "id": "bolna",
+    "name": "Bolna",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://www.bolna.ai/pricing",
+    "keyEnv": "BOLNA_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://platform.bolna.ai/",
+    "notes": "$5 CREDITS · Card not stated. Voice-agent platform."
+  },
+  {
+    "id": "sapling",
+    "name": "Sapling",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://sapling.ai/docs/api/pricing/",
+    "keyEnv": "SAPLING_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://sapling.ai/user/register",
+    "notes": "50K CHARS/DAY · No card. 30-day trial, excludes Detector/Plagiarism."
+  },
+  {
+    "id": "nutrient-api",
+    "name": "Nutrient API",
+    "type": "cloud",
+    "wire": "openai",
+    "base": "https://www.nutrient.io/api/pricing/",
+    "keyEnv": "NUTRIENT_API_API_KEY",
+    "fmaBuiltIn": false,
+    "signupUrl": "https://www.nutrient.io/api/pricing/",
+    "notes": "$5/MO · No card. Document APIs, monthly reset."
   }
 ];
 export const FREE_OFFERS = [
@@ -1295,9 +1427,9 @@ export const FREE_OFFERS = [
     "credit": "FREE",
     "duration": "Ongoing",
     "cardRequired": false,
-    "summary": "Models: kilo-auto/free, z-ai/glm-5:free, minimax/minimax-m2.1:free, google/gemma-4-26b-a4b-it:free. Free models share undisclosed allowance per account/IP, rotate; Auto Free may route to providers that log prompts.",
+    "summary": "Anonymous free models, no account or card: :free models and kilo-auto/free on the gateway, rate-limited per IP (200 req/hour/IP per Kilo docs article). Warning: Auto Free may route to providers that log prompts and outputs to improve their services, do not send sensitive code.",
     "url": "https://app.kilo.ai/profile",
-    "verified": "2026-12-26"
+    "verified": "2027-01-02"
   },
   {
     "provider": "io.net Intelligence",
@@ -1319,17 +1451,6 @@ export const FREE_OFFERS = [
     "cardRequired": false,
     "summary": "200 req/day · 20 RPM across free models (new orgs; 60 RPM / 1,000 req/day for paying orgs). OpenAI + Anthropic compatible. Models: Nemotron 3 Ultra 550B, Gemma 4 31B, Nemotron 3.5 Lightning.",
     "url": "https://app.requesty.ai/sign-up",
-    "verified": "2026-12-26"
-  },
-  {
-    "provider": "SambaNova Cloud",
-    "category": "endpoint",
-    "badge": "20/DAY",
-    "credit": "20/DAY",
-    "duration": "Ongoing",
-    "cardRequired": false,
-    "summary": "20 RPM, 20 RPD, 200,000 TPD per free model. Models: gpt-oss-120b, gemma-4-31B-it. All models are Preview/evaluation-only and may be removed at short notice; linking payment moves account to paid Developer tier.",
-    "url": "https://cloud.sambanova.ai/apis",
     "verified": "2026-12-26"
   },
   {
@@ -2220,9 +2341,9 @@ export const FREE_OFFERS = [
     "duration": "7 days",
     "cardRequired": false,
     "relay": true,
-    "summary": "⚠ Paid router after trial ($20+ min top-up). $1/7 days no card or $5 with card for GPT-6.2 Sol, Claude Sonnet 5.5, Qwen4-Max (excludes Opus).",
+    "summary": "Warning: paid router relay after trial ($20+ min top-up), do not send sensitive code. $1/7 days no card or $5 with card for GPT-6.2 Sol, Claude Sonnet 5.5, Qwen4-Max (excludes Opus). Plus free TokenWatt Qwen models, 100 req/day shared, until Jan 6, 2027 00:00 UTC.",
     "url": "https://www.coderouter.io/login",
-    "verified": "2026-12-26"
+    "verified": "2027-01-02"
   },
   {
     "provider": "RelayRouter",
@@ -2349,18 +2470,6 @@ export const FREE_OFFERS = [
     "summary": "First-party raon-1-mini API free for a limited time, 262K context, Korean/English. No card step stated in official docs. Warning: free-use inputs/outputs may be pseudonymized and used for training, opt out in account settings.",
     "url": "https://raon.krafton.ai/en/docs/usage",
     "verified": "2026-12-28"
-  },
-  {
-    "provider": "Sybil",
-    "category": "endpoint",
-    "badge": "FREE UNTIL JAN 1",
-    "credit": "Free preview",
-    "duration": "Free until Jan 1, 2027 9:00 AM PT",
-    "cardRequired": false,
-    "summary": "All open models free in chat and OpenAI-compatible API during preview. No free plan after Jan 1, 2027 9:00 AM Pacific. Card requirement not stated on pricing page.",
-    "url": "https://sybil.com/pricing",
-    "verified": "2026-12-28",
-    "expires": "2027-01-01"
   },
   {
     "provider": "Munito AI",
@@ -2712,5 +2821,161 @@ export const FREE_OFFERS = [
     "summary": "1,000 free credits on the Free plan, 1 credit = $1, no card required, credits never expire. Models include GLM and DeepSeek Flash variants. Free plan outputs are non-commercial use only.",
     "url": "https://adaptionlabs.ai",
     "verified": "2027-01-01"
+  },
+  {
+    "provider": "Public AI Inference Utility",
+    "category": "trial",
+    "badge": "$2 CREDIT",
+    "credit": "$2 starter credit",
+    "duration": "One-time, no expiry stated",
+    "cardRequired": false,
+    "summary": "Nonprofit public inference hosting open models. $2.00 starter credit per new account, no card to claim (payment only as optional top-up). Free tier 100 req/min per API key, OpenAI-compatible.",
+    "url": "https://platform.publicai.co/plans",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "SpeechifyAI API",
+    "category": "endpoint",
+    "badge": "500K CHARS / MONTH",
+    "credit": "500K TTS chars/month",
+    "duration": "Monthly reset, no rollover",
+    "cardRequired": false,
+    "summary": "Text-to-speech API free tier: 500,000 chars/month on Simba 3.0/3.2, 333,000/month on Simba 3.5, shared balance, no voice cloning on Free. No card required; pauses when exhausted.",
+    "url": "https://speechify.ai/pricing",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "Outcrawl",
+    "category": "endpoint",
+    "badge": "1,000 CREDITS / MONTH",
+    "credit": "1,000 credits/month",
+    "duration": "Monthly reset, no rollover",
+    "cardRequired": false,
+    "summary": "Search, scrape and browser API: 1,000 free credits/month (about 1,000 scraped pages or 2,000 search results), 2 concurrent browsers, 120 req/min. No card required.",
+    "url": "https://outcrawl.ai/pricing",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "Cerebellum Cloud",
+    "category": "trial",
+    "badge": "$5 CREDITS",
+    "credit": "$5 free credits",
+    "duration": "Credits never expire",
+    "cardRequired": false,
+    "summary": "$5 free credits per new account, no card to claim, credits never expire. Deploy your own or listed open-weight model first (OpenAI-compatible after deploy, cold starts apply); largest models need paid balance.",
+    "url": "https://www.cerebellumlabs.ai/",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "AMD Token Lab",
+    "category": "trial",
+    "badge": "5 POINTS / 30 DAYS",
+    "credit": "5 points, 30-day key",
+    "duration": "30 days from key issue, extendable once by 15 days",
+    "cardRequired": false,
+    "summary": "AMD AI Developer Program sandbox: 5 complimentary points on a free program account, no card, 30 req/min per key. Open models (DeepSeek, GLM, Qwen, Gemma class) at api.tokenlab.amd.com/v1. Points do not reset daily; distinct from the China-only Radeon Token Factory.",
+    "url": "https://notebooks.amd.com/tokenlab",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "TensorNet",
+    "category": "endpoint",
+    "badge": "200 REQ / DAY",
+    "credit": "200 req/day, no account",
+    "duration": "While test network runs",
+    "cardRequired": false,
+    "summary": "Free Qwen3-14B endpoint, no account, key or card: 200 req/day per person, 6/min, 2 concurrent. Shared cap of 3,000 req/day across all users, so the daily allowance is not guaranteed; experimental test network with periodic pauses.",
+    "url": "https://api.tensornet.app/",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "cloro",
+    "category": "endpoint",
+    "badge": "500 CREDITS / MONTH",
+    "credit": "500 credits/month (up to 3,000 with rewards)",
+    "duration": "Monthly refresh, no rollover",
+    "cardRequired": false,
+    "summary": "Search and AI-answer data API: 500 free credits/month guaranteed, up to 3,000 with rewards, 3-5 credits per request, 1 concurrent job. No card required.",
+    "url": "https://cloro.com/pricing/",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "Nipux",
+    "category": "trial",
+    "badge": "$5 CREDIT",
+    "credit": "$5 credit on first project",
+    "duration": "One-time, no expiry stated",
+    "cardRequired": true,
+    "summary": "$5 credit on first project, once per person, for the Blitz-1 model (about 10M output tokens at listed rates), 1,000 req/min per project, OpenAI-format API. Card requirement and credit expiry not stated on official pages.",
+    "url": "https://app.nipux.com/signup",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "WowRouter",
+    "category": "endpoint",
+    "badge": "FREE MODELS",
+    "credit": "$0 :free models",
+    "duration": "Ongoing, lineup rotates",
+    "cardRequired": false,
+    "relay": true,
+    "summary": "Warning: router relay reselling third-party models, do not send sensitive code. $0 :free models work at zero balance, 1,000 req/min per API key, no card, email signup. Free lineup rotates and fair-use caps may apply.",
+    "url": "https://wowrouter.org/free",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "iToken (India)",
+    "category": "endpoint",
+    "badge": "14 FREE MODELS",
+    "credit": "14 free models, task-gated daily allowance",
+    "duration": "Daily allowance resets 00:00 IST",
+    "cardRequired": false,
+    "relay": true,
+    "summary": "Warning: India relay aggregator, do not send sensitive code; free-model requests may be used for model training. 14 free models at zero balance, no card, but the daily allowance is earned from task rewards (no fixed req/day) with hourly and daily capacity caps.",
+    "url": "https://itokenai.in/docs",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "CrakSEO",
+    "category": "trial",
+    "badge": "1,000 CREDITS",
+    "credit": "1,000 free API credits",
+    "duration": "Credits do not expire",
+    "cardRequired": false,
+    "summary": "SEO data API and MCP: 1,000 free credits for new accounts (about $1, roughly 55 live keyword checks), no card needed, credits do not expire. SEO data, not LLM inference.",
+    "url": "https://crakseo.com/pricing",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "Bolna",
+    "category": "trial",
+    "badge": "$5 CREDITS",
+    "credit": "$5 free credits",
+    "duration": "One-time, no expiry stated",
+    "cardRequired": true,
+    "summary": "$5 free credits on signup for the voice-agent platform (bundled speech, LLM and telephony, BYOK supported), roughly 83-125 voice-agent minutes at pay-as-you-go rates. Card requirement and expiry not stated on official pricing.",
+    "url": "https://www.bolna.ai/pricing",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "Sapling",
+    "category": "trial",
+    "badge": "50K CHARS / DAY",
+    "credit": "50K chars/day trial key",
+    "duration": "30 days after email confirmation",
+    "cardRequired": false,
+    "summary": "Language API free trial key: 50,000 chars/day and 250,000 chars/month, 1 key per account, no credit card. Excludes the AI Detector and Plagiarism APIs; allowances do not carry over.",
+    "url": "https://sapling.ai/docs/api/pricing/",
+    "verified": "2027-01-02"
+  },
+  {
+    "provider": "Nutrient API",
+    "category": "endpoint",
+    "badge": "$5 / MONTH",
+    "credit": "$5 usage/month free plan",
+    "duration": "Monthly reset, unused expires",
+    "cardRequired": false,
+    "summary": "Document API free plan: $5 of usage every month across Data Extraction, Processor, Accessibility, Viewer, AI Gateway and PDF-to-Markdown Vision. No card required; limited commercial use, Processor output watermarked without a funded wallet.",
+    "url": "https://www.nutrient.io/api/pricing/",
+    "verified": "2027-01-02"
   }
 ];
